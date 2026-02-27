@@ -1,121 +1,1304 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 void main() {
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+    ),
+  );
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  runApp(const ProlifeApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+// ─────────────────────────────────────────────
+// THEME COLORS
+// ─────────────────────────────────────────────
+class AppColors {
+  static const bg        = Color(0xFF080F17);
+  static const surface   = Color(0xFF0D1A26);
+  static const card      = Color(0xFF111E2D);
+  static const accent    = Color(0xFF00E5A0);
+  static const accent2   = Color(0xFF00B8D4);
+  static const textLight = Color(0xFFE8F4F0);
+  static const muted     = Color(0xFF6B8FA3);
+  static const border    = Color(0x2600E5A0);
+  static const glow      = Color(0x4000E5A0);
+}
 
-  // This widget is the root of your application.
+// ─────────────────────────────────────────────
+// LOCALISATION
+// ─────────────────────────────────────────────
+class AppStrings {
+  static const Map<String, Map<String, String>> _data = {
+    'tr': {
+      'tagline'      : 'Yapay Zeka Destekli',
+      'headline'     : 'Sağlık\nKoçun',
+      'subtitle'     : 'Fizyolojik verilerini analiz ederek sana özel, sürekli güncellenen bir yaşam planı oluşturuyoruz.',
+      'stat1_val'    : '98%',
+      'stat1_lbl'    : 'Verimlilik',
+      'stat2_val'    : '24/7',
+      'stat2_lbl'    : 'Canlı Takip',
+      'stat3_val'    : 'AI',
+      'stat3_lbl'    : 'Odaklı',
+      'btn_start'    : 'Başlamak İstiyorum',
+      'btn_login'    : 'Giriş Yap',
+      // Login sheet
+      'login_title'  : 'Hoş Geldin',
+      'login_sub'    : 'Hesabına giriş yap',
+      'email_lbl'    : 'E-Posta',
+      'email_hint'   : 'ornek@email.com',
+      'pass_lbl'     : 'Şifre',
+      'pass_hint'    : '••••••••',
+      'forgot'       : 'Şifreni mi unuttun?',
+      'submit_login' : 'Giriş Yap',
+      'or'           : 'veya',
+      'google'       : 'Google ile Devam Et',
+      'apple'        : 'Apple ile Devam Et',
+      'no_account'   : 'Hesabın yok mu? ',
+      'register_link': 'Kayıt Ol',
+      // Register sheet
+      'reg_title'    : 'Hesap Oluştur',
+      'reg_sub'      : 'Sağlık yolculuğuna başla',
+      'name_lbl'     : 'Ad Soyad',
+      'name_hint'    : 'Adın ve soyadın',
+      'submit_reg'   : 'Kayıt Ol',
+      'have_account' : 'Zaten hesabın var mı? ',
+      'login_link'   : 'Giriş Yap',
+    },
+    'en': {
+      'tagline'      : 'AI-Powered',
+      'headline'     : 'Your Health\nCoach',
+      'subtitle'     : 'We analyze your physiological data to create a personalized, continuously updated life plan just for you.',
+      'stat1_val'    : '98%',
+      'stat1_lbl'    : 'Efficiency',
+      'stat2_val'    : '24/7',
+      'stat2_lbl'    : 'Live Tracking',
+      'stat3_val'    : 'AI',
+      'stat3_lbl'    : 'Centric',
+      'btn_start'    : 'Get Started',
+      'btn_login'    : 'Log In',
+      // Login sheet
+      'login_title'  : 'Welcome Back',
+      'login_sub'    : 'Sign in to your account',
+      'email_lbl'    : 'Email',
+      'email_hint'   : 'example@email.com',
+      'pass_lbl'     : 'Password',
+      'pass_hint'    : '••••••••',
+      'forgot'       : 'Forgot your password?',
+      'submit_login' : 'Log In',
+      'or'           : 'or',
+      'google'       : 'Continue with Google',
+      'apple'        : 'Continue with Apple',
+      'no_account'   : "Don't have an account? ",
+      'register_link': 'Sign Up',
+      // Register sheet
+      'reg_title'    : 'Create Account',
+      'reg_sub'      : 'Start your health journey',
+      'name_lbl'     : 'Full Name',
+      'name_hint'    : 'Your full name',
+      'submit_reg'   : 'Create Account',
+      'have_account' : 'Already have an account? ',
+      'login_link'   : 'Log In',
+    },
+  };
+
+  static String get(String lang, String key) => _data[lang]?[key] ?? '';
+}
+
+// ─────────────────────────────────────────────
+// ROOT APP
+// ─────────────────────────────────────────────
+class ProlifeApp extends StatelessWidget {
+  const ProlifeApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Prolife',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        scaffoldBackgroundColor: AppColors.bg,
+        colorScheme: const ColorScheme.dark(primary: AppColors.accent),
+        textTheme: GoogleFonts.dmSansTextTheme(ThemeData.dark().textTheme),
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const OnboardingScreen(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+// ─────────────────────────────────────────────
+// ONBOARDING SCREEN
+// ─────────────────────────────────────────────
+class OnboardingScreen extends StatefulWidget {
+  const OnboardingScreen({super.key});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class _OnboardingScreenState extends State<OnboardingScreen>
+    with TickerProviderStateMixin {
+  String _lang = 'tr';
+  bool _langMenuOpen = false;
 
-  void _incrementCounter() {
+  late AnimationController _pulseCtrl;
+  late AnimationController _floatCtrl;
+  late AnimationController _fadeCtrl;
+
+  late Animation<double> _pulseAnim;
+  late Animation<double> _floatAnim;
+  late Animation<double> _fadeAnim;
+
+  String t(String key) => AppStrings.get(_lang, key);
+
+  @override
+  void initState() {
+    super.initState();
+
+    _pulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    )..repeat();
+
+    _floatCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3200),
+    )..repeat(reverse: true);
+
+    _fadeCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..forward();
+
+    _pulseAnim = Tween<double>(begin: 0.85, end: 1.35).animate(
+      CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeOut),
+    );
+
+    _floatAnim = Tween<double>(begin: -6, end: 6).animate(
+      CurvedAnimation(parent: _floatCtrl, curve: Curves.easeInOut),
+    );
+
+    _fadeAnim = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _pulseCtrl.dispose();
+    _floatCtrl.dispose();
+    _fadeCtrl.dispose();
+    super.dispose();
+  }
+
+  void _setLang(String lang) {
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+      _lang = lang;
+      _langMenuOpen = false;
     });
+  }
+
+  void _showLoginSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha:0.65),
+      builder: (_) => _AuthSheet(lang: _lang, isLogin: true),
+    );
+  }
+
+  void _showRegisterSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha:0.65),
+      builder: (_) => _AuthSheet(lang: _lang, isLogin: false),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
+    return GestureDetector(
+      onTap: () => setState(() => _langMenuOpen = false),
+      child: Scaffold(
+        backgroundColor: AppColors.bg,
+        body: Stack(
           children: [
-            const Text('You have pushed the button this many times:'),
+            // ── Background gradient orbs ──
+            _buildOrbBackground(),
+
+            // ── Main content ──
+            SafeArea(
+              child: FadeTransition(
+                opacity: _fadeAnim,
+                child: Column(
+                  children: [
+                    _buildHeader(),
+                    Expanded(child: _buildHero()),
+                    _buildBottomButtons(),
+                  ],
+                ),
+              ),
+            ),
+
+            // ── Language menu overlay ──
+            if (_langMenuOpen)
+              Positioned.fill(
+                child: GestureDetector(
+                  onTap: () => setState(() => _langMenuOpen = false),
+                  child: Container(color: Colors.transparent),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Ambient orb background ──
+  Widget _buildOrbBackground() {
+    return Stack(
+      children: [
+        Positioned(
+          top: -80, left: -60,
+          child: Container(
+            width: 300, height: 300,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(colors: [
+                AppColors.accent.withValues(alpha:0.15),
+                Colors.transparent,
+              ]),
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: 120, right: -50,
+          child: Container(
+            width: 240, height: 240,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(colors: [
+                AppColors.accent2.withValues(alpha:0.12),
+                Colors.transparent,
+              ]),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 360, left: 80,
+          child: Container(
+            width: 200, height: 200,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(colors: [
+                const Color(0xFFF5C842).withValues(alpha:0.06),
+                Colors.transparent,
+              ]),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ── Header row ──
+  Widget _buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // Logo
+          Text(
+            'Prolife',
+            style: GoogleFonts.playfairDisplay(
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              color: AppColors.accent,
+              letterSpacing: 0.5,
+            ),
+          ),
+
+          // Language switcher
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              _LangButton(
+                lang: _lang,
+                onTap: () => setState(() => _langMenuOpen = !_langMenuOpen),
+              ),
+              if (_langMenuOpen)
+                Positioned(
+                  top: 36,
+                  right: 0,
+                  child: _LangDropdown(
+                    currentLang: _lang,
+                    onSelect: _setLang,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Hero section ──
+  Widget _buildHero() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // Pulse icon
+          AnimatedBuilder(
+            animation: Listenable.merge([_pulseCtrl, _floatCtrl]),
+            builder: (_, __) => Transform.translate(
+              offset: Offset(0, _floatAnim.value),
+              child: SizedBox(
+                width: 160,
+                height: 160,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Outer pulse ring
+                    Opacity(
+                      opacity: (1 - _pulseCtrl.value).clamp(0, 1),
+                      child: Transform.scale(
+                        scale: _pulseAnim.value,
+                        child: Container(
+                          width: 160,
+                          height: 160,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.accent.withValues(alpha:0.5),
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Inner circle
+                    Container(
+                      width: 130,
+                      height: 130,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            AppColors.accent.withValues(alpha:0.18),
+                            AppColors.accent2.withValues(alpha:0.12),
+                          ],
+                        ),
+                        border: Border.all(
+                          color: AppColors.accent.withValues(alpha:0.3),
+                          width: 1.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.accent.withValues(alpha:0.2),
+                            blurRadius: 40,
+                            spreadRadius: 2,
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Heart icon
+                    Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [AppColors.accent, AppColors.accent2],
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.accent.withValues(alpha:0.45),
+                            blurRadius: 28,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: const Center(
+                        child: Text('🫀', style: TextStyle(fontSize: 30)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 32),
+
+          // Tagline
+          Text(
+            t('tagline'),
+            style: GoogleFonts.dmSans(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 3,
+              color: AppColors.accent,
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          // Headline
+          Text(
+            t('headline'),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.playfairDisplay(
+              fontSize: 44,
+              fontWeight: FontWeight.w900,
+              height: 1.08,
+              foreground: Paint()
+                ..shader = const LinearGradient(
+                  colors: [AppColors.textLight, AppColors.accent],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ).createShader(const Rect.fromLTWH(0, 0, 300, 80)),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Subtitle
+          Text(
+            t('subtitle'),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.dmSans(
+              fontSize: 14,
+              fontWeight: FontWeight.w300,
+              height: 1.65,
+              color: AppColors.muted,
+            ),
+          ),
+
+          const SizedBox(height: 32),
+
+          // Stats row
+          _buildStatsRow(),
+        ],
+      ),
+    );
+  }
+
+  // ── Stats ──
+  Widget _buildStatsRow() {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border, width: 1),
+        color: AppColors.card,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Row(
+          children: [
+            _StatCell(value: t('stat1_val'), label: t('stat1_lbl')),
+            Container(width: 1, height: 54, color: AppColors.border),
+            _StatCell(value: t('stat2_val'), label: t('stat2_lbl')),
+            Container(width: 1, height: 54, color: AppColors.border),
+            _StatCell(value: t('stat3_val'), label: t('stat3_lbl')),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Bottom buttons ──
+  Widget _buildBottomButtons() {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        24,
+        16,
+        24,
+        MediaQuery.of(context).padding.bottom + 24,
+      ),
+      child: Column(
+        children: [
+          // Start / Register button
+          _GradientButton(
+            label: t('btn_start'),
+            icon: '✦',
+            onTap: _showRegisterSheet,
+          ),
+          const SizedBox(height: 12),
+          // Login button
+          _OutlineButton(
+            label: t('btn_login'),
+            onTap: _showLoginSheet,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// LANGUAGE BUTTON
+// ─────────────────────────────────────────────
+class _LangButton extends StatelessWidget {
+  final String lang;
+  final VoidCallback onTap;
+  const _LangButton({required this.lang, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 48,
+        height: 32,
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: AppColors.border, width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.glow.withValues(alpha:0.3),
+              blurRadius: 10,
+            ),
+          ],
+        ),
+        child: Center(child: FlagWidget(lang: lang, width: 32, height: 20)),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// LANGUAGE DROPDOWN
+// ─────────────────────────────────────────────
+class _LangDropdown extends StatelessWidget {
+  final String currentLang;
+  final ValueChanged<String> onSelect;
+  const _LangDropdown({required this.currentLang, required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 130,
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha:0.5),
+            blurRadius: 30,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _LangOption(
+            lang: 'tr',
+            label: 'Türkçe',
+            isActive: currentLang == 'tr',
+            onTap: () => onSelect('tr'),
+          ),
+          Divider(height: 1, color: AppColors.border),
+          _LangOption(
+            lang: 'en',
+            label: 'English',
+            isActive: currentLang == 'en',
+            onTap: () => onSelect('en'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LangOption extends StatelessWidget {
+  final String lang;
+  final String label;
+  final bool isActive;
+  final VoidCallback onTap;
+  const _LangOption({
+    required this.lang,
+    required this.label,
+    required this.isActive,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        decoration: BoxDecoration(
+          color: isActive
+              ? AppColors.accent.withValues(alpha:0.08)
+              : Colors.transparent,
+          borderRadius: lang == 'tr'
+              ? const BorderRadius.vertical(top: Radius.circular(14))
+              : const BorderRadius.vertical(bottom: Radius.circular(14)),
+        ),
+        child: Row(
+          children: [
+            FlagWidget(lang: lang, width: 24, height: 16),
+            const SizedBox(width: 10),
             Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+              label,
+              style: GoogleFonts.dmSans(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: isActive ? AppColors.accent : AppColors.textLight,
+              ),
+            ),
+            const Spacer(),
+            if (isActive)
+              const Icon(Icons.check, size: 14, color: AppColors.accent),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// FLAG WIDGET (Custom Painted)
+// ─────────────────────────────────────────────
+class FlagWidget extends StatelessWidget {
+  final String lang;
+  final double width;
+  final double height;
+  const FlagWidget({super.key, required this.lang, required this.width, required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(3),
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: CustomPaint(
+          painter: lang == 'tr' ? _TurkishFlagPainter() : _UKFlagPainter(),
+        ),
+      ),
+    );
+  }
+}
+
+class _TurkishFlagPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final red = Paint()..color = const Color(0xFFE30A17);
+    canvas.drawRect(Offset.zero & size, red);
+
+    final white = Paint()..color = Colors.white;
+    final cx = size.width * 0.38;
+    final cy = size.height * 0.5;
+    final r = size.height * 0.30;
+    canvas.drawCircle(Offset(cx, cy), r, white);
+
+    final redCircle = Paint()..color = const Color(0xFFE30A17);
+    canvas.drawCircle(Offset(cx + r * 0.30, cy), r * 0.78, redCircle);
+
+    // Star
+    final starPaint = Paint()..color = Colors.white;
+    final starPath = _starPath(
+      Offset(cx + r * 1.05, cy),
+      r * 0.38,
+      r * 0.16,
+      5,
+      -math.pi / 2,
+    );
+    canvas.drawPath(starPath, starPaint);
+  }
+
+  Path _starPath(Offset center, double outer, double inner, int points, double startAngle) {
+    final path = Path();
+    for (int i = 0; i < points * 2; i++) {
+      final angle = startAngle + (i * math.pi / points);
+      final radius = i.isEven ? outer : inner;
+      final x = center.dx + radius * math.cos(angle);
+      final y = center.dy + radius * math.sin(angle);
+      if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+    }
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldRepaint(_) => false;
+}
+
+class _UKFlagPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Blue background
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF012169));
+
+    final whitePaint = Paint()..color = Colors.white;
+    final redPaint = Paint()..color = const Color(0xFFC8102E);
+
+    // White diagonals (St. Andrew's cross)
+    final diagPaint = Paint()
+      ..color = Colors.white
+      ..strokeWidth = h * 0.34
+      ..strokeCap = StrokeCap.butt;
+    canvas.drawLine(Offset.zero, Offset(w, h), diagPaint);
+    canvas.drawLine(Offset(w, 0), Offset(0, h), diagPaint);
+
+    // Red diagonals
+    final redDiag = Paint()
+      ..color = const Color(0xFFC8102E)
+      ..strokeWidth = h * 0.22
+      ..strokeCap = StrokeCap.butt;
+    canvas.drawLine(Offset.zero, Offset(w, h), redDiag);
+    canvas.drawLine(Offset(w, 0), Offset(0, h), redDiag);
+
+    // White cross (St. George)
+    canvas.drawRect(Rect.fromCenter(center: Offset(w / 2, h / 2), width: w, height: h * 0.34), whitePaint);
+    canvas.drawRect(Rect.fromCenter(center: Offset(w / 2, h / 2), width: w * 0.24, height: h), whitePaint);
+
+    // Red cross (St. George)
+    canvas.drawRect(Rect.fromCenter(center: Offset(w / 2, h / 2), width: w, height: h * 0.22), redPaint);
+    canvas.drawRect(Rect.fromCenter(center: Offset(w / 2, h / 2), width: w * 0.15, height: h), redPaint);
+  }
+
+  @override
+  bool shouldRepaint(_) => false;
+}
+
+// ─────────────────────────────────────────────
+// STAT CELL
+// ─────────────────────────────────────────────
+class _StatCell extends StatelessWidget {
+  final String value;
+  final String label;
+  const _StatCell({required this.value, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: GoogleFonts.playfairDisplay(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.accent,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: GoogleFonts.dmSans(
+                fontSize: 10,
+                color: AppColors.muted,
+                letterSpacing: 0.5,
+              ),
             ),
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// GRADIENT BUTTON
+// ─────────────────────────────────────────────
+class _GradientButton extends StatefulWidget {
+  final String label;
+  final String icon;
+  final VoidCallback onTap;
+  const _GradientButton({required this.label, required this.icon, required this.onTap});
+
+  @override
+  State<_GradientButton> createState() => _GradientButtonState();
+}
+
+class _GradientButtonState extends State<_GradientButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) { setState(() => _pressed = false); widget.onTap(); },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.96 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        child: Container(
+          width: double.infinity,
+          height: 56,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [AppColors.accent, AppColors.accent2],
+            ),
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.accent.withValues(alpha:_pressed ? 0.25 : 0.38),
+                blurRadius: 28,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(widget.icon, style: const TextStyle(fontSize: 14)),
+              const SizedBox(width: 8),
+              Text(
+                widget.label,
+                style: GoogleFonts.dmSans(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF04130D),
+                  letterSpacing: 0.2,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// OUTLINE BUTTON
+// ─────────────────────────────────────────────
+class _OutlineButton extends StatefulWidget {
+  final String label;
+  final VoidCallback onTap;
+  const _OutlineButton({required this.label, required this.onTap});
+
+  @override
+  State<_OutlineButton> createState() => _OutlineButtonState();
+}
+
+class _OutlineButtonState extends State<_OutlineButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) { setState(() => _pressed = false); widget.onTap(); },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.96 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: double.infinity,
+          height: 56,
+          decoration: BoxDecoration(
+            color: _pressed
+                ? AppColors.accent.withValues(alpha:0.06)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: _pressed
+                  ? AppColors.accent.withValues(alpha:0.4)
+                  : Colors.white.withValues(alpha:0.12),
+              width: 1.5,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text('→', style: TextStyle(color: AppColors.textLight, fontSize: 16)),
+              const SizedBox(width: 8),
+              Text(
+                widget.label,
+                style: GoogleFonts.dmSans(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textLight,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// AUTH BOTTOM SHEET  (Login + Register)
+// ─────────────────────────────────────────────
+class _AuthSheet extends StatefulWidget {
+  final String lang;
+  final bool isLogin;
+  const _AuthSheet({required this.lang, required this.isLogin});
+
+  @override
+  State<_AuthSheet> createState() => _AuthSheetState();
+}
+
+class _AuthSheetState extends State<_AuthSheet> {
+  late bool _isLogin;
+  late String _lang;
+
+  final _nameCtrl  = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _passCtrl  = TextEditingController();
+  bool _obscurePass = true;
+
+  String t(String key) => AppStrings.get(_lang, key);
+
+  @override
+  void initState() {
+    super.initState();
+    _isLogin = widget.isLogin;
+    _lang = widget.lang;
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    _passCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.of(context).viewInsets.bottom;
+    return AnimatedPadding(
+      padding: EdgeInsets.only(bottom: bottom),
+      duration: const Duration(milliseconds: 200),
+      child: Container(
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        ),
+        padding: const EdgeInsets.fromLTRB(28, 12, 28, 36),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Handle
+              Center(
+                child: Container(
+                  width: 40, height: 4,
+                  margin: const EdgeInsets.only(bottom: 24),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha:0.15),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+
+              // Title
+              Text(
+                _isLogin ? t('login_title') : t('reg_title'),
+                style: GoogleFonts.playfairDisplay(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textLight,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _isLogin ? t('login_sub') : t('reg_sub'),
+                style: GoogleFonts.dmSans(
+                  fontSize: 13,
+                  color: AppColors.muted,
+                ),
+              ),
+              const SizedBox(height: 28),
+
+              // Name field (register only)
+              if (!_isLogin) ...[
+                _InputField(
+                  label: t('name_lbl'),
+                  hint: t('name_hint'),
+                  controller: _nameCtrl,
+                  keyboardType: TextInputType.name,
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              // Email
+              _InputField(
+                label: t('email_lbl'),
+                hint: t('email_hint'),
+                controller: _emailCtrl,
+                keyboardType: TextInputType.emailAddress,
+              ),
+              const SizedBox(height: 16),
+
+              // Password
+              _InputField(
+                label: t('pass_lbl'),
+                hint: t('pass_hint'),
+                controller: _passCtrl,
+                isPassword: true,
+                obscure: _obscurePass,
+                onToggleObscure: () => setState(() => _obscurePass = !_obscurePass),
+              ),
+
+              // Forgot password (login only)
+              if (_isLogin) ...[
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: GestureDetector(
+                    onTap: () {},
+                    child: Text(
+                      t('forgot'),
+                      style: GoogleFonts.dmSans(
+                        fontSize: 12,
+                        color: AppColors.accent,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+
+              const SizedBox(height: 24),
+
+              // Submit button
+              _GradientButton(
+                label: _isLogin ? t('submit_login') : t('submit_reg'),
+                icon: _isLogin ? '→' : '✦',
+                onTap: _handleSubmit,
+              ),
+
+              const SizedBox(height: 20),
+
+              // Or divider
+              Row(
+                children: [
+                  Expanded(child: Divider(color: AppColors.border, height: 1)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Text(
+                      t('or'),
+                      style: GoogleFonts.dmSans(fontSize: 12, color: AppColors.muted),
+                    ),
+                  ),
+                  Expanded(child: Divider(color: AppColors.border, height: 1)),
+                ],
+              ),
+
+              const SizedBox(height: 18),
+
+              // Social buttons
+              Row(
+                children: [
+                  Expanded(child: _SocialButton(label: t('google'), emoji: '🔵')),
+                  const SizedBox(width: 12),
+                  Expanded(child: _SocialButton(label: t('apple'), emoji: '🍎')),
+                ],
+              ),
+
+              const SizedBox(height: 24),
+
+              // Switch to login/register
+              Center(
+                child: GestureDetector(
+                  onTap: () => setState(() => _isLogin = !_isLogin),
+                  child: RichText(
+                    text: TextSpan(
+                      style: GoogleFonts.dmSans(fontSize: 13, color: AppColors.muted),
+                      children: [
+                        TextSpan(
+                          text: _isLogin ? t('no_account') : t('have_account'),
+                        ),
+                        TextSpan(
+                          text: _isLogin ? t('register_link') : t('login_link'),
+                          style: GoogleFonts.dmSans(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.accent,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _handleSubmit() {
+    final email = _emailCtrl.text.trim();
+    final pass  = _passCtrl.text.trim();
+    final name  = _nameCtrl.text.trim();
+
+    if (email.isEmpty || pass.isEmpty || (!_isLogin && name.isEmpty)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _lang == 'tr'
+                ? 'Lütfen tüm alanları doldurun.'
+                : 'Please fill in all fields.',
+            style: GoogleFonts.dmSans(color: AppColors.bg),
+          ),
+          backgroundColor: AppColors.accent,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+      return;
+    }
+    // TODO: Connect to Flask backend
+    Navigator.pop(context);
+  }
+}
+
+// ─────────────────────────────────────────────
+// INPUT FIELD WIDGET
+// ─────────────────────────────────────────────
+class _InputField extends StatelessWidget {
+  final String label;
+  final String hint;
+  final TextEditingController controller;
+  final TextInputType keyboardType;
+  final bool isPassword;
+  final bool obscure;
+  final VoidCallback? onToggleObscure;
+
+  const _InputField({
+    required this.label,
+    required this.hint,
+    required this.controller,
+    this.keyboardType = TextInputType.text,
+    this.isPassword = false,
+    this.obscure = false,
+    this.onToggleObscure,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label.toUpperCase(),
+          style: GoogleFonts.dmSans(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: AppColors.muted,
+            letterSpacing: 1.2,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: controller,
+          keyboardType: keyboardType,
+          obscureText: isPassword && obscure,
+          style: GoogleFonts.dmSans(
+            fontSize: 15,
+            color: AppColors.textLight,
+          ),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: GoogleFonts.dmSans(
+              fontSize: 15,
+              color: AppColors.muted,
+            ),
+            filled: true,
+            fillColor: AppColors.card,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: AppColors.border, width: 1.5),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: AppColors.border, width: 1.5),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+            ),
+            suffixIcon: isPassword
+                ? IconButton(
+                    icon: Icon(
+                      obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                      color: AppColors.muted,
+                      size: 20,
+                    ),
+                    onPressed: onToggleObscure,
+                  )
+                : null,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// SOCIAL BUTTON
+// ─────────────────────────────────────────────
+class _SocialButton extends StatelessWidget {
+  final String label;
+  final String emoji;
+  const _SocialButton({required this.label, required this.emoji});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {},
+      child: Container(
+        height: 48,
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border, width: 1.5),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(emoji, style: const TextStyle(fontSize: 16)),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.dmSans(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textLight,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
