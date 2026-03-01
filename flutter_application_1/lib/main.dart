@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'registration_steps.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -208,8 +209,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha:0.65),
-      builder: (_) => _AuthSheet(lang: _lang, isLogin: true),
+      barrierColor: Colors.black.withValues(alpha: 0.65),
+      builder: (_) => _AuthSheet(
+        lang: _lang,
+        isLogin: true,
+        onRegisterSuccess: _goToSteps,
+      ),
     );
   }
 
@@ -218,9 +223,32 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha:0.65),
-      builder: (_) => _AuthSheet(lang: _lang, isLogin: false),
+      barrierColor: Colors.black.withValues(alpha: 0.65),
+      builder: (_) => _AuthSheet(
+        lang: _lang,
+        isLogin: false,
+        onRegisterSuccess: _goToSteps,
+      ),
     );
+  }
+
+  void _goToSteps(String firstName) {
+    Navigator.of(context).pop();
+    Navigator.of(context).push(PageRouteBuilder(
+      pageBuilder: (_, anim, __) =>
+          RegistrationStepsScreen(lang: _lang, firstName: firstName),
+      transitionsBuilder: (_, anim, __, child) => FadeTransition(
+        opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0.04, 0),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+          child: child,
+        ),
+      ),
+      transitionDuration: const Duration(milliseconds: 450),
+    ));
   }
 
   @override
@@ -954,7 +982,12 @@ class _OutlineButtonState extends State<_OutlineButton> {
 class _AuthSheet extends StatefulWidget {
   final String lang;
   final bool isLogin;
-  const _AuthSheet({required this.lang, required this.isLogin});
+  final void Function(String firstName) onRegisterSuccess;
+  const _AuthSheet({
+    required this.lang,
+    required this.isLogin,
+    required this.onRegisterSuccess,
+  });
 
   @override
   State<_AuthSheet> createState() => _AuthSheetState();
@@ -1174,8 +1207,14 @@ class _AuthSheetState extends State<_AuthSheet> {
       );
       return;
     }
-    // TODO: Connect to Flask backend
-    Navigator.pop(context);
+
+    if (_isLogin) {
+      // TODO: Flask login API
+      Navigator.pop(context);
+    } else {
+      // TODO: Flask register API → sonra steps ekranına geç
+      widget.onRegisterSuccess(name);
+    }
   }
 }
 
@@ -1298,6 +1337,26 @@ class _SocialButton extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+// ─── PLACEHOLDER: Ana Sayfa (Sonra değiştirilecek) ──────────
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.bg,
+      body: Center(
+        child: Text(
+          '🎉 Ana Sayfa\nYakında!',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.playfairDisplay(
+            fontSize: 32, fontWeight: FontWeight.w900,
+            color: AppColors.accent,
+          ),
         ),
       ),
     );
