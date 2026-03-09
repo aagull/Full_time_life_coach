@@ -20,15 +20,16 @@ void main() {
 // THEME COLORS
 // ─────────────────────────────────────────────
 class AppColors {
-  static const bg        = Color(0xFF080F17);
-  static const surface   = Color(0xFF0D1A26);
-  static const card      = Color(0xFF111E2D);
-  static const accent    = Color(0xFF00E5A0);
-  static const accent2   = Color(0xFF00B8D4);
-  static const textLight = Color(0xFFE8F4F0);
-  static const muted     = Color(0xFF6B8FA3);
-  static const border    = Color(0x2600E5A0);
-  static const glow      = Color(0x4000E5A0);
+  static const bg = Color(0xFF1C1209);
+  static const surface = Color(0xFF251A0F);
+  static const card = Color(0xFF2E2114);
+  static const accent = Color(0xFFF9D892); // marzipan
+  static const accent2 = Color(0xFFE3738C); // lilium
+  static const accent3 = Color.fromARGB(255, 205, 222, 91); // willow
+  static const textLight = Color(0xFFF5EDD8);
+  static const muted = Color.fromARGB(255, 128, 128, 127); // star dust
+  static const border = Color(0x33F9D892);
+  static const glow = Color(0x44F9D892);
 }
 
 // ─────────────────────────────────────────────
@@ -37,74 +38,76 @@ class AppColors {
 class AppStrings {
   static const Map<String, Map<String, String>> _data = {
     'tr': {
-      'tagline'      : 'Yapay Zeka Destekli',
-      'headline'     : 'Sağlık\nKoçun',
-      'subtitle'     : 'Fizyolojik verilerini analiz ederek sana özel, sürekli güncellenen bir yaşam planı oluşturuyoruz.',
-      'stat1_val'    : '98%',
-      'stat1_lbl'    : 'Verimlilik',
-      'stat2_val'    : '24/7',
-      'stat2_lbl'    : 'Canlı Takip',
-      'stat3_val'    : 'AI',
-      'stat3_lbl'    : 'Odaklı',
-      'btn_start'    : 'Başlamak İstiyorum',
-      'btn_login'    : 'Giriş Yap',
+      'tagline': 'Yapay Zeka Destekli',
+      'headline': 'Sağlık\nKoçun',
+      'subtitle':
+          'Fizyolojik verilerini analiz ederek sana özel, sürekli güncellenen bir yaşam planı oluşturuyoruz.',
+      'stat1_val': '98%',
+      'stat1_lbl': 'Verimlilik',
+      'stat2_val': '24/7',
+      'stat2_lbl': 'Canlı Takip',
+      'stat3_val': 'AI',
+      'stat3_lbl': 'Odaklı',
+      'btn_start': 'Başlamak İstiyorum',
+      'btn_login': 'Giriş Yap',
       // Login sheet
-      'login_title'  : 'Hoş Geldin',
-      'login_sub'    : 'Hesabına giriş yap',
-      'email_lbl'    : 'E-Posta',
-      'email_hint'   : 'ornek@email.com',
-      'pass_lbl'     : 'Şifre',
-      'pass_hint'    : '••••••••',
-      'forgot'       : 'Şifreni mi unuttun?',
-      'submit_login' : 'Giriş Yap',
-      'or'           : 'veya',
-      'google'       : 'Google ile Devam Et',
-      'apple'        : 'Apple ile Devam Et',
-      'no_account'   : 'Hesabın yok mu? ',
+      'login_title': 'Hoş Geldin',
+      'login_sub': 'Hesabına giriş yap',
+      'email_lbl': 'E-Posta',
+      'email_hint': 'ornek@email.com',
+      'pass_lbl': 'Şifre',
+      'pass_hint': '••••••••',
+      'forgot': 'Şifreni mi unuttun?',
+      'submit_login': 'Giriş Yap',
+      'or': 'veya',
+      'google': 'Google ile Devam Et',
+      'apple': 'Apple ile Devam Et',
+      'no_account': 'Hesabın yok mu? ',
       'register_link': 'Kayıt Ol',
       // Register sheet
-      'reg_title'    : 'Hesap Oluştur',
-      'reg_sub'      : 'Sağlık yolculuğuna başla',
-      'name_lbl'     : 'Ad Soyad',
-      'name_hint'    : 'Adın ve soyadın',
-      'submit_reg'   : 'Kayıt Ol',
-      'have_account' : 'Zaten hesabın var mı? ',
-      'login_link'   : 'Giriş Yap',
+      'reg_title': 'Hesap Oluştur',
+      'reg_sub': 'Sağlık yolculuğuna başla',
+      'name_lbl': 'Ad Soyad',
+      'name_hint': 'Adın ve soyadın',
+      'submit_reg': 'Kayıt Ol',
+      'have_account': 'Zaten hesabın var mı? ',
+      'login_link': 'Giriş Yap',
     },
     'en': {
-      'tagline'      : 'AI-Powered',
-      'headline'     : 'Your Health\nCoach',
-      'subtitle'     : 'We analyze your physiological data to create a personalized, continuously updated life plan just for you.',
-      'stat1_val'    : '98%',
-      'stat1_lbl'    : 'Efficiency',
-      'stat2_val'    : '24/7',
-      'stat2_lbl'    : 'Live Tracking',
-      'stat3_val'    : 'AI',
-      'stat3_lbl'    : 'Centric',
-      'btn_start'    : 'Get Started',
-      'btn_login'    : 'Log In',
+      'tagline': 'AI-Powered',
+      'headline': 'Your Health\nCoach',
+      'subtitle':
+          'We analyze your physiological data to create a personalized, continuously updated life plan just for you.',
+      'stat1_val': '98%',
+      'stat1_lbl': 'Efficiency',
+      'stat2_val': '24/7',
+      'stat2_lbl': 'Live Tracking',
+      'stat3_val': 'AI',
+      'stat3_lbl': 'Centric',
+      'btn_start': 'Get Started',
+      'btn_login': 'Log In',
       // Login sheet
-      'login_title'  : 'Welcome Back',
-      'login_sub'    : 'Sign in to your account',
-      'email_lbl'    : 'Email',
-      'email_hint'   : 'example@email.com',
-      'pass_lbl'     : 'Password',
-      'pass_hint'    : '••••••••',
-      'forgot'       : 'Forgot your password?',
-      'submit_login' : 'Log In',
-      'or'           : 'or',
-      'google'       : 'Continue with Google',
-      'apple'        : 'Continue with Apple',
-      'no_account'   : "Don't have an account? ",
+      'login_title': 'Welcome Back',
+      'login_sub': 'Sign in to your account',
+      'email_lbl': 'Email',
+      'email_hint': 'example@email.com',
+      'pass_lbl': 'Password',
+      'pass_hint': '••••••••',
+      'forgot': 'Forgot your password?',
+      'submit_login': 'Log In',
+      'or': 'or',
+      'google': 'Continue with Google',
+      'apple': 'Continue with Apple',
+      'no_account': "Don't have an account? ",
       'register_link': 'Sign Up',
       // Register sheet
-      'reg_title'    : 'Create Account',
-      'reg_sub'      : 'Start your health journey',
-      'name_lbl'     : 'Full Name',
-      'name_hint'    : 'Your full name',
-      'submit_reg'   : 'Create Account',
-      'have_account' : 'Already have an account? ',
-      'login_link'   : 'Log In',
+      'reg_title': 'Create Account',
+      'reg_sub': 'Start your health journey',
+      'name_lbl': 'Full Name',
+      'name_hint': 'Your full name',
+      'submit_reg': 'Create Account',
+      'have_account': 'Already have an account? ',
+      'login_link': 'Log In',
     },
   };
 
@@ -125,7 +128,7 @@ class ProlifeApp extends StatelessWidget {
       theme: ThemeData(
         scaffoldBackgroundColor: AppColors.bg,
         colorScheme: const ColorScheme.dark(primary: AppColors.accent),
-        textTheme: GoogleFonts.dmSansTextTheme(ThemeData.dark().textTheme),
+        textTheme: GoogleFonts.nunitoTextTheme(ThemeData.dark().textTheme),
       ),
       home: const OnboardingScreen(),
     );
@@ -176,17 +179,20 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       duration: const Duration(milliseconds: 900),
     )..forward();
 
-    _pulseAnim = Tween<double>(begin: 0.85, end: 1.35).animate(
-      CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeOut),
-    );
+    _pulseAnim = Tween<double>(
+      begin: 0.85,
+      end: 1.35,
+    ).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeOut));
 
-    _floatAnim = Tween<double>(begin: -6, end: 6).animate(
-      CurvedAnimation(parent: _floatCtrl, curve: Curves.easeInOut),
-    );
+    _floatAnim = Tween<double>(
+      begin: -6,
+      end: 6,
+    ).animate(CurvedAnimation(parent: _floatCtrl, curve: Curves.easeInOut));
 
-    _fadeAnim = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut),
-    );
+    _fadeAnim = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut));
   }
 
   @override
@@ -210,11 +216,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.65),
-      builder: (_) => _AuthSheet(
-        lang: _lang,
-        isLogin: true,
-        onRegisterSuccess: _goToSteps,
-      ),
+      builder: (_) =>
+          _AuthSheet(lang: _lang, isLogin: true, onRegisterSuccess: _goToSteps),
     );
   }
 
@@ -234,21 +237,26 @@ class _OnboardingScreenState extends State<OnboardingScreen>
 
   void _goToSteps(String firstName) {
     Navigator.of(context).pop();
-    Navigator.of(context).push(PageRouteBuilder(
-      pageBuilder: (_, anim, __) =>
-          RegistrationStepsScreen(lang: _lang, firstName: firstName),
-      transitionsBuilder: (_, anim, __, child) => FadeTransition(
-        opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0.04, 0),
-            end: Offset.zero,
-          ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
-          child: child,
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        pageBuilder: (_, anim, _) =>
+            RegistrationStepsScreen(lang: _lang, firstName: firstName),
+        transitionsBuilder: (_, anim, _, child) => FadeTransition(
+          opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
+          child: SlideTransition(
+            position:
+                Tween<Offset>(
+                  begin: const Offset(0.04, 0),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(parent: anim, curve: Curves.easeOutCubic),
+                ),
+            child: child,
+          ),
         ),
+        transitionDuration: const Duration(milliseconds: 450),
       ),
-      transitionDuration: const Duration(milliseconds: 450),
-    ));
+    );
   }
 
   @override
@@ -295,41 +303,53 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     return Stack(
       children: [
         Positioned(
-          top: -80, left: -60,
+          top: -80,
+          left: -60,
           child: Container(
-            width: 300, height: 300,
+            width: 300,
+            height: 300,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: RadialGradient(colors: [
-                AppColors.accent.withValues(alpha:0.15),
-                Colors.transparent,
-              ]),
+              gradient: RadialGradient(
+                colors: [
+                  AppColors.accent.withValues(alpha: 0.15),
+                  Colors.transparent,
+                ],
+              ),
             ),
           ),
         ),
         Positioned(
-          bottom: 120, right: -50,
+          bottom: 120,
+          right: -50,
           child: Container(
-            width: 240, height: 240,
+            width: 240,
+            height: 240,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: RadialGradient(colors: [
-                AppColors.accent2.withValues(alpha:0.12),
-                Colors.transparent,
-              ]),
+              gradient: RadialGradient(
+                colors: [
+                  AppColors.accent2.withValues(alpha: 0.12),
+                  Colors.transparent,
+                ],
+              ),
             ),
           ),
         ),
         Positioned(
-          top: 360, left: 80,
+          top: 360,
+          left: 80,
           child: Container(
-            width: 200, height: 200,
+            width: 200,
+            height: 200,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: RadialGradient(colors: [
-                const Color(0xFFF5C842).withValues(alpha:0.06),
-                Colors.transparent,
-              ]),
+              gradient: RadialGradient(
+                colors: [
+                  const Color(0xFFF5C842).withValues(alpha: 0.06),
+                  Colors.transparent,
+                ],
+              ),
             ),
           ),
         ),
@@ -347,7 +367,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           // Logo
           Text(
             'Prolife',
-            style: GoogleFonts.playfairDisplay(
+            style: GoogleFonts.nunito(
               fontSize: 22,
               fontWeight: FontWeight.w900,
               color: AppColors.accent,
@@ -367,10 +387,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 Positioned(
                   top: 36,
                   right: 0,
-                  child: _LangDropdown(
-                    currentLang: _lang,
-                    onSelect: _setLang,
-                  ),
+                  child: _LangDropdown(currentLang: _lang, onSelect: _setLang),
                 ),
             ],
           ),
@@ -389,7 +406,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           // Pulse icon
           AnimatedBuilder(
             animation: Listenable.merge([_pulseCtrl, _floatCtrl]),
-            builder: (_, __) => Transform.translate(
+            builder: (_, _) => Transform.translate(
               offset: Offset(0, _floatAnim.value),
               child: SizedBox(
                 width: 160,
@@ -408,7 +425,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: AppColors.accent.withValues(alpha:0.5),
+                              color: AppColors.accent.withValues(alpha: 0.5),
                               width: 1.5,
                             ),
                           ),
@@ -425,17 +442,17 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            AppColors.accent.withValues(alpha:0.18),
-                            AppColors.accent2.withValues(alpha:0.12),
+                            AppColors.accent.withValues(alpha: 0.18),
+                            AppColors.accent2.withValues(alpha: 0.12),
                           ],
                         ),
                         border: Border.all(
-                          color: AppColors.accent.withValues(alpha:0.3),
+                          color: AppColors.accent.withValues(alpha: 0.3),
                           width: 1.5,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.accent.withValues(alpha:0.2),
+                            color: AppColors.accent.withValues(alpha: 0.2),
                             blurRadius: 40,
                             spreadRadius: 2,
                           ),
@@ -455,7 +472,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.accent.withValues(alpha:0.45),
+                            color: AppColors.accent.withValues(alpha: 0.45),
                             blurRadius: 28,
                             offset: const Offset(0, 8),
                           ),
@@ -476,7 +493,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           // Tagline
           Text(
             t('tagline'),
-            style: GoogleFonts.dmSans(
+            style: GoogleFonts.nunito(
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 3,
@@ -490,7 +507,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           Text(
             t('headline'),
             textAlign: TextAlign.center,
-            style: GoogleFonts.playfairDisplay(
+            style: GoogleFonts.nunito(
               fontSize: 44,
               fontWeight: FontWeight.w900,
               height: 1.08,
@@ -509,7 +526,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           Text(
             t('subtitle'),
             textAlign: TextAlign.center,
-            style: GoogleFonts.dmSans(
+            style: GoogleFonts.nunito(
               fontSize: 14,
               fontWeight: FontWeight.w300,
               height: 1.65,
@@ -568,10 +585,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           ),
           const SizedBox(height: 12),
           // Login button
-          _OutlineButton(
-            label: t('btn_login'),
-            onTap: _showLoginSheet,
-          ),
+          _OutlineButton(label: t('btn_login'), onTap: _showLoginSheet),
         ],
       ),
     );
@@ -599,7 +613,7 @@ class _LangButton extends StatelessWidget {
           border: Border.all(color: AppColors.border, width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: AppColors.glow.withValues(alpha:0.3),
+              color: AppColors.glow.withValues(alpha: 0.3),
               blurRadius: 10,
             ),
           ],
@@ -628,7 +642,7 @@ class _LangDropdown extends StatelessWidget {
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha:0.5),
+            color: Colors.black.withValues(alpha: 0.5),
             blurRadius: 30,
             offset: const Offset(0, 8),
           ),
@@ -676,7 +690,7 @@ class _LangOption extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
         decoration: BoxDecoration(
           color: isActive
-              ? AppColors.accent.withValues(alpha:0.08)
+              ? AppColors.accent.withValues(alpha: 0.08)
               : Colors.transparent,
           borderRadius: lang == 'tr'
               ? const BorderRadius.vertical(top: Radius.circular(14))
@@ -688,7 +702,7 @@ class _LangOption extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               label,
-              style: GoogleFonts.dmSans(
+              style: GoogleFonts.nunito(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
                 color: isActive ? AppColors.accent : AppColors.textLight,
@@ -711,7 +725,12 @@ class FlagWidget extends StatelessWidget {
   final String lang;
   final double width;
   final double height;
-  const FlagWidget({super.key, required this.lang, required this.width, required this.height});
+  const FlagWidget({
+    super.key,
+    required this.lang,
+    required this.width,
+    required this.height,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -755,14 +774,24 @@ class _TurkishFlagPainter extends CustomPainter {
     canvas.drawPath(starPath, starPaint);
   }
 
-  Path _starPath(Offset center, double outer, double inner, int points, double startAngle) {
+  Path _starPath(
+    Offset center,
+    double outer,
+    double inner,
+    int points,
+    double startAngle,
+  ) {
     final path = Path();
     for (int i = 0; i < points * 2; i++) {
       final angle = startAngle + (i * math.pi / points);
       final radius = i.isEven ? outer : inner;
       final x = center.dx + radius * math.cos(angle);
       final y = center.dy + radius * math.sin(angle);
-      if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
     }
     path.close();
     return path;
@@ -779,7 +808,10 @@ class _UKFlagPainter extends CustomPainter {
     final h = size.height;
 
     // Blue background
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF012169));
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFF012169),
+    );
 
     final whitePaint = Paint()..color = Colors.white;
     final redPaint = Paint()..color = const Color(0xFFC8102E);
@@ -801,12 +833,24 @@ class _UKFlagPainter extends CustomPainter {
     canvas.drawLine(Offset(w, 0), Offset(0, h), redDiag);
 
     // White cross (St. George)
-    canvas.drawRect(Rect.fromCenter(center: Offset(w / 2, h / 2), width: w, height: h * 0.34), whitePaint);
-    canvas.drawRect(Rect.fromCenter(center: Offset(w / 2, h / 2), width: w * 0.24, height: h), whitePaint);
+    canvas.drawRect(
+      Rect.fromCenter(center: Offset(w / 2, h / 2), width: w, height: h * 0.34),
+      whitePaint,
+    );
+    canvas.drawRect(
+      Rect.fromCenter(center: Offset(w / 2, h / 2), width: w * 0.24, height: h),
+      whitePaint,
+    );
 
     // Red cross (St. George)
-    canvas.drawRect(Rect.fromCenter(center: Offset(w / 2, h / 2), width: w, height: h * 0.22), redPaint);
-    canvas.drawRect(Rect.fromCenter(center: Offset(w / 2, h / 2), width: w * 0.15, height: h), redPaint);
+    canvas.drawRect(
+      Rect.fromCenter(center: Offset(w / 2, h / 2), width: w, height: h * 0.22),
+      redPaint,
+    );
+    canvas.drawRect(
+      Rect.fromCenter(center: Offset(w / 2, h / 2), width: w * 0.15, height: h),
+      redPaint,
+    );
   }
 
   @override
@@ -830,7 +874,7 @@ class _StatCell extends StatelessWidget {
           children: [
             Text(
               value,
-              style: GoogleFonts.playfairDisplay(
+              style: GoogleFonts.nunito(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: AppColors.accent,
@@ -839,7 +883,7 @@ class _StatCell extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               label,
-              style: GoogleFonts.dmSans(
+              style: GoogleFonts.nunito(
                 fontSize: 10,
                 color: AppColors.muted,
                 letterSpacing: 0.5,
@@ -859,7 +903,11 @@ class _GradientButton extends StatefulWidget {
   final String label;
   final String icon;
   final VoidCallback onTap;
-  const _GradientButton({required this.label, required this.icon, required this.onTap});
+  const _GradientButton({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
 
   @override
   State<_GradientButton> createState() => _GradientButtonState();
@@ -872,7 +920,10 @@ class _GradientButtonState extends State<_GradientButton> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) { setState(() => _pressed = false); widget.onTap(); },
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
+      },
       onTapCancel: () => setState(() => _pressed = false),
       child: AnimatedScale(
         scale: _pressed ? 0.96 : 1.0,
@@ -887,7 +938,9 @@ class _GradientButtonState extends State<_GradientButton> {
             borderRadius: BorderRadius.circular(18),
             boxShadow: [
               BoxShadow(
-                color: AppColors.accent.withValues(alpha:_pressed ? 0.25 : 0.38),
+                color: AppColors.accent.withValues(
+                  alpha: _pressed ? 0.25 : 0.38,
+                ),
                 blurRadius: 28,
                 offset: const Offset(0, 8),
               ),
@@ -900,7 +953,7 @@ class _GradientButtonState extends State<_GradientButton> {
               const SizedBox(width: 8),
               Text(
                 widget.label,
-                style: GoogleFonts.dmSans(
+                style: GoogleFonts.nunito(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: const Color(0xFF04130D),
@@ -934,7 +987,10 @@ class _OutlineButtonState extends State<_OutlineButton> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) { setState(() => _pressed = false); widget.onTap(); },
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
+      },
       onTapCancel: () => setState(() => _pressed = false),
       child: AnimatedScale(
         scale: _pressed ? 0.96 : 1.0,
@@ -945,24 +1001,27 @@ class _OutlineButtonState extends State<_OutlineButton> {
           height: 56,
           decoration: BoxDecoration(
             color: _pressed
-                ? AppColors.accent.withValues(alpha:0.06)
+                ? AppColors.accent.withValues(alpha: 0.06)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: _pressed
-                  ? AppColors.accent.withValues(alpha:0.4)
-                  : Colors.white.withValues(alpha:0.12),
+                  ? AppColors.accent.withValues(alpha: 0.4)
+                  : Colors.white.withValues(alpha: 0.12),
               width: 1.5,
             ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('→', style: TextStyle(color: AppColors.textLight, fontSize: 16)),
+              const Text(
+                '→',
+                style: TextStyle(color: AppColors.textLight, fontSize: 16),
+              ),
               const SizedBox(width: 8),
               Text(
                 widget.label,
-                style: GoogleFonts.dmSans(
+                style: GoogleFonts.nunito(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textLight,
@@ -997,9 +1056,9 @@ class _AuthSheetState extends State<_AuthSheet> {
   late bool _isLogin;
   late String _lang;
 
-  final _nameCtrl  = TextEditingController();
+  final _nameCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
-  final _passCtrl  = TextEditingController();
+  final _passCtrl = TextEditingController();
   bool _obscurePass = true;
 
   String t(String key) => AppStrings.get(_lang, key);
@@ -1039,10 +1098,11 @@ class _AuthSheetState extends State<_AuthSheet> {
               // Handle
               Center(
                 child: Container(
-                  width: 40, height: 4,
+                  width: 40,
+                  height: 4,
                   margin: const EdgeInsets.only(bottom: 24),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha:0.15),
+                    color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1051,7 +1111,7 @@ class _AuthSheetState extends State<_AuthSheet> {
               // Title
               Text(
                 _isLogin ? t('login_title') : t('reg_title'),
-                style: GoogleFonts.playfairDisplay(
+                style: GoogleFonts.nunito(
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textLight,
@@ -1060,10 +1120,7 @@ class _AuthSheetState extends State<_AuthSheet> {
               const SizedBox(height: 6),
               Text(
                 _isLogin ? t('login_sub') : t('reg_sub'),
-                style: GoogleFonts.dmSans(
-                  fontSize: 13,
-                  color: AppColors.muted,
-                ),
+                style: GoogleFonts.nunito(fontSize: 13, color: AppColors.muted),
               ),
               const SizedBox(height: 28),
 
@@ -1094,7 +1151,8 @@ class _AuthSheetState extends State<_AuthSheet> {
                 controller: _passCtrl,
                 isPassword: true,
                 obscure: _obscurePass,
-                onToggleObscure: () => setState(() => _obscurePass = !_obscurePass),
+                onToggleObscure: () =>
+                    setState(() => _obscurePass = !_obscurePass),
               ),
 
               // Forgot password (login only)
@@ -1106,7 +1164,7 @@ class _AuthSheetState extends State<_AuthSheet> {
                     onTap: () {},
                     child: Text(
                       t('forgot'),
-                      style: GoogleFonts.dmSans(
+                      style: GoogleFonts.nunito(
                         fontSize: 12,
                         color: AppColors.accent,
                         fontWeight: FontWeight.w500,
@@ -1135,7 +1193,10 @@ class _AuthSheetState extends State<_AuthSheet> {
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     child: Text(
                       t('or'),
-                      style: GoogleFonts.dmSans(fontSize: 12, color: AppColors.muted),
+                      style: GoogleFonts.nunito(
+                        fontSize: 12,
+                        color: AppColors.muted,
+                      ),
                     ),
                   ),
                   Expanded(child: Divider(color: AppColors.border, height: 1)),
@@ -1147,9 +1208,13 @@ class _AuthSheetState extends State<_AuthSheet> {
               // Social buttons
               Row(
                 children: [
-                  Expanded(child: _SocialButton(label: t('google'), emoji: '🔵')),
+                  Expanded(
+                    child: _SocialButton(label: t('google'), emoji: '🔵'),
+                  ),
                   const SizedBox(width: 12),
-                  Expanded(child: _SocialButton(label: t('apple'), emoji: '🍎')),
+                  Expanded(
+                    child: _SocialButton(label: t('apple'), emoji: '🍎'),
+                  ),
                 ],
               ),
 
@@ -1161,14 +1226,17 @@ class _AuthSheetState extends State<_AuthSheet> {
                   onTap: () => setState(() => _isLogin = !_isLogin),
                   child: RichText(
                     text: TextSpan(
-                      style: GoogleFonts.dmSans(fontSize: 13, color: AppColors.muted),
+                      style: GoogleFonts.nunito(
+                        fontSize: 13,
+                        color: AppColors.muted,
+                      ),
                       children: [
                         TextSpan(
                           text: _isLogin ? t('no_account') : t('have_account'),
                         ),
                         TextSpan(
                           text: _isLogin ? t('register_link') : t('login_link'),
-                          style: GoogleFonts.dmSans(
+                          style: GoogleFonts.nunito(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: AppColors.accent,
@@ -1188,8 +1256,8 @@ class _AuthSheetState extends State<_AuthSheet> {
 
   void _handleSubmit() {
     final email = _emailCtrl.text.trim();
-    final pass  = _passCtrl.text.trim();
-    final name  = _nameCtrl.text.trim();
+    final pass = _passCtrl.text.trim();
+    final name = _nameCtrl.text.trim();
 
     if (email.isEmpty || pass.isEmpty || (!_isLogin && name.isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1198,11 +1266,13 @@ class _AuthSheetState extends State<_AuthSheet> {
             _lang == 'tr'
                 ? 'Lütfen tüm alanları doldurun.'
                 : 'Please fill in all fields.',
-            style: GoogleFonts.dmSans(color: AppColors.bg),
+            style: GoogleFonts.nunito(color: AppColors.bg),
           ),
           backgroundColor: AppColors.accent,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
       return;
@@ -1247,7 +1317,7 @@ class _InputField extends StatelessWidget {
       children: [
         Text(
           label.toUpperCase(),
-          style: GoogleFonts.dmSans(
+          style: GoogleFonts.nunito(
             fontSize: 11,
             fontWeight: FontWeight.w600,
             color: AppColors.muted,
@@ -1259,19 +1329,16 @@ class _InputField extends StatelessWidget {
           controller: controller,
           keyboardType: keyboardType,
           obscureText: isPassword && obscure,
-          style: GoogleFonts.dmSans(
-            fontSize: 15,
-            color: AppColors.textLight,
-          ),
+          style: GoogleFonts.nunito(fontSize: 15, color: AppColors.textLight),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: GoogleFonts.dmSans(
-              fontSize: 15,
-              color: AppColors.muted,
-            ),
+            hintStyle: GoogleFonts.nunito(fontSize: 15, color: AppColors.muted),
             filled: true,
             fillColor: AppColors.card,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 15,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide(color: AppColors.border, width: 1.5),
@@ -1287,7 +1354,9 @@ class _InputField extends StatelessWidget {
             suffixIcon: isPassword
                 ? IconButton(
                     icon: Icon(
-                      obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                      obscure
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
                       color: AppColors.muted,
                       size: 20,
                     ),
@@ -1329,7 +1398,7 @@ class _SocialButton extends StatelessWidget {
               child: Text(
                 label,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.dmSans(
+                style: GoogleFonts.nunito(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: AppColors.textLight,
@@ -1342,23 +1411,5 @@ class _SocialButton extends StatelessWidget {
     );
   }
 }
+
 // ─── PLACEHOLDER: Ana Sayfa (Sonra değiştirilecek) ──────────
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bg,
-      body: Center(
-        child: Text(
-          '🎉 Ana Sayfa\nYakında!',
-          textAlign: TextAlign.center,
-          style: GoogleFonts.playfairDisplay(
-            fontSize: 32, fontWeight: FontWeight.w900,
-            color: AppColors.accent,
-          ),
-        ),
-      ),
-    );
-  }
-}
