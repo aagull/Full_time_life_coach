@@ -23,7 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final List<_Tab> _tabs = const [
     _Tab(
-      screen: HomeTab(),              // ← Artık gerçek home
+      screen: HomeTab(), // ← Artık gerçek home
       icon: Icons.home_outlined,
       activeIcon: Icons.home_rounded,
       label: 'Home',
@@ -85,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
           height: 64,
           child: Row(
             children: List.generate(_tabs.length, (i) {
-              final tab      = _tabs[i];
+              final tab = _tabs[i];
               final isActive = _currentIndex == i;
               return Expanded(
                 child: GestureDetector(
@@ -106,13 +106,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 4),
                       Text(
                         tab.label,
-                        style: GoogleFonts.dmSans(
+                        style: GoogleFonts.nunito(
                           fontSize: 10,
                           fontWeight: isActive
                               ? FontWeight.w700
                               : FontWeight.w400,
-                          color:
-                              isActive ? AppColors.accent : AppColors.muted,
+                          color: isActive ? AppColors.accent : AppColors.muted,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -143,8 +142,10 @@ class _Tab {
   final IconData icon, activeIcon;
   final String label;
   const _Tab({
-    required this.screen, required this.icon,
-    required this.activeIcon, required this.label,
+    required this.screen,
+    required this.icon,
+    required this.activeIcon,
+    required this.label,
   });
 }
 
@@ -153,19 +154,22 @@ class _Tab {
 // ─────────────────────────────────────────────────────────────────────────────
 class _WorkoutsPlaceholder extends StatelessWidget {
   const _WorkoutsPlaceholder();
-  @override Widget build(BuildContext context) =>
+  @override
+  Widget build(BuildContext context) =>
       const _PlaceholderView(emoji: '💪', label: 'Workouts');
 }
 
 class _RoutinePlaceholder extends StatelessWidget {
   const _RoutinePlaceholder();
-  @override Widget build(BuildContext context) =>
+  @override
+  Widget build(BuildContext context) =>
       const _PlaceholderView(emoji: '📅', label: 'Routine');
 }
 
 class _CaloriesPlaceholder extends StatelessWidget {
   const _CaloriesPlaceholder();
-  @override Widget build(BuildContext context) =>
+  @override
+  Widget build(BuildContext context) =>
       const _PlaceholderView(emoji: '🔥', label: 'Calories');
 }
 
@@ -182,25 +186,31 @@ class _PlaceholderView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 80, height: 80,
+              width: 80,
+              height: 80,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppColors.card,
                 border: Border.all(color: AppColors.border, width: 1.5),
               ),
               child: Center(
-                child: Text(emoji,
-                    style: const TextStyle(fontSize: 36))),
+                child: Text(emoji, style: const TextStyle(fontSize: 36)),
+              ),
             ),
             const SizedBox(height: 20),
-            Text(label,
-                style: GoogleFonts.dmSans(
-                    fontSize: 28, fontWeight: FontWeight.w900,
-                    color: AppColors.textLight)),
+            Text(
+              label,
+              style: GoogleFonts.nunito(
+                fontSize: 28,
+                fontWeight: FontWeight.w900,
+                color: AppColors.textLight,
+              ),
+            ),
             const SizedBox(height: 8),
-            Text('Yakında burada olacak ✦',
-                style: GoogleFonts.dmSans(
-                    fontSize: 14, color: AppColors.muted)),
+            Text(
+              'Yakında burada olacak ✦',
+              style: GoogleFonts.nunito(fontSize: 14, color: AppColors.muted),
+            ),
           ],
         ),
       ),

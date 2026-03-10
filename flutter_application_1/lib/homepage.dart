@@ -19,17 +19,17 @@ import 'package:google_fonts/google_fonts.dart';
 //  RENKLER
 // ─────────────────────────────────────────────────────────────
 class HC {
-  static const bg         = Color(0xFFE7F1EC);
-  static const dark       = Color(0xFF0F2F24);
-  static const med        = Color(0xFF9FC3B2);
-  static const accent     = Color(0xFF1F4D3A);
-  static const white      = Color(0xFFFFFFFF);
-  static const topBar     = Color(0xFF1F4D3A); // üst bar tonu
-  static const topBarTxt  = Color(0xFFE7F1EC);
-  static const waterBlue  = Color(0xFF38B2D4);
+  static const bg = Color(0xFFE7F1EC);
+  static const dark = Color(0xFF0F2F24);
+  static const med = Color(0xFF9FC3B2);
+  static const accent = Color(0xFF1F4D3A);
+  static const white = Color(0xFFFFFFFF);
+  static const topBar = Color(0xFF1F4D3A); // üst bar tonu
+  static const topBarTxt = Color(0xFFE7F1EC);
+  static const waterBlue = Color(0xFF38B2D4);
   static const waterLight = Color(0xFFAEDFF2);
-  static const calArc     = Color(0xFFE07C7C);
-  static const cardBg     = Color(0xFFFFFFFF);
+  static const calArc = Color(0xFFE07C7C);
+  static const cardBg = Color(0xFFFFFFFF);
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -41,9 +41,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen>
-    with TickerProviderStateMixin {
-
+class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   // ── Navigasyon
   int _navIndex = 0;
 
@@ -57,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   // ── Kalori
   static const _caloriesIn = 1240;
-  static const _calGoal    = 2100;
+  static const _calGoal = 2100;
 
   // ── Streak
   static const _streak = 12;
@@ -72,27 +70,34 @@ class _HomeScreenState extends State<HomeScreen>
   late AnimationController _floatCtrl;
   late AnimationController _morphCtrl;
   late AnimationController _waveCtrl;
-  late Animation<double>   _floatAnim;
-  late Animation<double>   _morphAnim;
+  late Animation<double> _floatAnim;
+  late Animation<double> _morphAnim;
 
   @override
   void initState() {
     super.initState();
 
     _floatCtrl = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 3400),
+      vsync: this,
+      duration: const Duration(milliseconds: 3400),
     )..repeat(reverse: true);
-    _floatAnim = Tween<double>(begin: -5.0, end: 5.0).animate(
-      CurvedAnimation(parent: _floatCtrl, curve: Curves.easeInOut));
+    _floatAnim = Tween<double>(
+      begin: -5.0,
+      end: 5.0,
+    ).animate(CurvedAnimation(parent: _floatCtrl, curve: Curves.easeInOut));
 
     _morphCtrl = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 500),
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
     );
     _morphAnim = CurvedAnimation(
-        parent: _morphCtrl, curve: Curves.easeInOutCubic);
+      parent: _morphCtrl,
+      curve: Curves.easeInOutCubic,
+    );
 
     _waveCtrl = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1800),
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
     )..repeat();
   }
 
@@ -150,7 +155,7 @@ class _HomeScreenState extends State<HomeScreen>
         children: [
           Text(
             'Prolife',
-            style: GoogleFonts.dynaPuff(
+            style: GoogleFonts.nunito(
               fontSize: 24,
               fontWeight: FontWeight.w700,
               color: HC.topBarTxt,
@@ -166,19 +171,28 @@ class _HomeScreenState extends State<HomeScreen>
             ),
             child: Text(
               _todayLabel(),
-              style: GoogleFonts.dmSans(
-                fontSize: 11, color: HC.med, fontWeight: FontWeight.w600),
+              style: GoogleFonts.nunito(
+                fontSize: 11,
+                color: HC.med,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           const SizedBox(width: 10),
           _TopBtn(
-            child: const Icon(Icons.notifications_outlined,
-                color: HC.topBarTxt, size: 19),
+            child: const Icon(
+              Icons.notifications_outlined,
+              color: HC.topBarTxt,
+              size: 19,
+            ),
           ),
           const SizedBox(width: 8),
           _TopBtn(
-            child: const Icon(Icons.person_outline_rounded,
-                color: HC.topBarTxt, size: 19),
+            child: const Icon(
+              Icons.person_outline_rounded,
+              color: HC.topBarTxt,
+              size: 19,
+            ),
           ),
         ],
       ),
@@ -187,46 +201,60 @@ class _HomeScreenState extends State<HomeScreen>
 
   String _todayLabel() {
     final now = DateTime.now();
-    const months = ['Oca','Şub','Mar','Nis','May','Haz',
-                    'Tem','Ağu','Eyl','Eki','Kas','Ara'];
+    const months = [
+      'Oca',
+      'Şub',
+      'Mar',
+      'Nis',
+      'May',
+      'Haz',
+      'Tem',
+      'Ağu',
+      'Eyl',
+      'Eki',
+      'Kas',
+      'Ara',
+    ];
     return '${now.day} ${months[now.month - 1]}';
   }
 
   // ─── ANA GÖVDE ────────────────────────────────────────────
   Widget _buildBody() {
-    return LayoutBuilder(builder: (ctx, constraints) {
-      final h = constraints.maxHeight;
-      final w = constraints.maxWidth;
+    return LayoutBuilder(
+      builder: (ctx, constraints) {
+        final h = constraints.maxHeight;
+        final w = constraints.maxWidth;
 
-      // Küre boyutu: yüksekliğin %52'si, genişliğin %52'si (hangisi küçükse)
-      final sphereW = math.min(w * 0.52, h * 0.52);
+        // Küre boyutu: yüksekliğin %52'si, genişliğin %52'si (hangisi küçükse)
+        final sphereW = math.min(w * 0.52, h * 0.52);
 
-      return SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: h),
-          child: IntrinsicHeight(
-            child: Column(
-              children: [
-                // ── Avatar + Küre satırı
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
-                    child: _buildAvatarAndSphere(sphereW, h),
+        return SingleChildScrollView(
+          physics: const ClampingScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: h),
+            child: IntrinsicHeight(
+              child: Column(
+                children: [
+                  // ── Avatar + Küre satırı
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+                      child: _buildAvatarAndSphere(sphereW, h),
+                    ),
                   ),
-                ),
 
-                // ── Alt widgets
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
-                  child: _buildBottomWidgets(),
-                ),
-              ],
+                  // ── Alt widgets
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+                    child: _buildBottomWidgets(),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 
   // ─── AVATAR + KÜRE ────────────────────────────────────────
@@ -290,9 +318,10 @@ class _HomeScreenState extends State<HomeScreen>
         AnimatedBuilder(
           animation: _morphAnim,
           builder: (_, __) {
-            final extraH = sphereW * 1.10 * (_morphAnim as Animation<double>).value;
+            final extraH =
+                sphereW * 1.10 * (_morphAnim as Animation<double>).value;
             final sphereH = sphereW + extraH;
-            final radius  = sphereW / 2;
+            final radius = sphereW / 2;
 
             return Column(
               mainAxisSize: MainAxisSize.min,
@@ -317,10 +346,7 @@ class _HomeScreenState extends State<HomeScreen>
                         ctrl: _chatCtrl,
                         onSend: _sendChat,
                       ),
-                      _CaloriePage(
-                        eaten: _caloriesIn,
-                        goal: _calGoal,
-                      ),
+                      _CaloriePage(eaten: _caloriesIn, goal: _calGoal),
                     ],
                   ),
                 ),
@@ -328,17 +354,20 @@ class _HomeScreenState extends State<HomeScreen>
                 // Sayfa dots
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(3, (i) => AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOut,
-                    width: _page == i ? 20 : 6,
-                    height: 6,
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(3),
-                      color: _page == i ? HC.accent : HC.med,
+                  children: List.generate(
+                    3,
+                    (i) => AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOut,
+                      width: _page == i ? 20 : 6,
+                      height: 6,
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(3),
+                        color: _page == i ? HC.accent : HC.med,
+                      ),
                     ),
-                  )),
+                  ),
                 ),
                 const SizedBox(height: 6),
               ],
@@ -358,9 +387,13 @@ class _HomeScreenState extends State<HomeScreen>
         _StreakWidget(streak: _streak),
         const SizedBox(width: 12),
         // ── Aktivite butonu
-        Expanded(child: _ActivityButton(onTap: () {
-          // TODO: Aktivite sayfasına yönlendir
-        })),
+        Expanded(
+          child: _ActivityButton(
+            onTap: () {
+              // TODO: Aktivite sayfasına yönlendir
+            },
+          ),
+        ),
       ],
     );
   }
@@ -368,11 +401,11 @@ class _HomeScreenState extends State<HomeScreen>
   // ─── ALT NAVİGASYON BARI ──────────────────────────────────
   Widget _buildNavBar() {
     const items = [
-      _NavItem(icon: Icons.home_rounded,            label: 'Anasayfa'),
-      _NavItem(icon: Icons.calendar_today_rounded,  label: 'Rutin'),
-      _NavItem(icon: Icons.fitness_center_rounded,  label: 'Antrenman'),
+      _NavItem(icon: Icons.home_rounded, label: 'Anasayfa'),
+      _NavItem(icon: Icons.calendar_today_rounded, label: 'Rutin'),
+      _NavItem(icon: Icons.fitness_center_rounded, label: 'Antrenman'),
       _NavItem(icon: Icons.local_fire_department_rounded, label: 'Kalori'),
-      _NavItem(icon: Icons.person_rounded,          label: 'Profil'),
+      _NavItem(icon: Icons.person_rounded, label: 'Profil'),
     ];
 
     return Container(
@@ -406,7 +439,9 @@ class _HomeScreenState extends State<HomeScreen>
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 250),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 4),
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: active
                                 ? HC.accent.withValues(alpha: 0.12)
@@ -422,7 +457,7 @@ class _HomeScreenState extends State<HomeScreen>
                         const SizedBox(height: 3),
                         Text(
                           items[i].label,
-                          style: GoogleFonts.dmSans(
+                          style: GoogleFonts.nunito(
                             fontSize: 9.5,
                             fontWeight: active
                                 ? FontWeight.w700
@@ -451,14 +486,17 @@ class _SphereShell extends StatelessWidget {
   final Widget child;
 
   const _SphereShell({
-    required this.width, required this.height,
-    required this.radius, required this.child,
+    required this.width,
+    required this.height,
+    required this.radius,
+    required this.child,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: width, height: height,
+      width: width,
+      height: height,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         gradient: const RadialGradient(
@@ -509,10 +547,10 @@ class _SpeechBubble extends StatelessWidget {
             decoration: BoxDecoration(
               color: HC.white,
               borderRadius: const BorderRadius.only(
-                topLeft:     Radius.circular(18),
-                topRight:    Radius.circular(18),
+                topLeft: Radius.circular(18),
+                topRight: Radius.circular(18),
                 bottomRight: Radius.circular(18),
-                bottomLeft:  Radius.circular(4),
+                bottomLeft: Radius.circular(4),
               ),
               boxShadow: [
                 BoxShadow(
@@ -524,9 +562,11 @@ class _SpeechBubble extends StatelessWidget {
             ),
             child: Text(
               text,
-              style: GoogleFonts.dmSans(
-                fontSize: 13, fontWeight: FontWeight.w600,
-                color: HC.dark, height: 1.45,
+              style: GoogleFonts.nunito(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: HC.dark,
+                height: 1.45,
               ),
             ),
           ),
@@ -554,7 +594,9 @@ class _BubbleTailPainter extends CustomPainter {
       ..close();
     canvas.drawPath(p, Paint()..color = HC.white);
   }
-  @override bool shouldRepaint(_) => false;
+
+  @override
+  bool shouldRepaint(_) => false;
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -566,8 +608,10 @@ class _WaterPage extends StatelessWidget {
   final AnimationController waveCtrl;
 
   const _WaterPage({
-    required this.waterMl, required this.goalMl,
-    required this.onAdd,   required this.waveCtrl,
+    required this.waterMl,
+    required this.goalMl,
+    required this.onAdd,
+    required this.waveCtrl,
   });
 
   @override
@@ -580,9 +624,14 @@ class _WaterPage extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          Text('💧 Su Takibi',
-              style: GoogleFonts.dmSans(
-                  fontSize: 12, fontWeight: FontWeight.w800, color: HC.dark)),
+          Text(
+            '💧 Su Takibi',
+            style: GoogleFonts.nunito(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: HC.dark,
+            ),
+          ),
 
           // Animasyonlu bidon
           Expanded(
@@ -602,8 +651,11 @@ class _WaterPage extends StatelessWidget {
 
           Text(
             '$waterMl / $goalMl ml',
-            style: GoogleFonts.dmSans(
-                fontSize: 11, fontWeight: FontWeight.w700, color: HC.accent),
+            style: GoogleFonts.nunito(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: HC.accent,
+            ),
           ),
 
           const SizedBox(height: 4),
@@ -615,26 +667,40 @@ class _WaterPage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                    colors: [Color(0xFF4DBBDA), Color(0xFF2296B4)]),
+                  colors: [Color(0xFF4DBBDA), Color(0xFF2296B4)],
+                ),
                 borderRadius: BorderRadius.circular(20),
-                boxShadow: [BoxShadow(
-                  color: const Color(0xFF4DBBDA).withValues(alpha: 0.40),
-                  blurRadius: 10, offset: const Offset(0, 4),
-                )],
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF4DBBDA).withValues(alpha: 0.40),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Text('🥛', style: TextStyle(fontSize: 14)),
-                const SizedBox(width: 5),
-                Text('+200 ml', style: GoogleFonts.dmSans(
-                    fontSize: 12, fontWeight: FontWeight.w800,
-                    color: Colors.white)),
-              ]),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('🥛', style: TextStyle(fontSize: 14)),
+                  const SizedBox(width: 5),
+                  Text(
+                    '+200 ml',
+                    style: GoogleFonts.nunito(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
 
           const SizedBox(height: 4),
-          Text('1 bardak = 200 ml',
-              style: GoogleFonts.dmSans(fontSize: 9, color: HC.med)),
+          Text(
+            '1 bardak = 200 ml',
+            style: GoogleFonts.nunito(fontSize: 9, color: HC.med),
+          ),
         ],
       ),
     );
@@ -643,8 +709,8 @@ class _WaterPage extends StatelessWidget {
 
 // ─── DALGA ANİMASYONLU SU BİDONU ─────────────────────────────
 class _WaterJugPainter extends CustomPainter {
-  final double level;      // 0.0 – 1.0
-  final double wavePhase;  // 0 – 2π (animasyon)
+  final double level; // 0.0 – 1.0
+  final double wavePhase; // 0 – 2π (animasyon)
 
   const _WaterJugPainter({required this.level, required this.wavePhase});
 
@@ -670,8 +736,10 @@ class _WaterJugPainter extends CustomPainter {
       ..close();
 
     // ─ Arka plan ─
-    canvas.drawPath(body,
-        Paint()..color = Colors.white.withValues(alpha: 0.82));
+    canvas.drawPath(
+      body,
+      Paint()..color = Colors.white.withValues(alpha: 0.82),
+    );
 
     // ─ Su (clip içinde) ─
     if (level > 0.005) {
@@ -691,9 +759,10 @@ class _WaterJugPainter extends CustomPainter {
         final xRatio = i / steps;
         final x = w * 0.10 + (w * 0.80) * xRatio;
         // İki frekans katmanı → daha organik görünüm
-        final y = topY
-            + 3.5 * math.sin(wavePhase + xRatio * 2 * math.pi)
-            + 1.8 * math.sin(wavePhase * 1.6 + xRatio * 4 * math.pi);
+        final y =
+            topY +
+            3.5 * math.sin(wavePhase + xRatio * 2 * math.pi) +
+            1.8 * math.sin(wavePhase * 1.6 + xRatio * 4 * math.pi);
         waterPath.lineTo(x, y);
       }
 
@@ -710,11 +779,8 @@ class _WaterJugPainter extends CustomPainter {
         Paint()
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
-            end:   Alignment.bottomCenter,
-            colors: [
-              HC.waterLight.withValues(alpha: 0.90),
-              HC.waterBlue,
-            ],
+            end: Alignment.bottomCenter,
+            colors: [HC.waterLight.withValues(alpha: 0.90), HC.waterBlue],
           ).createShader(Rect.fromLTWH(0, 0, w, h)),
       );
 
@@ -722,8 +788,12 @@ class _WaterJugPainter extends CustomPainter {
       canvas.drawPath(
         Path()
           ..moveTo(w * 0.10, topY)
-          ..quadraticBezierTo(w * 0.50,
-              topY - 4 * math.sin(wavePhase), w * 0.90, topY),
+          ..quadraticBezierTo(
+            w * 0.50,
+            topY - 4 * math.sin(wavePhase),
+            w * 0.90,
+            topY,
+          ),
         Paint()
           ..color = Colors.white.withValues(alpha: 0.50)
           ..style = PaintingStyle.stroke
@@ -735,7 +805,11 @@ class _WaterJugPainter extends CustomPainter {
         Path()
           ..moveTo(w * 0.18, topY + 6)
           ..quadraticBezierTo(
-              w * 0.20, topY + h * 0.08, w * 0.24, topY + h * 0.12),
+            w * 0.20,
+            topY + h * 0.08,
+            w * 0.24,
+            topY + h * 0.12,
+          ),
         Paint()
           ..color = Colors.white.withValues(alpha: 0.45)
           ..style = PaintingStyle.stroke
@@ -747,18 +821,21 @@ class _WaterJugPainter extends CustomPainter {
     }
 
     // ─ Outline ─
-    canvas.drawPath(body,
-        Paint()
-          ..color = HC.med
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.8
-          ..strokeJoin = StrokeJoin.round);
+    canvas.drawPath(
+      body,
+      Paint()
+        ..color = HC.med
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8
+        ..strokeJoin = StrokeJoin.round,
+    );
 
     // ─ Derece çizgileri ─
     for (int i = 1; i <= 3; i++) {
       final tickY = h * 0.26 + h * 0.56 * i / 4;
       canvas.drawLine(
-        Offset(w * 0.80, tickY), Offset(w * 0.90, tickY),
+        Offset(w * 0.80, tickY),
+        Offset(w * 0.90, tickY),
         Paint()
           ..color = HC.med.withValues(alpha: 0.45)
           ..strokeWidth = 1.0,
@@ -772,8 +849,10 @@ class _WaterJugPainter extends CustomPainter {
       ..lineTo(w * 0.22, h * 0.60)
       ..quadraticBezierTo(w * 0.18, h * 0.42, w * 0.22, h * 0.24)
       ..close();
-    canvas.drawPath(shine,
-        Paint()..color = Colors.white.withValues(alpha: 0.30));
+    canvas.drawPath(
+      shine,
+      Paint()..color = Colors.white.withValues(alpha: 0.30),
+    );
   }
 
   @override
@@ -790,7 +869,10 @@ class _ChatPage extends StatelessWidget {
   final Function(String) onSend;
 
   const _ChatPage({
-    required this.messages, required this.ctrl, required this.onSend});
+    required this.messages,
+    required this.ctrl,
+    required this.onSend,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -800,14 +882,20 @@ class _ChatPage extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 10, 0, 6),
-            child: Column(children: [
-              Text('🤖 Vita AI',
-                  style: GoogleFonts.dmSans(
-                      fontSize: 12, fontWeight: FontWeight.w800,
-                      color: HC.dark)),
-              const SizedBox(height: 6),
-              Divider(height: 1, color: HC.med.withValues(alpha: 0.25)),
-            ]),
+            child: Column(
+              children: [
+                Text(
+                  '🤖 Vita AI',
+                  style: GoogleFonts.nunito(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: HC.dark,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Divider(height: 1, color: HC.med.withValues(alpha: 0.25)),
+              ],
+            ),
           ),
           Expanded(
             child: ListView.builder(
@@ -823,26 +911,33 @@ class _ChatPage extends StatelessWidget {
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 6),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 7),
+                      horizontal: 10,
+                      vertical: 7,
+                    ),
                     constraints: const BoxConstraints(maxWidth: 150),
                     decoration: BoxDecoration(
                       color: isAI ? HC.white : HC.accent,
                       borderRadius: BorderRadius.only(
-                        topLeft:    const Radius.circular(12),
-                        topRight:   const Radius.circular(12),
-                        bottomLeft:  Radius.circular(isAI ? 2 : 12),
+                        topLeft: const Radius.circular(12),
+                        topRight: const Radius.circular(12),
+                        bottomLeft: Radius.circular(isAI ? 2 : 12),
                         bottomRight: Radius.circular(isAI ? 12 : 2),
                       ),
-                      boxShadow: [BoxShadow(
-                        color: HC.dark.withValues(alpha: 0.06),
-                        blurRadius: 6,
-                      )],
+                      boxShadow: [
+                        BoxShadow(
+                          color: HC.dark.withValues(alpha: 0.06),
+                          blurRadius: 6,
+                        ),
+                      ],
                     ),
-                    child: Text(m['text'] as String,
-                        style: GoogleFonts.dmSans(
-                            fontSize: 10.5,
-                            color: isAI ? HC.dark : HC.white,
-                            height: 1.45)),
+                    child: Text(
+                      m['text'] as String,
+                      style: GoogleFonts.nunito(
+                        fontSize: 10.5,
+                        color: isAI ? HC.dark : HC.white,
+                        height: 1.45,
+                      ),
+                    ),
                   ),
                 );
               },
@@ -850,47 +945,66 @@ class _ChatPage extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 4, 8, 10),
-            child: Row(children: [
-              Expanded(
-                child: TextField(
-                  controller: ctrl,
-                  style: GoogleFonts.dmSans(fontSize: 11, color: HC.dark),
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: onSend,
-                  decoration: InputDecoration(
-                    hintText: 'Bir şey sor...',
-                    hintStyle: GoogleFonts.dmSans(
-                        fontSize: 11, color: HC.med),
-                    filled: true, fillColor: HC.white,
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 8),
-                    border: OutlineInputBorder(
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: ctrl,
+                    style: GoogleFonts.nunito(fontSize: 11, color: HC.dark),
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: onSend,
+                    decoration: InputDecoration(
+                      hintText: 'Bir şey sor...',
+                      hintStyle: GoogleFonts.nunito(
+                        fontSize: 11,
+                        color: HC.med,
+                      ),
+                      filled: true,
+                      fillColor: HC.white,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none),
-                    enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide(
-                            color: HC.med.withValues(alpha: 0.30),
-                            width: 1)),
-                    focusedBorder: OutlineInputBorder(
+                          color: HC.med.withValues(alpha: 0.30),
+                          width: 1,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: const BorderSide(
-                            color: HC.accent, width: 1.5)),
+                          color: HC.accent,
+                          width: 1.5,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              GestureDetector(
-                onTap: () => onSend(ctrl.text),
-                child: Container(
-                  width: 34, height: 34,
-                  decoration: const BoxDecoration(
-                      shape: BoxShape.circle, color: HC.accent),
-                  child: const Icon(Icons.send_rounded,
-                      color: HC.white, size: 16),
+                const SizedBox(width: 6),
+                GestureDetector(
+                  onTap: () => onSend(ctrl.text),
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: HC.accent,
+                    ),
+                    child: const Icon(
+                      Icons.send_rounded,
+                      color: HC.white,
+                      size: 16,
+                    ),
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ),
         ],
       ),
@@ -907,7 +1021,7 @@ class _CaloriePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pct       = (eaten / goal).clamp(0.0, 1.0);
+    final pct = (eaten / goal).clamp(0.0, 1.0);
     final remaining = goal - eaten;
 
     return Container(
@@ -916,32 +1030,58 @@ class _CaloriePage extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          Text('🔥 Kalori',
-              style: GoogleFonts.dmSans(
-                  fontSize: 12, fontWeight: FontWeight.w800, color: HC.dark)),
-
-          SizedBox(
-            width: 100, height: 100,
-            child: Stack(alignment: Alignment.center, children: [
-              CustomPaint(
-                  size: const Size(100, 100),
-                  painter: _ArcPainter(progress: pct)),
-              Column(mainAxisSize: MainAxisSize.min, children: [
-                Text('$eaten',
-                    style: GoogleFonts.playfairDisplay(
-                        fontSize: 22, fontWeight: FontWeight.w900,
-                        color: HC.dark)),
-                Text('kcal',
-                    style: GoogleFonts.dmSans(
-                        fontSize: 9.5, color: HC.med,
-                        fontWeight: FontWeight.w600)),
-              ]),
-            ]),
+          Text(
+            '🔥 Kalori',
+            style: GoogleFonts.nunito(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: HC.dark,
+            ),
           ),
 
-          Text('Hedef: $goal kcal',
-              style: GoogleFonts.dmSans(
-                  fontSize: 11, fontWeight: FontWeight.w700, color: HC.accent)),
+          SizedBox(
+            width: 100,
+            height: 100,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                CustomPaint(
+                  size: const Size(100, 100),
+                  painter: _ArcPainter(progress: pct),
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '$eaten',
+                      style: GoogleFonts.playfairDisplay(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        color: HC.dark,
+                      ),
+                    ),
+                    Text(
+                      'kcal',
+                      style: GoogleFonts.nunito(
+                        fontSize: 9.5,
+                        color: HC.med,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          Text(
+            'Hedef: $goal kcal',
+            style: GoogleFonts.nunito(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: HC.accent,
+            ),
+          ),
 
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -951,9 +1091,11 @@ class _CaloriePage extends StatelessWidget {
             ),
             child: Text(
               remaining > 0 ? '$remaining kcal kaldı' : 'Hedef tamam! 🎉',
-              style: GoogleFonts.dmSans(
-                  fontSize: 11, fontWeight: FontWeight.w700,
-                  color: remaining > 0 ? HC.accent : const Color(0xFF2AB36B)),
+              style: GoogleFonts.nunito(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: remaining > 0 ? HC.accent : const Color(0xFF2AB36B),
+              ),
             ),
           ),
         ],
@@ -970,12 +1112,14 @@ class _ArcPainter extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final center = Offset(s.width / 2, s.height / 2);
     final radius = s.width / 2 - 9.0;
-    const start  = -math.pi * 0.75;
-    const sweep  =  math.pi * 1.5;
+    const start = -math.pi * 0.75;
+    const sweep = math.pi * 1.5;
 
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
-      start, sweep, false,
+      start,
+      sweep,
+      false,
       Paint()
         ..color = HC.med.withValues(alpha: 0.20)
         ..style = PaintingStyle.stroke
@@ -986,10 +1130,13 @@ class _ArcPainter extends CustomPainter {
     if (progress > 0.01) {
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
-        start, sweep * progress, false,
+        start,
+        sweep * progress,
+        false,
         Paint()
           ..shader = SweepGradient(
-            startAngle: start, endAngle: start + sweep,
+            startAngle: start,
+            endAngle: start + sweep,
             colors: const [HC.calArc, HC.accent],
           ).createShader(Rect.fromCircle(center: center, radius: radius))
           ..style = PaintingStyle.stroke
@@ -1012,7 +1159,7 @@ class _StreakWidget extends StatelessWidget {
 
   String get _emoji {
     if (streak >= 30) return '⚡';
-    if (streak >= 7)  return '🔥';
+    if (streak >= 7) return '🔥';
     return '🌱';
   }
 
@@ -1027,12 +1174,18 @@ class _StreakWidget extends StatelessWidget {
         Text(
           '$streak',
           style: GoogleFonts.playfairDisplay(
-            fontSize: 28, fontWeight: FontWeight.w900, color: HC.dark),
+            fontSize: 28,
+            fontWeight: FontWeight.w900,
+            color: HC.dark,
+          ),
         ),
         Text(
           'günlük seri',
-          style: GoogleFonts.dmSans(
-              fontSize: 10, color: HC.med, fontWeight: FontWeight.w600),
+          style: GoogleFonts.nunito(
+            fontSize: 10,
+            color: HC.med,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ],
     );
@@ -1046,7 +1199,8 @@ class _StreakWidget extends StatelessWidget {
 class _ActivityButton extends StatefulWidget {
   final VoidCallback onTap;
   const _ActivityButton({required this.onTap});
-  @override State<_ActivityButton> createState() => _ActivityButtonState();
+  @override
+  State<_ActivityButton> createState() => _ActivityButtonState();
 }
 
 class _ActivityButtonState extends State<_ActivityButton> {
@@ -1055,9 +1209,12 @@ class _ActivityButtonState extends State<_ActivityButton> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTapDown:   (_) => setState(() => _pressed = true),
-      onTapUp:     (_) { setState(() => _pressed = false); widget.onTap(); },
-      onTapCancel: ()  => setState(() => _pressed = false),
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _pressed = false),
       child: AnimatedScale(
         scale: _pressed ? 0.97 : 1.0,
         duration: const Duration(milliseconds: 130),
@@ -1067,85 +1224,111 @@ class _ActivityButtonState extends State<_ActivityButton> {
             borderRadius: BorderRadius.circular(22),
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
-              end:   Alignment.bottomRight,
+              end: Alignment.bottomRight,
               colors: [HC.accent, HC.dark],
             ),
-            boxShadow: [BoxShadow(
-              color: HC.dark.withValues(alpha: 0.38),
-              blurRadius: 18, offset: const Offset(0, 5),
-            )],
+            boxShadow: [
+              BoxShadow(
+                color: HC.dark.withValues(alpha: 0.38),
+                blurRadius: 18,
+                offset: const Offset(0, 5),
+              ),
+            ],
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(22),
-            child: Stack(children: [
+            child: Stack(
+              children: [
+                // ──────────────────────────────────────────────
+                //  KENDİ GÖRSELİNİZ BURAYA  (sağ taraf)
+                //  assets/activity_bg.png  dosyasını ekleyin.
+                //  Görseli ekleyince aşağıdaki satırı açın:
+                // ──────────────────────────────────────────────
+                //
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: Image.asset(
+                    'assets/activity_bg.png',
+                    width: 110,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.centerRight,
+                  ),
+                ),
 
-              // ──────────────────────────────────────────────
-              //  KENDİ GÖRSELİNİZ BURAYA  (sağ taraf)
-              //  assets/activity_bg.png  dosyasını ekleyin.
-              //  Görseli ekleyince aşağıdaki satırı açın:
-              // ──────────────────────────────────────────────
-              //
-               Positioned(
-                 right: 0, top: 0, bottom: 0,
-                 child: Image.asset(
-                   'assets/activity_bg.png',
-                   width: 110,
-                   fit: BoxFit.cover,
-                   alignment: Alignment.centerRight,
-                 ),
-               ),
-              
-              // ──────────────────────────────────────────────
-              //  GEÇİCİ placeholder (görsel yokken):
-              Positioned(
-                right: 0, top: 0, bottom: 0,
-                child: Container(
-                  width: 110,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end:   Alignment.centerRight,
-                      colors: [
-                        Colors.transparent,
-                        HC.dark.withValues(alpha: 0.25),
-                      ],
+                // ──────────────────────────────────────────────
+                //  GEÇİCİ placeholder (görsel yokken):
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 110,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [
+                          Colors.transparent,
+                          HC.dark.withValues(alpha: 0.25),
+                        ],
+                      ),
+                    ),
+                    child: const Center(
+                      child: Text('📸', style: TextStyle(fontSize: 36)),
                     ),
                   ),
-                  child: const Center(
-                    child: Text('📸', style: TextStyle(fontSize: 36)),
+                ),
+
+                // Yazı (sol)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 12, 118, 12),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Günlük',
+                        style: GoogleFonts.nunito(
+                          fontSize: 11,
+                          color: HC.med,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        'Aktiviteyi\nBaşlat',
+                        style: GoogleFonts.playfairDisplay(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          color: HC.white,
+                          height: 1.15,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.play_circle_fill_rounded,
+                            color: HC.med,
+                            size: 15,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Başla',
+                            style: GoogleFonts.nunito(
+                              fontSize: 11,
+                              color: HC.med,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-              ),
-
-              // Yazı (sol)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 12, 118, 12),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Günlük',
-                        style: GoogleFonts.dmSans(
-                            fontSize: 11, color: HC.med,
-                            fontWeight: FontWeight.w500)),
-                    Text('Aktiviteyi\nBaşlat',
-                        style: GoogleFonts.playfairDisplay(
-                            fontSize: 16, fontWeight: FontWeight.w900,
-                            color: HC.white, height: 1.15)),
-                    const SizedBox(height: 6),
-                    Row(children: [
-                      const Icon(Icons.play_circle_fill_rounded,
-                          color: HC.med, size: 15),
-                      const SizedBox(width: 4),
-                      Text('Başla',
-                          style: GoogleFonts.dmSans(
-                              fontSize: 11, color: HC.med,
-                              fontWeight: FontWeight.w700)),
-                    ]),
-                  ],
-                ),
-              ),
-            ]),
+              ],
+            ),
           ),
         ),
       ),
@@ -1158,7 +1341,7 @@ class _ActivityButtonState extends State<_ActivityButton> {
 // ─────────────────────────────────────────────────────────────
 class _NavItem {
   final IconData icon;
-  final String   label;
+  final String label;
   const _NavItem({required this.icon, required this.label});
 }
 
@@ -1172,7 +1355,8 @@ class _TopBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 36, height: 36,
+      width: 36,
+      height: 36,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: HC.white.withValues(alpha: 0.12),
