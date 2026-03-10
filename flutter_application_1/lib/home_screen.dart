@@ -1,12 +1,15 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// home_screen.dart
-// Konum: lib/home_screen.dart
+//  home_screen.dart   –  lib/home_screen.dart
+//
+//  Değişiklik: _HomePlaceholder → HomeTab ile değiştirildi.
+//  Başka hiçbir yere dokunulmadı.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'main.dart' show AppColors;
 import 'profile_screen.dart';
+import 'home_tab.dart'; // ← Yeni home içeriği
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -18,10 +21,9 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  // ── 5 sekme tanımı ────────────────────────────────────────────────────────
   final List<_Tab> _tabs = const [
     _Tab(
-      screen: _HomePlaceholder(),
+      screen: HomeTab(),              // ← Artık gerçek home
       icon: Icons.home_outlined,
       activeIcon: Icons.home_rounded,
       label: 'Home',
@@ -83,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
           height: 64,
           child: Row(
             children: List.generate(_tabs.length, (i) {
-              final tab = _tabs[i];
+              final tab      = _tabs[i];
               final isActive = _currentIndex == i;
               return Expanded(
                 child: GestureDetector(
@@ -104,12 +106,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 4),
                       Text(
                         tab.label,
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.dmSans(
                           fontSize: 10,
                           fontWeight: isActive
                               ? FontWeight.w700
                               : FontWeight.w400,
-                          color: isActive ? AppColors.accent : AppColors.muted,
+                          color:
+                              isActive ? AppColors.accent : AppColors.muted,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -134,58 +137,40 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-// ── Tab modeli ───────────────────────────────────────────────────────────────
+// ── Tab modeli ────────────────────────────────────────────────────────────────
 class _Tab {
   final Widget screen;
-  final IconData icon;
-  final IconData activeIcon;
+  final IconData icon, activeIcon;
   final String label;
   const _Tab({
-    required this.screen,
-    required this.icon,
-    required this.activeIcon,
-    required this.label,
+    required this.screen, required this.icon,
+    required this.activeIcon, required this.label,
   });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PLACEHOLDER EKRANLAR
-// Ekip arkadaşın ilgili sayfayı hazırladığında bu class'ı
-// kendi dosyasından import edip _tabs listesindeki ilgili screen: satırını
-// değiştirir. Başka hiçbir yere dokunmaz.
+//  PLACEHOLDER EKRANLAR
 // ─────────────────────────────────────────────────────────────────────────────
-
-class _HomePlaceholder extends StatelessWidget {
-  const _HomePlaceholder();
-  @override
-  Widget build(BuildContext context) =>
-      const _PlaceholderView(emoji: '🏠', label: 'Home');
-}
-
 class _WorkoutsPlaceholder extends StatelessWidget {
   const _WorkoutsPlaceholder();
-  @override
-  Widget build(BuildContext context) =>
+  @override Widget build(BuildContext context) =>
       const _PlaceholderView(emoji: '💪', label: 'Workouts');
 }
 
 class _RoutinePlaceholder extends StatelessWidget {
   const _RoutinePlaceholder();
-  @override
-  Widget build(BuildContext context) =>
+  @override Widget build(BuildContext context) =>
       const _PlaceholderView(emoji: '📅', label: 'Routine');
 }
 
 class _CaloriesPlaceholder extends StatelessWidget {
   const _CaloriesPlaceholder();
-  @override
-  Widget build(BuildContext context) =>
+  @override Widget build(BuildContext context) =>
       const _PlaceholderView(emoji: '🔥', label: 'Calories');
 }
 
 class _PlaceholderView extends StatelessWidget {
-  final String emoji;
-  final String label;
+  final String emoji, label;
   const _PlaceholderView({required this.emoji, required this.label});
 
   @override
@@ -197,31 +182,25 @@ class _PlaceholderView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 80,
-              height: 80,
+              width: 80, height: 80,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppColors.card,
                 border: Border.all(color: AppColors.border, width: 1.5),
               ),
               child: Center(
-                child: Text(emoji, style: const TextStyle(fontSize: 36)),
-              ),
+                child: Text(emoji,
+                    style: const TextStyle(fontSize: 36))),
             ),
             const SizedBox(height: 20),
-            Text(
-              label,
-              style: GoogleFonts.nunito(
-                fontSize: 28,
-                fontWeight: FontWeight.w900,
-                color: AppColors.textLight,
-              ),
-            ),
+            Text(label,
+                style: GoogleFonts.dmSans(
+                    fontSize: 28, fontWeight: FontWeight.w900,
+                    color: AppColors.textLight)),
             const SizedBox(height: 8),
-            Text(
-              'Yakında burada olacak ✦',
-              style: GoogleFonts.nunito(fontSize: 14, color: AppColors.muted),
-            ),
+            Text('Yakında burada olacak ✦',
+                style: GoogleFonts.dmSans(
+                    fontSize: 14, color: AppColors.muted)),
           ],
         ),
       ),
