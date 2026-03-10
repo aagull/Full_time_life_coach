@@ -10,6 +10,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'main.dart' show AppColors;
 import 'profile_screen.dart';
 import 'home_tab.dart'; // ← Yeni home içeriği
+import 'routine_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -35,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
       label: 'Workouts',
     ),
     _Tab(
-      screen: _RoutinePlaceholder(),
+      screen: RoutineScreen(),
       icon: Icons.calendar_today_outlined,
       activeIcon: Icons.calendar_today_rounded,
       label: 'Routine',
