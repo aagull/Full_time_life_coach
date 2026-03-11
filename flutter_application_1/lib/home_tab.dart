@@ -156,7 +156,7 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
         children: [
           // ── Arka plan
           Image.asset('assets/images/home_bg.png', fit: BoxFit.cover),
-          
+
           Container(color: Colors.black.withValues(alpha: 0.55)),
 
           SafeArea(
@@ -605,17 +605,26 @@ class _SplitPage extends StatelessWidget {
 
         return ClipRect(
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0), // 18.0 Buzlu cam efekti
+            filter: ImageFilter.blur(
+              sigmaX: 18.0,
+              sigmaY: 18.0,
+            ), // 18.0 Buzlu cam efekti
             child: Stack(
               children: [
                 // ── Sol yarım: Su (açık mavi tonu)
                 Positioned(
-                  left: 0, top: 0, width: w, height: h,
+                  left: 0,
+                  top: 0,
+                  width: w,
+                  height: h,
                   child: CustomPaint(painter: _LeftBgPainter()),
                 ),
                 // ── Sağ yarım: Adım (koyu ton)
                 Positioned(
-                  left: 0, top: 0, width: w, height: h,
+                  left: 0,
+                  top: 0,
+                  width: w,
+                  height: h,
                   child: CustomPaint(painter: _RightBgPainter()),
                 ),
                 // ── Çapraz ayırıcı çizgi
@@ -624,21 +633,26 @@ class _SplitPage extends StatelessWidget {
                 ),
                 // ── Sol içerik: SU
                 Positioned(
-                  left: 0, top: 0,
-                  width: w * 0.54, 
+                  left: 0,
+                  top: 0,
+                  width: w * 0.54,
                   height: h,
                   child: ClipPath(
                     clipper: _LeftClipper(),
                     child: _WaterHalf(
-                      waterMl: waterMl, goalMl: goalMl,
-                      onAdd: onAdd, waveCtrl: waveCtrl,
+                      waterMl: waterMl,
+                      goalMl: goalMl,
+                      onAdd: onAdd,
+                      waveCtrl: waveCtrl,
                     ),
                   ),
                 ),
                 // ── Sağ içerik: ADIM
                 Positioned(
-                  right: 0, top: 0,
-                  width: w * 0.50, height: h,
+                  right: 0,
+                  top: 0,
+                  width: w * 0.50,
+                  height: h,
                   child: ClipPath(
                     clipper: _RightClipper(fullW: w),
                     child: _StepsHalf(steps: steps, stepGoal: stepGoal),
@@ -657,28 +671,48 @@ class _SplitPage extends StatelessWidget {
 class _LeftBgPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
-    final path = Path()..moveTo(0, 0)..lineTo(s.width * 0.72, 0)..lineTo(s.width * 0.38, s.height)..lineTo(0, s.height)..close();
-    canvas.drawPath(path, Paint()
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(s.width * 0.72, 0)
+      ..lineTo(s.width * 0.38, s.height)
+      ..lineTo(0, s.height)
+      ..close();
+    canvas.drawPath(
+      path,
+      Paint()
         ..shader = LinearGradient(
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
           colors: [
-            const Color(0xFF1F92C0).withValues(alpha: 0.15), // Kalın renk inceltildi
+            const Color(
+              0xFF1F92C0,
+            ).withValues(alpha: 0.15), // Kalın renk inceltildi
             const Color(0xFF1A3A5C).withValues(alpha: 0.10),
           ],
         ).createShader(Rect.fromLTWH(0, 0, s.width, s.height)),
     );
   }
-  @override bool shouldRepaint(_) => false;
+
+  @override
+  bool shouldRepaint(_) => false;
 }
 
 // Sağ arka plan (yeşil tonlu - ŞEFFAFLAŞTIRILDI)
 class _RightBgPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
-    final path = Path()..moveTo(s.width * 0.72, 0)..lineTo(s.width, 0)..lineTo(s.width, s.height)..lineTo(s.width * 0.38, s.height)..close();
-    canvas.drawPath(path, Paint()
+    final path = Path()
+      ..moveTo(s.width * 0.72, 0)
+      ..lineTo(s.width, 0)
+      ..lineTo(s.width, s.height)
+      ..lineTo(s.width * 0.38, s.height)
+      ..close();
+    canvas.drawPath(
+      path,
+      Paint()
         ..shader = LinearGradient(
-          begin: Alignment.topRight, end: Alignment.bottomLeft,
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
           colors: [
             TC.willow.withValues(alpha: 0.15), // Kalın renk inceltildi
             const Color(0xFF1B2810).withValues(alpha: 0.10),
@@ -686,7 +720,9 @@ class _RightBgPainter extends CustomPainter {
         ).createShader(Rect.fromLTWH(0, 0, s.width, s.height)),
     );
   }
-  @override bool shouldRepaint(_) => false;
+
+  @override
+  bool shouldRepaint(_) => false;
 }
 
 // Çapraz ayırıcı çizgi
@@ -694,16 +730,26 @@ class _DiagonalDividerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     canvas.drawLine(
-      Offset(s.width * 0.72, 0), Offset(s.width * 0.38, s.height),
-      Paint()..color = Colors.white.withValues(alpha: 0.22)..strokeWidth = 1.5..style = PaintingStyle.stroke,
+      Offset(s.width * 0.72, 0),
+      Offset(s.width * 0.38, s.height),
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.22)
+        ..strokeWidth = 1.5
+        ..style = PaintingStyle.stroke,
     );
     // Glow
     canvas.drawLine(
-      Offset(s.width * 0.72, 0), Offset(s.width * 0.38, s.height),
-      Paint()..color = Colors.white.withValues(alpha: 0.07)..strokeWidth = 5.0..style = PaintingStyle.stroke,
+      Offset(s.width * 0.72, 0),
+      Offset(s.width * 0.38, s.height),
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.07)
+        ..strokeWidth = 5.0
+        ..style = PaintingStyle.stroke,
     );
   }
-  @override bool shouldRepaint(_) => false;
+
+  @override
+  bool shouldRepaint(_) => false;
 }
 
 class _LeftClipper extends CustomClipper<Path> {
@@ -1153,17 +1199,25 @@ class _ChatPage extends StatelessWidget {
                       ),
                       Text(
                         'Kişisel sağlık asistanın',
-                        style: GoogleFonts.nunito(fontSize: 9.5, color: TC.muted),
+                        style: GoogleFonts.nunito(
+                          fontSize: 9.5,
+                          color: TC.muted,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: TC.willow.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: TC.willow.withValues(alpha: 0.40)),
+                    border: Border.all(
+                      color: TC.willow.withValues(alpha: 0.40),
+                    ),
                   ),
                   child: Text(
                     'Çevrimiçi',
@@ -1188,7 +1242,9 @@ class _ChatPage extends StatelessWidget {
                 final m = msgs[i];
                 final isAI = m['ai'] as bool;
                 return Align(
-                  alignment: isAI ? Alignment.centerLeft : Alignment.centerRight,
+                  alignment: isAI
+                      ? Alignment.centerLeft
+                      : Alignment.centerRight,
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 8),
                     padding: const EdgeInsets.symmetric(
@@ -1242,7 +1298,10 @@ class _ChatPage extends StatelessWidget {
                 Expanded(
                   child: TextField(
                     controller: ctrl,
-                    style: GoogleFonts.nunito(fontSize: 12, color: TC.textLight),
+                    style: GoogleFonts.nunito(
+                      fontSize: 12,
+                      color: TC.textLight,
+                    ),
                     textInputAction: TextInputAction.send,
                     onSubmitted: onSend,
                     decoration: InputDecoration(
@@ -1317,12 +1376,17 @@ class _CaloriePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final pct = (eaten / goal).clamp(0.0, 1.0);
     final left = goal - eaten;
-    
+
     return ClipRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0), // 18.0 Buzlu cam efekti
+        filter: ImageFilter.blur(
+          sigmaX: 18.0,
+          sigmaY: 18.0,
+        ), // 18.0 Buzlu cam efekti
         child: Container(
-          color: Colors.white.withValues(alpha: 0.12), // Profil ekranındaki beyaz buzlu cam rengi
+          color: Colors.white.withValues(
+            alpha: 0.12,
+          ), // Profil ekranındaki beyaz buzlu cam rengi
           padding: const EdgeInsets.fromLTRB(22, 16, 22, 16),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -1378,7 +1442,10 @@ class _CaloriePage extends StatelessWidget {
               ),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: TC.cardBg,
                   borderRadius: BorderRadius.circular(16),
@@ -1396,7 +1463,10 @@ class _CaloriePage extends StatelessWidget {
               GestureDetector(
                 onTap: () {},
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 9),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 9,
+                  ),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [TC.accent2, Color(0xFFC45070)],

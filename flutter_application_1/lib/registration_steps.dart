@@ -8,18 +8,19 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'home_screen.dart';
 
-// ─── RENK PALETİ (main.dart ile aynı) ───────────────────────
+// ─── RENK PALETİ ─────────────────────────────────────────────
 class AppColors {
-  static const bg = Color(0xFF080F17);
-  static const surface = Color(0xFF0D1A26);
-  static const card = Color(0xFF111E2D);
-  static const cardLight = Color(0xFF152234);
-  static const accent = Color(0xFF00E5A0);
-  static const accent2 = Color(0xFF00B8D4);
-  static const gold = Color(0xFFF5C842);
-  static const textLight = Color(0xFFE8F4F0);
-  static const muted = Color(0xFF6B8FA3);
-  static const border = Color(0x2600E5A0);
+  static const bg = Color(0xFF1C1209);
+  static const surface = Color(0xFF251A0F);
+  static const card = Color(0xFF2E2114);
+  static const cardLight = Color(0xFF3A2A18);
+  static const accent = Color(0xFFF9D892); // marzipan
+  static const accent2 = Color(0xFFE3738C); // lilium
+  static const willow = Color(0xFFBFCC6B);
+  static const gold = Color(0xFFF9D892);
+  static const textLight = Color(0xFFF5EDD8);
+  static const muted = Color(0xFF90908E);
+  static const border = Color(0x33F9D892);
 }
 
 // ─── YERELLEŞTIRME ───────────────────────────────────────────
@@ -29,9 +30,9 @@ class RS {
       'step_of': 'Adım',
       'step_goals_title': 'Hedeflerim',
       'step_sched_title': 'Programım',
-      'robot_name': 'Vita',
+      'robot_name': 'Prolife AI',
       'robot_greeting':
-          'Merhaba! Ben Vita, senin kişisel AI sağlık koçunum 👋\nSana gerçekten özel bir plan hazırlayabilmem için seni biraz tanımak istiyorum. Hazır mısın?',
+          'Merhaba! Ben Prolife AI, senin kişisel sağlık koçunum! 👋\nSana gerçekten özel bir plan hazırlayabilmem için seni biraz tanımak istiyorum. Hazır mısın?',
       'goals_heading': 'Ana hedefin ne?',
       'goals_sub': 'Birden fazla seçebilirsin',
       'goals': [
@@ -48,7 +49,7 @@ class RS {
       'extra_hint': 'Sağlık geçmişin, alerjilerin, özel durumların...',
       'btn_next': 'Devam Et',
       'sched_heading': 'Günlük programın nasıl?',
-      'sched_sub': 'Vita planını buna göre ayarlasın',
+      'sched_sub': 'Prolife AI planini buna gore ayarlasın',
       'days_heading': 'Hangi günler çalışıyorsun?',
       'days': ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
       'hours_heading': 'Günde ortalama kaç saat çalışıyorsun?',
@@ -99,9 +100,9 @@ class RS {
       'step_of': 'Step',
       'step_goals_title': 'My Goals',
       'step_sched_title': 'My Schedule',
-      'robot_name': 'Vita',
+      'robot_name': 'Prolife AI',
       'robot_greeting':
-          "Hi there! I'm Vita, your personal AI health coach 👋\nTo build a truly personalized plan for you, I'd love to get to know you better. Ready?",
+          "Hi there! I'm Prolife AI, your personal health coach!\nTo build a truly personalized plan for you, I'd love to get to know you better. Ready?",
       'goals_heading': 'What\'s your main goal?',
       'goals_sub': 'You can choose more than one',
       'goals': [
@@ -118,15 +119,15 @@ class RS {
       'extra_hint': 'Health history, allergies, special conditions...',
       'btn_next': 'Continue',
       'sched_heading': 'What does your daily schedule look like?',
-      'sched_sub': 'Vita will tailor your plan accordingly',
+      'sched_sub': 'Prolife AI will tailor your plan accordingly',
       'days_heading': 'Which days do you work?',
       'days': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
       'hours_heading': 'How many hours do you work per day on average?',
-      'hours_opts': ['0 – 4 Hours', '4 – 8 Hours', '8 – 12 Hours'],
+      'hours_opts': ['0 - 4 Hours', '4 - 8 Hours', '8 - 12 Hours'],
       'hours_icons': ['☕', '💼', '🔥'],
       'hours_descs': ['Flexible & Free', 'Standard Hours', 'Intense Pace'],
       'free_heading': 'How many hours can you dedicate to yourself?',
-      'free_opts': ['< 1 Hour', '1 – 2 Hours', '2+ Hours'],
+      'free_opts': ['< 1 Hour', '1 - 2 Hours', '2+ Hours'],
       'free_icons': ['⚡', '🌱', '🌟'],
       'allergen_heading': 'Do you have any allergies?',
       'allergen_sub': 'You can choose more than one',
@@ -160,7 +161,7 @@ class RS {
       'progress_allergen': 'Allergies',
       'progress_physical': 'Physical',
       'btn_complete': 'Complete',
-      'btn_finish': 'Let\'s Go!',
+      'btn_finish': "Let's Go!",
       'btn_back': 'Back',
       'progress_goals': 'Goals',
       'progress_sched': 'Schedule',
@@ -201,27 +202,22 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
   int _currentStep = 0;
   final int _totalSteps = 4;
 
-  // Adım 1 – Hedefler
   final Set<int> _selectedGoals = {};
   final TextEditingController _extraCtrl = TextEditingController();
 
-  // Adım 2 – Program
   final Set<int> _workDays = {0, 1, 2, 3, 4};
   int _workHoursIndex = 1;
   int _freeHoursIndex = 1;
 
-  // Adım 3 – Alerjiler
   final Set<int> _selectedAllergens = {};
   final List<String> _customAllergens = [];
   final TextEditingController _customAllergenCtrl = TextEditingController();
 
-  // Adım 4 – Fiziksel
   String _gender = '';
   final TextEditingController _heightCtrl = TextEditingController();
   final TextEditingController _weightCtrl = TextEditingController();
   final TextEditingController _birthCtrl = TextEditingController();
 
-  // Animasyonlar
   late AnimationController _slideCtrl;
   late AnimationController _robotCtrl;
   late Animation<double> _robotBounce;
@@ -233,7 +229,6 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
   @override
   void initState() {
     super.initState();
-
     _slideCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 420),
@@ -286,37 +281,20 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
   }
 
   void _onFinish() {
-    // TODO: Tüm veriyi Flask API'ye gönder
-    // Payload örneği:
-    // {
-    //   "goals": _selectedGoals.map((i) => goals[i]['label']).toList(),
-    //   "extra_notes": _extraCtrl.text,
-    //   "work_days": _workDays.toList(),
-    //   "work_hours": RS.get(widget.lang, 'hours_opts')[_workHoursIndex],
-    //   "free_hours": RS.get(widget.lang, 'free_opts')[_freeHoursIndex],
-    //   "allergens": [
-    //     ..._selectedAllergens.map((i) => RS.allergens(widget.lang)[i]['label']!),
-    //     ..._customAllergens,
-    //   ],
-    //   "gender": _gender,
-    //   "height": _heightCtrl.text,
-    //   "weight": _weightCtrl.text,
-    //   "birth_year": _birthCtrl.text,
-    // }
     Navigator.of(context).pushAndRemoveUntil(
       PageRouteBuilder(
-        pageBuilder: (_, anim, _) => const HomeScreen(),
-        transitionsBuilder: (_, anim, _, child) => FadeTransition(
+        pageBuilder: (_, anim, __) => const HomeScreen(),
+        transitionsBuilder: (_, anim, __, child) => FadeTransition(
           opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
           child: child,
         ),
         transitionDuration: const Duration(milliseconds: 500),
       ),
-      (route) => false, // önceki tüm route'ları temizle
+      (route) => false,
     );
   }
 
-  // ─── ADIM 3: ALERJİLER ───────────────────────────────────
+  // ─── ADIM 3: ALERJILER ───────────────────────────────────
   Widget _buildAllergenStep() {
     final allergenList = RS.allergens(widget.lang);
     return SingleChildScrollView(
@@ -330,8 +308,6 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
             sub: t('allergen_sub'),
           ),
           const SizedBox(height: 24),
-
-          // Allergen grid
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -356,10 +332,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
               );
             },
           ),
-
           const SizedBox(height: 24),
-
-          // Özel alerjen ekleme alanı
           Text(
             t('allergen_custom_label').toUpperCase(),
             style: GoogleFonts.nunito(
@@ -393,14 +366,14 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(
+                      borderSide: const BorderSide(
                         color: AppColors.border,
                         width: 1.5,
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(
+                      borderSide: const BorderSide(
                         color: AppColors.border,
                         width: 1.5,
                       ),
@@ -447,7 +420,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
                       style: GoogleFonts.nunito(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF04130D),
+                        color: const Color(0xFF1C1209),
                       ),
                     ),
                   ),
@@ -455,8 +428,6 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
               ),
             ],
           ),
-
-          // Eklenen özel alerjenlerin etiketleri
           if (_customAllergens.isNotEmpty) ...[
             const SizedBox(height: 14),
             Wrap(
@@ -479,7 +450,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '✚ ${e.value}',
+                        '+ ${e.value}',
                         style: GoogleFonts.nunito(
                           fontSize: 12,
                           color: AppColors.accent,
@@ -508,7 +479,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
     );
   }
 
-  // ─── ADIM 4: FİZİKSEL BİLGİLER ──────────────────────────
+  // ─── ADIM 4: FIZIKSEL BILGILER ───────────────────────────
   Widget _buildPhysicalStep() {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
@@ -521,8 +492,6 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
             sub: t('physical_sub'),
           ),
           const SizedBox(height: 28),
-
-          // Cinsiyet seçimi
           _CardBlock(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -556,10 +525,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
               ],
             ),
           ),
-
           const SizedBox(height: 16),
-
-          // Boy / Kilo yan yana
           Row(
             children: [
               Expanded(
@@ -587,10 +553,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
               ),
             ],
           ),
-
           const SizedBox(height: 16),
-
-          // Doğum Yılı
           _CardBlock(
             child: _PhysicalInput(
               icon: '🎂',
@@ -600,10 +563,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
               type: TextInputType.number,
             ),
           ),
-
           const SizedBox(height: 20),
-
-          // Vita'nın özet mesajı
           AnimatedBuilder(
             animation: _robotBounce,
             builder: (_, child) => Transform.translate(
@@ -629,9 +589,9 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
                   Container(
                     width: 40,
                     height: 40,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [AppColors.accent, AppColors.accent2],
                       ),
                     ),
@@ -698,25 +658,29 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
     );
   }
 
-  // ─── ORTAM PARLAK EFEKTLER ────────────────────────────────
   Widget _buildAmbientOrbs() {
     return Stack(
       children: [
         Positioned(
           top: -60,
           right: -40,
-          child: _Orb(size: 260, color: AppColors.accent2.withOpacity(0.10)),
+          child: _Orb(
+            size: 260,
+            color: AppColors.accent2.withValues(alpha: 0.10),
+          ),
         ),
         Positioned(
           bottom: 60,
           left: -50,
-          child: _Orb(size: 220, color: AppColors.accent.withOpacity(0.08)),
+          child: _Orb(
+            size: 220,
+            color: AppColors.accent.withValues(alpha: 0.08),
+          ),
         ),
       ],
     );
   }
 
-  // ─── ÜST BAR ──────────────────────────────────────────────
   Widget _buildTopBar() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
@@ -752,7 +716,6 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
             ),
           ),
           const Spacer(),
-          // Step badge
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
@@ -775,83 +738,72 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
     );
   }
 
-  // ─── PROGRESS BAR ─────────────────────────────────────────
   Widget _buildProgressBar() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-      child: Column(
-        children: [
-          Row(
-            children: List.generate(_totalSteps, (i) {
-              final isActive = i == _currentStep;
-              final isDone = i < _currentStep;
-              final labels = [
-                t('progress_goals'),
-                t('progress_sched'),
-                t('progress_allergen'),
-                t('progress_physical'),
-              ];
-              return Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(right: i < _totalSteps - 1 ? 8 : 0),
-                  child: Column(
-                    children: [
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 400),
-                        height: 4,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(2),
-                          gradient: isActive || isDone
-                              ? const LinearGradient(
-                                  colors: [AppColors.accent, AppColors.accent2],
-                                )
-                              : null,
-                          color: isActive || isDone ? null : AppColors.card,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        labels[i],
-                        style: GoogleFonts.nunito(
-                          fontSize: 10,
-                          fontWeight: isActive
-                              ? FontWeight.w700
-                              : FontWeight.w400,
-                          color: isActive
-                              ? AppColors.accent
-                              : isDone
-                              ? AppColors.accent.withOpacity(0.6)
-                              : AppColors.muted,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                    ],
+      child: Row(
+        children: List.generate(_totalSteps, (i) {
+          final isActive = i == _currentStep;
+          final isDone = i < _currentStep;
+          final labels = [
+            t('progress_goals'),
+            t('progress_sched'),
+            t('progress_allergen'),
+            t('progress_physical'),
+          ];
+          return Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(right: i < _totalSteps - 1 ? 8 : 0),
+              child: Column(
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 400),
+                    height: 4,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(2),
+                      gradient: isActive || isDone
+                          ? const LinearGradient(
+                              colors: [AppColors.accent, AppColors.accent2],
+                            )
+                          : null,
+                      color: isActive || isDone ? null : AppColors.card,
+                    ),
                   ),
-                ),
-              );
-            }),
-          ),
-        ],
+                  const SizedBox(height: 6),
+                  Text(
+                    labels[i],
+                    style: GoogleFonts.nunito(
+                      fontSize: 10,
+                      fontWeight: isActive ? FontWeight.w700 : FontWeight.w400,
+                      color: isActive
+                          ? AppColors.accent
+                          : isDone
+                          ? AppColors.accent.withValues(alpha: 0.6)
+                          : AppColors.muted,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
       ),
     );
   }
 
-  // ─── ADIM 1: HEDEFLER ─────────────────────────────────────
   Widget _buildGoalsStep() {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Robot karşılama
           _RobotGreeting(
             lang: widget.lang,
             bounceAnim: _robotBounce,
             firstName: widget.firstName,
           ),
           const SizedBox(height: 28),
-
-          // Hedef başlığı
           Text(
             t('goals_heading'),
             style: GoogleFonts.nunito(
@@ -866,8 +818,6 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
             style: GoogleFonts.nunito(fontSize: 13, color: AppColors.muted),
           ),
           const SizedBox(height: 18),
-
-          // Hedef kartları – 2 sütunlu grid
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -890,19 +840,16 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
               );
             },
           ),
-
           const SizedBox(height: 24),
-
-          // Ekstra not alanı
           Text(
-            t('extra_label'),
+            t('extra_label').toUpperCase(),
             style: GoogleFonts.nunito(
               fontSize: 11,
               fontWeight: FontWeight.w700,
               color: AppColors.muted,
               letterSpacing: 1.2,
             ),
-          ).toUpperCase2(),
+          ),
           const SizedBox(height: 10),
           TextFormField(
             controller: _extraCtrl,
@@ -919,11 +866,17 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
               contentPadding: const EdgeInsets.all(16),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: AppColors.border, width: 1.5),
+                borderSide: const BorderSide(
+                  color: AppColors.border,
+                  width: 1.5,
+                ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: AppColors.border, width: 1.5),
+                borderSide: const BorderSide(
+                  color: AppColors.border,
+                  width: 1.5,
+                ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -940,7 +893,6 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
     );
   }
 
-  // ─── ADIM 2: ÇALIŞMA TAKVİMİ ──────────────────────────────
   Widget _buildScheduleStep() {
     final days = List<String>.from(RS.get(widget.lang, 'days') as List);
     final hoursOpts = List<String>.from(
@@ -964,15 +916,12 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Başlık
           _SectionHeader(
             icon: '🗓️',
             title: t('sched_heading'),
             sub: t('sched_sub'),
           ),
           const SizedBox(height: 28),
-
-          // ── GÜN SEÇİCİ ──────────────────────────────────
           _CardBlock(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -995,7 +944,6 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
                   }),
                 ),
                 const SizedBox(height: 12),
-                // Seçili gün sayısı göstergesi
                 _SelectedDaysIndicator(
                   count: _workDays.length,
                   lang: widget.lang,
@@ -1003,10 +951,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
               ],
             ),
           ),
-
           const SizedBox(height: 16),
-
-          // ── GÜNLÜK ÇALIŞMA SAATİ ────────────────────────
           _CardBlock(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1032,10 +977,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
               ],
             ),
           ),
-
           const SizedBox(height: 16),
-
-          // ── KENDİNE AYRILAN SÜRE ────────────────────────
           _CardBlock(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1060,10 +1002,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
               ],
             ),
           ),
-
           const SizedBox(height: 16),
-
-          // ── VITA'NIN PLANI ÖZETİ ────────────────────────
           _VitaPlanPreview(
             lang: widget.lang,
             workDayCount: _workDays.length,
@@ -1071,14 +1010,12 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
             freeHoursLabel: freeOpts[_freeHoursIndex],
             bounceAnim: _robotBounce,
           ),
-
           const SizedBox(height: 16),
         ],
       ),
     );
   }
 
-  // ─── ALT NAVİGASYON ───────────────────────────────────────
   Widget _buildBottomNav() {
     final isLast = _currentStep == _totalSteps - 1;
     return Container(
@@ -1088,7 +1025,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
         24,
         MediaQuery.of(context).padding.bottom + 16,
       ),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: AppColors.bg,
         border: Border(top: BorderSide(color: AppColors.border, width: 1)),
       ),
@@ -1102,7 +1039,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
 }
 
 // ──────────────────────────────────────────────────────────────
-// ROBOT KARŞILAMA BİLEŞENİ
+// ROBOT KARSILAMA
 // ──────────────────────────────────────────────────────────────
 class _RobotGreeting extends StatelessWidget {
   final String lang;
@@ -1126,26 +1063,19 @@ class _RobotGreeting extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ── ROBOT AVATAR ──────────────────────────────────
-        // Bu widget'ı ileride kolayca değiştirebilirsin.
-        // Sadece _RobotAvatar yerine kendi widget'ını koy.
         AnimatedBuilder(
           animation: bounceAnim,
           builder: (_, child) => Transform.translate(
             offset: Offset(0, bounceAnim.value),
             child: child,
           ),
-          child: const _RobotAvatar(), // ← DEĞİŞTİRİLEBİLİR NOKTA
+          child: const _RobotAvatar(),
         ),
-
         const SizedBox(width: 14),
-
-        // ── KONUŞMA BALONU ────────────────────────────────
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // İsim etiketi
               Row(
                 children: [
                   Container(
@@ -1164,7 +1094,7 @@ class _RobotGreeting extends StatelessWidget {
                       style: GoogleFonts.nunito(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF04130D),
+                        color: const Color(0xFF1C1209),
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -1174,8 +1104,6 @@ class _RobotGreeting extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-
-              // Balon
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -1189,7 +1117,7 @@ class _RobotGreeting extends StatelessWidget {
                   border: Border.all(color: AppColors.border, width: 1),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.accent.withOpacity(0.06),
+                      color: AppColors.accent.withValues(alpha: 0.06),
                       blurRadius: 20,
                     ),
                   ],
@@ -1199,7 +1127,7 @@ class _RobotGreeting extends StatelessWidget {
                   style: GoogleFonts.nunito(
                     fontSize: 13.5,
                     height: 1.6,
-                    color: AppColors.textLight.withOpacity(0.9),
+                    color: AppColors.textLight.withValues(alpha: 0.9),
                   ),
                 ),
               ),
@@ -1211,13 +1139,8 @@ class _RobotGreeting extends StatelessWidget {
   }
 }
 
-// ── ROBOT AVATAR (Kolay değiştirilebilir) ─────────────────────
 class _RobotAvatar extends StatelessWidget {
   const _RobotAvatar();
-
-  // 💡 Bu widget'ı değiştirmek için:
-  //    Image.asset('assets/vita_avatar.png', width: 64, height: 64)
-  //    veya Lottie.asset('assets/robot.json') kullanabilirsin.
 
   @override
   Widget build(BuildContext context) {
@@ -1233,7 +1156,7 @@ class _RobotAvatar extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.accent.withOpacity(0.35),
+            color: AppColors.accent.withValues(alpha: 0.35),
             blurRadius: 20,
             offset: const Offset(0, 6),
           ),
@@ -1242,13 +1165,12 @@ class _RobotAvatar extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // Arka plan daire efekti
           Container(
             width: 54,
             height: 54,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white.withOpacity(0.12),
+              color: Colors.white.withValues(alpha: 0.12),
             ),
           ),
           const Text('🤖', style: TextStyle(fontSize: 28)),
@@ -1258,7 +1180,6 @@ class _RobotAvatar extends StatelessWidget {
   }
 }
 
-// ── KALP ATAN NOKTA ───────────────────────────────────────────
 class _PulseDot extends StatefulWidget {
   const _PulseDot();
   @override
@@ -1288,12 +1209,12 @@ class _PulseDotState extends State<_PulseDot>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, _) => Container(
+      builder: (_, __) => Container(
         width: 7,
         height: 7,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: AppColors.accent.withOpacity(0.4 + 0.6 * _ctrl.value),
+          color: AppColors.accent.withValues(alpha: 0.4 + 0.6 * _ctrl.value),
         ),
       ),
     );
@@ -1327,7 +1248,7 @@ class _GoalChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           gradient: isSelected
               ? const LinearGradient(
-                  colors: [Color(0x3000E5A0), Color(0x2000B8D4)],
+                  colors: [Color(0x33F9D892), Color(0x22E3738C)],
                 )
               : null,
           color: isSelected ? null : AppColors.card,
@@ -1338,7 +1259,7 @@ class _GoalChip extends StatelessWidget {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColors.accent.withOpacity(0.15),
+                    color: AppColors.accent.withValues(alpha: 0.15),
                     blurRadius: 12,
                   ),
                 ]
@@ -1373,7 +1294,7 @@ class _GoalChip extends StatelessWidget {
 }
 
 // ──────────────────────────────────────────────────────────────
-// GÜN DAİRESİ
+// GUN DAIRESI
 // ──────────────────────────────────────────────────────────────
 class _DayCircle extends StatelessWidget {
   final String label;
@@ -1410,14 +1331,14 @@ class _DayCircle extends StatelessWidget {
             color: isSelected
                 ? Colors.transparent
                 : isWeekend
-                ? AppColors.gold.withOpacity(0.25)
+                ? AppColors.gold.withValues(alpha: 0.25)
                 : AppColors.border,
             width: 1.5,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColors.accent.withOpacity(0.30),
+                    color: AppColors.accent.withValues(alpha: 0.30),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -1433,9 +1354,9 @@ class _DayCircle extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: isSelected
-                    ? const Color(0xFF04130D)
+                    ? const Color(0xFF1C1209)
                     : isWeekend
-                    ? AppColors.gold.withOpacity(0.8)
+                    ? AppColors.gold.withValues(alpha: 0.8)
                     : AppColors.muted,
               ),
             ),
@@ -1447,7 +1368,7 @@ class _DayCircle extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isSelected
-                    ? const Color(0xFF04130D).withOpacity(0.5)
+                    ? const Color(0xFF1C1209).withValues(alpha: 0.5)
                     : Colors.transparent,
               ),
             ),
@@ -1458,7 +1379,6 @@ class _DayCircle extends StatelessWidget {
   }
 }
 
-// ── Seçili gün göstergesi ─────────────────────────────────────
 class _SelectedDaysIndicator extends StatelessWidget {
   final int count;
   final String lang;
@@ -1491,7 +1411,7 @@ class _SelectedDaysIndicator extends StatelessWidget {
 }
 
 // ──────────────────────────────────────────────────────────────
-// SAAT SEÇİM KARTI
+// SAAT SECIM KARTI
 // ──────────────────────────────────────────────────────────────
 class _HourOptionCard extends StatelessWidget {
   final String icon;
@@ -1521,7 +1441,7 @@ class _HourOptionCard extends StatelessWidget {
               ? const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0x4000E5A0), Color(0x3000B8D4)],
+                  colors: [Color(0x44F9D892), Color(0x33E3738C)],
                 )
               : null,
           color: isSelected ? null : AppColors.bg,
@@ -1532,7 +1452,7 @@ class _HourOptionCard extends StatelessWidget {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColors.accent.withOpacity(0.18),
+                    color: AppColors.accent.withValues(alpha: 0.18),
                     blurRadius: 16,
                   ),
                 ]
@@ -1565,7 +1485,7 @@ class _HourOptionCard extends StatelessWidget {
 }
 
 // ──────────────────────────────────────────────────────────────
-// BOŞLUK ZAMANI CHIPİ
+// BOSLUK ZAMANI CHIPI
 // ──────────────────────────────────────────────────────────────
 class _FreeTimeChip extends StatelessWidget {
   final String icon;
@@ -1591,7 +1511,7 @@ class _FreeTimeChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           gradient: isSelected
               ? const LinearGradient(
-                  colors: [Color(0x3000E5A0), Color(0x2000B8D4)],
+                  colors: [Color(0x33F9D892), Color(0x22E3738C)],
                 )
               : null,
           color: isSelected ? null : AppColors.bg,
@@ -1622,7 +1542,7 @@ class _FreeTimeChip extends StatelessWidget {
 }
 
 // ──────────────────────────────────────────────────────────────
-// VİTA'NIN PLAN ÖNİZLEMESİ
+// PROLIFE AI PLAN ONIZLEMESI
 // ──────────────────────────────────────────────────────────────
 class _VitaPlanPreview extends StatelessWidget {
   final String lang;
@@ -1653,11 +1573,11 @@ class _VitaPlanPreview extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            AppColors.accent.withOpacity(0.10),
-            AppColors.accent2.withOpacity(0.06),
+            AppColors.accent.withValues(alpha: 0.10),
+            AppColors.accent2.withValues(alpha: 0.06),
           ],
         ),
-        border: Border.all(color: AppColors.accent.withOpacity(0.25)),
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.25)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1678,7 +1598,7 @@ class _VitaPlanPreview extends StatelessWidget {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.accent.withOpacity(0.3),
+                    color: AppColors.accent.withValues(alpha: 0.3),
                     blurRadius: 10,
                   ),
                 ],
@@ -1694,7 +1614,7 @@ class _VitaPlanPreview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  lang == 'tr' ? 'Vita diyor ki:' : 'Vita says:',
+                  lang == 'tr' ? 'Prolife AI diyor ki:' : 'Prolife AI says:',
                   style: GoogleFonts.nunito(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -1708,7 +1628,7 @@ class _VitaPlanPreview extends StatelessWidget {
                   style: GoogleFonts.nunito(
                     fontSize: 13,
                     height: 1.55,
-                    color: AppColors.textLight.withOpacity(0.85),
+                    color: AppColors.textLight.withValues(alpha: 0.85),
                   ),
                 ),
               ],
@@ -1721,9 +1641,8 @@ class _VitaPlanPreview extends StatelessWidget {
 }
 
 // ──────────────────────────────────────────────────────────────
-// YARDIMCI KÜÇÜK BİLEŞENLER
+// YARDIMCI KUCUK BILESENLERI
 // ──────────────────────────────────────────────────────────────
-
 class _CardBlock extends StatelessWidget {
   final Widget child;
   const _CardBlock({required this.child});
@@ -1785,7 +1704,7 @@ class _SectionHeader extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.accent.withOpacity(0.3),
+                color: AppColors.accent.withValues(alpha: 0.3),
                 blurRadius: 14,
                 offset: const Offset(0, 4),
               ),
@@ -1847,7 +1766,7 @@ class _GenderChip extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             gradient: isSelected
                 ? const LinearGradient(
-                    colors: [Color(0x4000E5A0), Color(0x3000B8D4)],
+                    colors: [Color(0x44F9D892), Color(0x33E3738C)],
                   )
                 : null,
             color: isSelected ? null : AppColors.bg,
@@ -1925,11 +1844,11 @@ class _PhysicalInput extends StatelessWidget {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: AppColors.border, width: 1.5),
+              borderSide: const BorderSide(color: AppColors.border, width: 1.5),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: AppColors.border, width: 1.5),
+              borderSide: const BorderSide(color: AppColors.border, width: 1.5),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -1961,7 +1880,7 @@ class _Orb extends StatelessWidget {
 }
 
 // ──────────────────────────────────────────────────────────────
-// GRADİAN BUTON (main.dart ile aynı stil)
+// GRADYAN BUTON
 // ──────────────────────────────────────────────────────────────
 class _GradientButton extends StatefulWidget {
   final String label;
@@ -2002,7 +1921,9 @@ class _GradientButtonState extends State<_GradientButton> {
             borderRadius: BorderRadius.circular(18),
             boxShadow: [
               BoxShadow(
-                color: AppColors.accent.withOpacity(_pressed ? 0.2 : 0.35),
+                color: AppColors.accent.withValues(
+                  alpha: _pressed ? 0.2 : 0.35,
+                ),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
               ),
@@ -2018,7 +1939,7 @@ class _GradientButtonState extends State<_GradientButton> {
                 style: GoogleFonts.nunito(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF04130D),
+                  color: const Color(0xFF1C1209),
                 ),
               ),
             ],
@@ -2027,9 +1948,4 @@ class _GradientButtonState extends State<_GradientButton> {
       ),
     );
   }
-}
-
-// ─── Extension yardımcısı ─────────────────────────────────────
-extension _UpperText on Widget {
-  Widget toUpperCase2() => this;
 }

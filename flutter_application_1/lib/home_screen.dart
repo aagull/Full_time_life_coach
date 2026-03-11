@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'main.dart' show AppColors;
 import 'profile_screen.dart';
-import 'home_tab.dart'; 
+import 'home_tab.dart';
 import 'routine_screen.dart';
 import 'calories_page.dart';
 
@@ -159,20 +159,6 @@ class _WorkoutsPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       const _PlaceholderView(emoji: '💪', label: 'Workouts');
-}
-
-class _RoutinePlaceholder extends StatelessWidget {
-  const _RoutinePlaceholder();
-  @override
-  Widget build(BuildContext context) =>
-      const _PlaceholderView(emoji: '📅', label: 'Routine');
-}
-
-class _CaloriesPlaceholder extends StatelessWidget {
-  const _CaloriesPlaceholder();
-  @override
-  Widget build(BuildContext context) =>
-      const _PlaceholderView(emoji: '🔥', label: 'Calories');
 }
 
 class _PlaceholderView extends StatelessWidget {

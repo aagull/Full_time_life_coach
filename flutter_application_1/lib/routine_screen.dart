@@ -545,7 +545,7 @@ class _RoutineScreenState extends State<RoutineScreen>
         children: [
           // ── 1. Arka plan
           Image.asset(
-            'assets/images/profile_bg.png',
+            'assets/images/routine_bg.png',
             fit: BoxFit.cover,
             alignment: Alignment.topCenter,
           ),
