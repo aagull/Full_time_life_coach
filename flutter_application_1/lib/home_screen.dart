@@ -6,12 +6,14 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/workouts_tab.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'main.dart' show AppColors;
 import 'profile_screen.dart';
 import 'home_tab.dart';
 import 'routine_screen.dart';
 import 'calories_page.dart';
+import 'workouts_tab.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -31,7 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
       label: 'Home',
     ),
     _Tab(
-      screen: _WorkoutsPlaceholder(),
+      screen: const WorkoutsTab(),
       icon: Icons.fitness_center_outlined,
       activeIcon: Icons.fitness_center_rounded,
       label: 'Workouts',
