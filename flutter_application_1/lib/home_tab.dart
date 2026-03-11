@@ -8,6 +8,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'dart:math' as math;
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -154,22 +155,9 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
         fit: StackFit.expand,
         children: [
           // ── Arka plan
-          // Image.asset('assets/home_bg.png', fit: BoxFit.cover),
-          Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF1B1028),
-                  Color(0xFF0D1F3C),
-                  Color(0xFF1B2810),
-                ],
-                stops: [0.0, 0.55, 1.0],
-              ),
-            ),
-          ),
-          Container(color: Colors.black.withValues(alpha: 0.35)),
+          Image.asset('assets/images/home_bg.png', fit: BoxFit.cover),
+          
+          Container(color: Colors.black.withValues(alpha: 0.55)),
 
           SafeArea(
             child: Column(
@@ -592,6 +580,9 @@ class _EcgBorderPainter extends CustomPainter {
 // ─────────────────────────────────────────────────────────────────────────────
 //  SAYFA 1 — ÇAPRAZ BÖLÜNMÜŞ: SU (sol) + ADIM (sağ)
 // ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+//  SAYFA 1 — ÇAPRAZ BÖLÜNMÜŞ: SU (sol) + ADIM (sağ)
+// ─────────────────────────────────────────────────────────────────────────────
 class _SplitPage extends StatelessWidget {
   final int waterMl, goalMl, steps, stepGoal;
   final VoidCallback onAdd;
@@ -605,7 +596,6 @@ class _SplitPage extends StatelessWidget {
     required this.onAdd,
     required this.waveCtrl,
   });
-
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -613,122 +603,90 @@ class _SplitPage extends StatelessWidget {
         final w = box.maxWidth;
         final h = box.maxHeight;
 
-        return Stack(
-          children: [
-            // ── Sol yarım: Su (açık mavi tonu)
-            Positioned(
-              left: 0,
-              top: 0,
-              width: w,
-              height: h,
-              child: CustomPaint(painter: _LeftBgPainter()),
-            ),
-
-            // ── Sağ yarım: Adım (koyu ton)
-            Positioned(
-              left: 0,
-              top: 0,
-              width: w,
-              height: h,
-              child: CustomPaint(painter: _RightBgPainter()),
-            ),
-
-            // ── Çapraz ayırıcı çizgi
-            Positioned.fill(
-              child: CustomPaint(painter: _DiagonalDividerPainter()),
-            ),
-
-            // ── Sol içerik: SU
-            Positioned(
-              left: 0,
-              top: 0,
-              width:
-                  w *
-                  0.54, // solda %54 alan (biraz fazla — sağ çaplı çizgiden önce)
-              height: h,
-              child: ClipPath(
-                clipper: _LeftClipper(),
-                child: _WaterHalf(
-                  waterMl: waterMl,
-                  goalMl: goalMl,
-                  onAdd: onAdd,
-                  waveCtrl: waveCtrl,
+        return ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0), // 18.0 Buzlu cam efekti
+            child: Stack(
+              children: [
+                // ── Sol yarım: Su (açık mavi tonu)
+                Positioned(
+                  left: 0, top: 0, width: w, height: h,
+                  child: CustomPaint(painter: _LeftBgPainter()),
                 ),
-              ),
+                // ── Sağ yarım: Adım (koyu ton)
+                Positioned(
+                  left: 0, top: 0, width: w, height: h,
+                  child: CustomPaint(painter: _RightBgPainter()),
+                ),
+                // ── Çapraz ayırıcı çizgi
+                Positioned.fill(
+                  child: CustomPaint(painter: _DiagonalDividerPainter()),
+                ),
+                // ── Sol içerik: SU
+                Positioned(
+                  left: 0, top: 0,
+                  width: w * 0.54, 
+                  height: h,
+                  child: ClipPath(
+                    clipper: _LeftClipper(),
+                    child: _WaterHalf(
+                      waterMl: waterMl, goalMl: goalMl,
+                      onAdd: onAdd, waveCtrl: waveCtrl,
+                    ),
+                  ),
+                ),
+                // ── Sağ içerik: ADIM
+                Positioned(
+                  right: 0, top: 0,
+                  width: w * 0.50, height: h,
+                  child: ClipPath(
+                    clipper: _RightClipper(fullW: w),
+                    child: _StepsHalf(steps: steps, stepGoal: stepGoal),
+                  ),
+                ),
+              ],
             ),
-
-            // ── Sağ içerik: ADIM
-            Positioned(
-              right: 0,
-              top: 0,
-              width: w * 0.50,
-              height: h,
-              child: ClipPath(
-                clipper: _RightClipper(fullW: w),
-                child: _StepsHalf(steps: steps, stepGoal: stepGoal),
-              ),
-            ),
-          ],
+          ),
         );
       },
     );
   }
 }
 
-// Sol arka plan (mavi tonlu)
+// Sol arka plan (mavi tonlu - ŞEFFAFLAŞTIRILDI)
 class _LeftBgPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
-    final path = Path()
-      ..moveTo(0, 0)
-      ..lineTo(s.width * 0.72, 0)
-      ..lineTo(s.width * 0.38, s.height)
-      ..lineTo(0, s.height)
-      ..close();
-    canvas.drawPath(
-      path,
-      Paint()
+    final path = Path()..moveTo(0, 0)..lineTo(s.width * 0.72, 0)..lineTo(s.width * 0.38, s.height)..lineTo(0, s.height)..close();
+    canvas.drawPath(path, Paint()
         ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: Alignment.topLeft, end: Alignment.bottomRight,
           colors: [
-            const Color(0xFF1A3A5C).withValues(alpha: 0.85),
-            const Color(0xFF0D2035).withValues(alpha: 0.90),
+            const Color(0xFF1F92C0).withValues(alpha: 0.15), // Kalın renk inceltildi
+            const Color(0xFF1A3A5C).withValues(alpha: 0.10),
           ],
         ).createShader(Rect.fromLTWH(0, 0, s.width, s.height)),
     );
   }
-
-  @override
-  bool shouldRepaint(_) => false;
+  @override bool shouldRepaint(_) => false;
 }
 
-// Sağ arka plan (yeşil tonlu)
+// Sağ arka plan (yeşil tonlu - ŞEFFAFLAŞTIRILDI)
 class _RightBgPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
-    final path = Path()
-      ..moveTo(s.width * 0.72, 0)
-      ..lineTo(s.width, 0)
-      ..lineTo(s.width, s.height)
-      ..lineTo(s.width * 0.38, s.height)
-      ..close();
-    canvas.drawPath(
-      path,
-      Paint()
+    final path = Path()..moveTo(s.width * 0.72, 0)..lineTo(s.width, 0)..lineTo(s.width, s.height)..lineTo(s.width * 0.38, s.height)..close();
+    canvas.drawPath(path, Paint()
         ..shader = LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
+          begin: Alignment.topRight, end: Alignment.bottomLeft,
           colors: [
-            const Color(0xFF1B2810).withValues(alpha: 0.90),
-            const Color(0xFF0D1A07).withValues(alpha: 0.85),
+            TC.willow.withValues(alpha: 0.15), // Kalın renk inceltildi
+            const Color(0xFF1B2810).withValues(alpha: 0.10),
           ],
         ).createShader(Rect.fromLTWH(0, 0, s.width, s.height)),
     );
   }
-
-  @override
-  bool shouldRepaint(_) => false;
+  @override bool shouldRepaint(_) => false;
 }
 
 // Çapraz ayırıcı çizgi
@@ -736,26 +694,16 @@ class _DiagonalDividerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     canvas.drawLine(
-      Offset(s.width * 0.72, 0),
-      Offset(s.width * 0.38, s.height),
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.22)
-        ..strokeWidth = 1.5
-        ..style = PaintingStyle.stroke,
+      Offset(s.width * 0.72, 0), Offset(s.width * 0.38, s.height),
+      Paint()..color = Colors.white.withValues(alpha: 0.22)..strokeWidth = 1.5..style = PaintingStyle.stroke,
     );
     // Glow
     canvas.drawLine(
-      Offset(s.width * 0.72, 0),
-      Offset(s.width * 0.38, s.height),
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.07)
-        ..strokeWidth = 5.0
-        ..style = PaintingStyle.stroke,
+      Offset(s.width * 0.72, 0), Offset(s.width * 0.38, s.height),
+      Paint()..color = Colors.white.withValues(alpha: 0.07)..strokeWidth = 5.0..style = PaintingStyle.stroke,
     );
   }
-
-  @override
-  bool shouldRepaint(_) => false;
+  @override bool shouldRepaint(_) => false;
 }
 
 class _LeftClipper extends CustomClipper<Path> {
@@ -1142,6 +1090,9 @@ class _JugPainter extends CustomPainter {
 // ─────────────────────────────────────────────────────────────────────────────
 //  SAYFA 2 — AI CHAT
 // ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+//  SAYFA 2 — AI CHAT
+// ─────────────────────────────────────────────────────────────────────────────
 class _ChatPage extends StatelessWidget {
   final List<Map<String, dynamic>> msgs;
   final TextEditingController ctrl;
@@ -1156,198 +1107,205 @@ class _ChatPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // Başlık
-        Container(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.06),
-            border: Border(
-              bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+    // YENİ: Sayfanın şeffaf görünmemesi için koyu arka plan eklendi
+    return Container(
+      color: const Color(0xFF111424).withValues(alpha: 0.85),
+      child: Column(
+        children: [
+          // Başlık
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.06),
+              border: Border(
+                bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+              ),
             ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(colors: [TC.accent, TC.accent2]),
-                ),
-                // TODO: Image.asset('assets/vita_logo.png')
-                child: const Center(
-                  child: Text(
-                    '✦',
-                    style: TextStyle(fontSize: 17, color: Colors.white),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Vita AI',
-                      style: GoogleFonts.nunito(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: TC.textLight,
-                      ),
-                    ),
-                    Text(
-                      'Kişisel sağlık asistanın',
-                      style: GoogleFonts.nunito(fontSize: 9.5, color: TC.muted),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: TC.willow.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: TC.willow.withValues(alpha: 0.40)),
-                ),
-                child: Text(
-                  'Çevrimiçi',
-                  style: GoogleFonts.nunito(
-                    fontSize: 9,
-                    color: TC.willow,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        // Mesajlar
-        Expanded(
-          child: ListView.builder(
-            controller: scroll,
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-            itemCount: msgs.length,
-            itemBuilder: (_, i) {
-              final m = msgs[i];
-              final isAI = m['ai'] as bool;
-              return Align(
-                alignment: isAI ? Alignment.centerLeft : Alignment.centerRight,
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  constraints: BoxConstraints(
-                    maxWidth: MediaQuery.of(context).size.width * 0.55,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isAI
-                        ? Colors.white.withValues(alpha: 0.10)
-                        : TC.accent.withValues(alpha: 0.88),
-                    borderRadius: BorderRadius.only(
-                      topLeft: const Radius.circular(14),
-                      topRight: const Radius.circular(14),
-                      bottomLeft: Radius.circular(isAI ? 2 : 14),
-                      bottomRight: Radius.circular(isAI ? 14 : 2),
-                    ),
-                    border: Border.all(
-                      color: isAI
-                          ? Colors.white.withValues(alpha: 0.10)
-                          : TC.accent.withValues(alpha: 0.40),
-                    ),
-                  ),
-                  child: Text(
-                    m['text'] as String,
-                    style: GoogleFonts.nunito(
-                      fontSize: 11.5,
-                      color: isAI ? TC.textLight : const Color(0xFF1A1A2E),
-                      height: 1.45,
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-
-        // Giriş
-        Container(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            border: Border(
-              top: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
-            ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: ctrl,
-                  style: GoogleFonts.nunito(fontSize: 12, color: TC.textLight),
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: onSend,
-                  decoration: InputDecoration(
-                    hintText: 'Bir şey sor ya da anlat...',
-                    hintStyle: GoogleFonts.nunito(
-                      fontSize: 11.5,
-                      color: TC.muted,
-                    ),
-                    filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.07),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide.none,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.12),
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(
-                        color: TC.accent,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () => onSend(ctrl.text),
-                child: Container(
-                  width: 38,
-                  height: 38,
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(colors: [TC.accent, TC.accent2]),
                   ),
-                  child: const Icon(
-                    Icons.send_rounded,
-                    color: Color(0xFF1A1A2E),
-                    size: 17,
+                  // TODO: Image.asset('assets/vita_logo.png')
+                  child: const Center(
+                    child: Text(
+                      '✦',
+                      style: TextStyle(fontSize: 17, color: Colors.white),
+                    ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Vita AI',
+                        style: GoogleFonts.nunito(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: TC.textLight,
+                        ),
+                      ),
+                      Text(
+                        'Kişisel sağlık asistanın',
+                        style: GoogleFonts.nunito(fontSize: 9.5, color: TC.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: TC.willow.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: TC.willow.withValues(alpha: 0.40)),
+                  ),
+                  child: Text(
+                    'Çevrimiçi',
+                    style: GoogleFonts.nunito(
+                      fontSize: 9,
+                      color: TC.willow,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+
+          // Mesajlar
+          Expanded(
+            child: ListView.builder(
+              controller: scroll,
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+              itemCount: msgs.length,
+              itemBuilder: (_, i) {
+                final m = msgs[i];
+                final isAI = m['ai'] as bool;
+                return Align(
+                  alignment: isAI ? Alignment.centerLeft : Alignment.centerRight,
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.of(context).size.width * 0.55,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isAI
+                          ? Colors.white.withValues(alpha: 0.10)
+                          : TC.accent.withValues(alpha: 0.88),
+                      borderRadius: BorderRadius.only(
+                        topLeft: const Radius.circular(14),
+                        topRight: const Radius.circular(14),
+                        bottomLeft: Radius.circular(isAI ? 2 : 14),
+                        bottomRight: Radius.circular(isAI ? 14 : 2),
+                      ),
+                      border: Border.all(
+                        color: isAI
+                            ? Colors.white.withValues(alpha: 0.10)
+                            : TC.accent.withValues(alpha: 0.40),
+                      ),
+                    ),
+                    child: Text(
+                      m['text'] as String,
+                      style: GoogleFonts.nunito(
+                        fontSize: 11.5,
+                        color: isAI ? TC.textLight : const Color(0xFF1A1A2E),
+                        height: 1.45,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          // Giriş
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.05),
+              border: Border(
+                top: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: ctrl,
+                    style: GoogleFonts.nunito(fontSize: 12, color: TC.textLight),
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: onSend,
+                    decoration: InputDecoration(
+                      hintText: 'Bir şey sor ya da anlat...',
+                      hintStyle: GoogleFonts.nunito(
+                        fontSize: 11.5,
+                        color: TC.muted,
+                      ),
+                      filled: true,
+                      fillColor: Colors.white.withValues(alpha: 0.07),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.12),
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: TC.accent,
+                          width: 1.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () => onSend(ctrl.text),
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(colors: [TC.accent, TC.accent2]),
+                    ),
+                    child: const Icon(
+                      Icons.send_rounded,
+                      color: Color(0xFF1A1A2E),
+                      size: 17,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  SAYFA 3 — KALORİ
+// ─────────────────────────────────────────────────────────────────────────────
 // ─────────────────────────────────────────────────────────────────────────────
 //  SAYFA 3 — KALORİ
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1359,106 +1317,112 @@ class _CaloriePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final pct = (eaten / goal).clamp(0.0, 1.0);
     final left = goal - eaten;
-    return Container(
-      color: Colors.white.withValues(alpha: 0.06),
-      padding: const EdgeInsets.fromLTRB(22, 16, 22, 16),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+    
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0), // 18.0 Buzlu cam efekti
+        child: Container(
+          color: Colors.white.withValues(alpha: 0.12), // Profil ekranındaki beyaz buzlu cam rengi
+          padding: const EdgeInsets.fromLTRB(22, 16, 22, 16),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              const Text('🔥', style: TextStyle(fontSize: 17)),
-              const SizedBox(width: 6),
-              Text(
-                'Kalori Takibi',
-                style: GoogleFonts.nunito(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: TC.textLight,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text('🔥', style: TextStyle(fontSize: 17)),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Kalori Takibi',
+                    style: GoogleFonts.nunito(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: TC.textLight,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(
+                width: 130,
+                height: 130,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    CustomPaint(
+                      size: const Size(130, 130),
+                      painter: _ArcPainter(progress: pct),
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '$eaten',
+                          style: GoogleFonts.nunito(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w700,
+                            color: TC.textLight,
+                          ),
+                        ),
+                        Text(
+                          'kcal',
+                          style: GoogleFonts.nunito(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                            color: TC.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: TC.cardBg,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: TC.cardBorder),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _KCalStat('Hedef', '$goal kcal'),
+                    Container(width: 1, height: 28, color: TC.cardBorder),
+                    _KCalStat('Kalan', left > 0 ? '$left kcal' : 'Tamam 🎉'),
+                  ],
+                ),
+              ),
+              GestureDetector(
+                onTap: () {},
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 9),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [TC.accent2, Color(0xFFC45070)],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: TC.accent2.withValues(alpha: 0.38),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    '+ Öğün Ekle',
+                    style: GoogleFonts.nunito(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
-          SizedBox(
-            width: 130,
-            height: 130,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                CustomPaint(
-                  size: const Size(130, 130),
-                  painter: _ArcPainter(progress: pct),
-                ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '$eaten',
-                      style: GoogleFonts.nunito(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w700,
-                        color: TC.textLight,
-                      ),
-                    ),
-                    Text(
-                      'kcal',
-                      style: GoogleFonts.nunito(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w600,
-                        color: TC.muted,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: TC.cardBg,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: TC.cardBorder),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _KCalStat('Hedef', '$goal kcal'),
-                Container(width: 1, height: 28, color: TC.cardBorder),
-                _KCalStat('Kalan', left > 0 ? '$left kcal' : 'Tamam 🎉'),
-              ],
-            ),
-          ),
-          GestureDetector(
-            onTap: () {},
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 9),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [TC.accent2, Color(0xFFC45070)],
-                ),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: TC.accent2.withValues(alpha: 0.38),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Text(
-                '+ Öğün Ekle',
-                style: GoogleFonts.nunito(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

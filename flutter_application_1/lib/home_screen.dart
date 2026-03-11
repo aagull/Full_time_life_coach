@@ -9,8 +9,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'main.dart' show AppColors;
 import 'profile_screen.dart';
-import 'home_tab.dart'; // ← Yeni home içeriği
+import 'home_tab.dart'; 
 import 'routine_screen.dart';
+import 'calories_page.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -42,7 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
       label: 'Routine',
     ),
     _Tab(
-      screen: _CaloriesPlaceholder(),
+      screen: const CaloriesPage(),
       icon: Icons.local_fire_department_outlined,
       activeIcon: Icons.local_fire_department_rounded,
       label: 'Calories',
