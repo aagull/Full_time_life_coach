@@ -30,7 +30,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  animate_do: ^3.3.4
+  animate_do: ^3.3.4 
+  flutter_svg: ^2.2.4  #ikonlar için eklendi
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -66,7 +67,9 @@ flutter:
     - assets/images/calories_bg.png
     - assets/images/dummy_food.png
     - assets/images/routine_bg.png
-    - assets/images/workouts_bg.png
+    - assets/images/workout_bg.png
+    - assets/icons/ic_google.svg
+    - assets/icons/ic_apple.svg
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -45,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
       label: 'Routine',
     ),
     _Tab(
-      screen: const CaloriesPage(),
+      screen: CaloriesPage(),
       icon: Icons.local_fire_department_outlined,
       activeIcon: Icons.local_fire_department_rounded,
       label: 'Calories',
@@ -156,12 +156,6 @@ class _Tab {
 // ─────────────────────────────────────────────────────────────────────────────
 //  PLACEHOLDER EKRANLAR
 // ─────────────────────────────────────────────────────────────────────────────
-class _WorkoutsPlaceholder extends StatelessWidget {
-  const _WorkoutsPlaceholder();
-  @override
-  Widget build(BuildContext context) =>
-      const _PlaceholderView(emoji: '💪', label: 'Workouts');
-}
 
 class _PlaceholderView extends StatelessWidget {
   final String emoji, label;

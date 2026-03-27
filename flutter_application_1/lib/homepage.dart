@@ -317,9 +317,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         // ── Sağ: Küre
         AnimatedBuilder(
           animation: _morphAnim,
-          builder: (_, __) {
-            final extraH =
-                sphereW * 1.10 * (_morphAnim as Animation<double>).value;
+          builder: (_, _) {
+            final extraH = sphereW * 1.10 * (_morphAnim).value;
             final sphereH = sphereW + extraH;
             final radius = sphereW / 2;
 
@@ -638,7 +637,7 @@ class _WaterPage extends StatelessWidget {
             child: Center(
               child: AnimatedBuilder(
                 animation: waveCtrl,
-                builder: (_, __) => CustomPaint(
+                builder: (_, _) => CustomPaint(
                   size: const Size(72, 108),
                   painter: _WaterJugPainter(
                     level: pct,

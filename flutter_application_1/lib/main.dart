@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'registration_steps.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -1209,11 +1210,17 @@ class _AuthSheetState extends State<_AuthSheet> {
               Row(
                 children: [
                   Expanded(
-                    child: _SocialButton(label: t('google'), emoji: '🔵'),
+                    child: _SocialButton(
+                      label: t('google'),
+                      svgAsset: 'assets/icons/ic_google.svg',
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _SocialButton(label: t('apple'), emoji: '🍎'),
+                    child: _SocialButton(
+                      label: t('apple'),
+                      svgAsset: 'assets/icons/ic_apple.svg',
+                    ),
                   ),
                 ],
               ),
@@ -1375,8 +1382,8 @@ class _InputField extends StatelessWidget {
 // ─────────────────────────────────────────────
 class _SocialButton extends StatelessWidget {
   final String label;
-  final String emoji;
-  const _SocialButton({required this.label, required this.emoji});
+  final String svgAsset;
+  const _SocialButton({required this.label, required this.svgAsset});
 
   @override
   Widget build(BuildContext context) {
@@ -1392,7 +1399,7 @@ class _SocialButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 16)),
+            SvgPicture.asset(svgAsset, width: 20, height: 20),
             const SizedBox(width: 8),
             Flexible(
               child: Text(

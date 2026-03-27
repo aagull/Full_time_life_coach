@@ -112,10 +112,11 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
 
   void _onPageChanged(int p) {
     setState(() => _page = p);
-    if (p == 1)
+    if (p == 1) {
       _morphCtrl.forward();
-    else
+    } else {
       _morphCtrl.reverse();
+    }
   }
 
   void _addWater() {
@@ -227,7 +228,7 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
               Center(
                 child: AnimatedBuilder(
                   animation: _morphCtrl,
-                  builder: (_, __) {
+                  builder: (_, _) {
                     final t = CurvedAnimation(
                       parent: _morphCtrl,
                       curve: Curves.easeInOutCubic,
@@ -245,7 +246,7 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
                         if (showECG)
                           AnimatedBuilder(
                             animation: _ecgCtrl,
-                            builder: (_, __) => CustomPaint(
+                            builder: (_, _) => CustomPaint(
                               size: Size(sw + 32, curH + 32),
                               painter: _EcgBorderPainter(
                                 sw: sw,
@@ -811,7 +812,7 @@ class _WaterHalf extends StatelessWidget {
         // Bidon — sabit boyut, ortada
         AnimatedBuilder(
           animation: waveCtrl,
-          builder: (_, __) => CustomPaint(
+          builder: (_, _) => CustomPaint(
             size: const Size(64, 94),
             painter: _JugPainter(
               level: pct,

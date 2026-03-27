@@ -127,21 +127,21 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   final List<_Training> _trainings = const [
     _Training(
-      title: 'Bulgarian Squat',
+      title: 'Bulgar Squat',
       emoji: '🏋️',
       timeAgo: '2 gün önce',
       duration: 45,
       caloriesBurned: 320,
     ),
     _Training(
-      title: 'Keep-fit Exercise',
+      title: 'Kondisyon Egzersizi',
       emoji: '🤸',
       timeAgo: '4 gün önce',
       duration: 30,
       caloriesBurned: 210,
     ),
     _Training(
-      title: 'Morning Run',
+      title: 'Sabah Koşusu',
       emoji: '🏃',
       timeAgo: '5 gün önce',
       duration: 35,
@@ -336,39 +336,21 @@ class _ProfileScreenState extends State<ProfileScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Başlık + Show all
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            // Başlık
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Statistics',
-                      style: GoogleFonts.nunito(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: _C.textLight,
-                      ),
-                    ),
-                    Text(
-                      'This week',
-                      style: GoogleFonts.nunito(fontSize: 11, color: _C.muted),
-                    ),
-                  ],
-                ),
-                GestureDetector(
-                  onTap: () {
-                    /* TODO: detay */
-                  },
-                  child: Text(
-                    'Show all',
-                    style: GoogleFonts.nunito(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: _C.accent,
-                    ),
+                Text(
+                  'İstatistikler',
+                  style: GoogleFonts.nunito(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: _C.textLight,
                   ),
+                ),
+                Text(
+                  'Bu hafta',
+                  style: GoogleFonts.nunito(fontSize: 11, color: _C.muted),
                 ),
               ],
             ),
@@ -518,7 +500,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Trainings',
+                      'Antrenmanlar',
                       style: GoogleFonts.nunito(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -535,9 +517,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                   onTap: () {
                     Navigator.of(context).push(
                       PageRouteBuilder(
-                        pageBuilder: (_, anim, _) =>
+                        pageBuilder: (_, anim, __) =>
                             const TrainingsDetailScreen(),
-                        transitionsBuilder: (_, anim, _, child) =>
+                        transitionsBuilder: (_, anim, __, child) =>
                             FadeTransition(
                               opacity: CurvedAnimation(
                                 parent: anim,
@@ -562,7 +544,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                     );
                   },
                   child: Text(
-                    'Show all',
+                    'Tümünü Gör',
                     style: GoogleFonts.nunito(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -596,35 +578,35 @@ class TrainingsDetailScreen extends StatelessWidget {
 
   static const List<_Training> _all = [
     _Training(
-      title: 'Bulgarian Squat',
+      title: 'Bulgar Squat',
       emoji: '🏋️',
       timeAgo: '2 gün önce',
       duration: 45,
       caloriesBurned: 320,
     ),
     _Training(
-      title: 'Keep-fit Exercise',
+      title: 'Kondisyon Egzersizi',
       emoji: '🤸',
       timeAgo: '4 gün önce',
       duration: 30,
       caloriesBurned: 210,
     ),
     _Training(
-      title: 'Morning Run',
+      title: 'Sabah Koşusu',
       emoji: '🏃',
       timeAgo: '5 gün önce',
       duration: 35,
       caloriesBurned: 280,
     ),
     _Training(
-      title: 'Upper Body',
+      title: 'Üst Vücut',
       emoji: '💪',
       timeAgo: '6 gün önce',
       duration: 50,
       caloriesBurned: 390,
     ),
     _Training(
-      title: 'Yoga & Stretch',
+      title: 'Yoga & Esneme',
       emoji: '🧘',
       timeAgo: '7 gün önce',
       duration: 25,
@@ -677,7 +659,7 @@ class TrainingsDetailScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Trainings',
+                            'Antrenmanlar',
                             style: GoogleFonts.nunito(
                               fontSize: 22,
                               fontWeight: FontWeight.w900,
@@ -781,7 +763,7 @@ class TrainingsDetailScreen extends StatelessWidget {
                       padding: EdgeInsets.zero,
                       physics: const BouncingScrollPhysics(),
                       itemCount: _all.length,
-                      separatorBuilder: (_, _) => Divider(
+                      separatorBuilder: (_, __) => Divider(
                         height: 1,
                         color: Colors.white.withValues(alpha: 0.12),
                         indent: 18,

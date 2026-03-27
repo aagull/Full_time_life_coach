@@ -54,7 +54,7 @@ class _DayRoutine {
 
 class _HourSlot {
   final String hour; // '08:00'
-  final String? title; // null → 'No plans'
+  final String? title; // null → 'Plan yok'
   final String? subtitle;
   final String? emoji;
   final _SlotType type;
@@ -94,15 +94,15 @@ class _Meal {
 // ── Mock veri (API'den gelecek) ───────────────────────────────────────────
 final List<_DayRoutine> _weekData = [
   _DayRoutine(
-    dayName: 'Mon',
-    dayFull: 'Monday',
+    dayName: 'Pzt',
+    dayFull: 'Pazartesi',
     status: _DayStatus.done,
     workoutDone: true,
     meals: 3,
     water: 2.4,
     exercises: const [
-      _Exercise(name: 'Push-ups', sets: '3×15', done: true),
-      _Exercise(name: 'Squats', sets: '3×20', done: true),
+      _Exercise(name: 'Şınav', sets: '3×15', done: true),
+      _Exercise(name: 'Squat', sets: '3×20', done: true),
       _Exercise(name: 'Plank', sets: '3×60s', done: true),
     ],
     mealList: const [
@@ -133,7 +133,7 @@ final List<_DayRoutine> _weekData = [
       _HourSlot(
         hour: '07:00',
         title: 'Sabah Egzersizi',
-        subtitle: 'Push-ups · Squats · Plank',
+        subtitle: 'Şınav · Squat · Plank',
         emoji: '💪',
         type: _SlotType.workout,
       ),
@@ -181,16 +181,16 @@ final List<_DayRoutine> _weekData = [
     ],
   ),
   _DayRoutine(
-    dayName: 'Tue',
-    dayFull: 'Tuesday',
+    dayName: 'Sal',
+    dayFull: 'Salı',
     status: _DayStatus.done,
     workoutDone: true,
     meals: 3,
     water: 2.1,
     exercises: const [
-      _Exercise(name: 'Dumbbell Row', sets: '3×12', done: true),
-      _Exercise(name: 'Lunges', sets: '3×15', done: true),
-      _Exercise(name: 'Burpees', sets: '2×10', done: false),
+      _Exercise(name: 'Dambıl Rowing', sets: '3×12', done: true),
+      _Exercise(name: 'Lunge', sets: '3×15', done: true),
+      _Exercise(name: 'Burpee', sets: '2×10', done: false),
     ],
     mealList: const [
       _Meal(
@@ -220,7 +220,7 @@ final List<_DayRoutine> _weekData = [
       _HourSlot(
         hour: '07:30',
         title: 'Sabah Egzersizi',
-        subtitle: 'Dumbbell Row · Lunges · Burpees',
+        subtitle: 'Dambıl Rowing · Lunge · Burpee',
         emoji: '💪',
         type: _SlotType.workout,
       ),
@@ -257,15 +257,15 @@ final List<_DayRoutine> _weekData = [
     ],
   ),
   _DayRoutine(
-    dayName: 'Wed',
-    dayFull: 'Wednesday',
+    dayName: 'Çar',
+    dayFull: 'Çarşamba',
     status: _DayStatus.done,
     workoutDone: false,
     meals: 3,
     water: 1.8,
     exercises: const [
       _Exercise(name: 'Yoga', sets: '30 dk', done: true),
-      _Exercise(name: 'Stretching', sets: '15 dk', done: false),
+      _Exercise(name: 'Esneme', sets: '15 dk', done: false),
     ],
     mealList: const [
       _Meal(
@@ -332,8 +332,8 @@ final List<_DayRoutine> _weekData = [
     ],
   ),
   _DayRoutine(
-    dayName: 'Thu',
-    dayFull: 'Thursday',
+    dayName: 'Per',
+    dayFull: 'Perşembe',
     status: _DayStatus.missed,
     workoutDone: false,
     meals: 2,
@@ -382,22 +382,22 @@ final List<_DayRoutine> _weekData = [
     ],
   ),
   _DayRoutine(
-    dayName: 'Fri',
-    dayFull: 'Friday',
+    dayName: 'Cum',
+    dayFull: 'Cuma',
     status: _DayStatus.pending,
     workoutDone: false,
     meals: 0,
     water: 0.0,
     exercises: const [
-      _Exercise(name: 'HIIT Cardio', sets: '20 dk'),
-      _Exercise(name: 'Core Circuit', sets: '3×12'),
-      _Exercise(name: 'Cooldown Stretch', sets: '10 dk'),
+      _Exercise(name: 'HIIT Kardiyo', sets: '20 dk'),
+      _Exercise(name: 'Karın Devresi', sets: '3×12'),
+      _Exercise(name: 'Soğuma Germe', sets: '10 dk'),
     ],
     mealList: const [
       _Meal(
         time: '08:00',
         name: 'Kahvaltı',
-        desc: 'Smoothie bowl',
+        desc: 'Smoothie kase',
         emoji: '🍓',
         kcal: 310,
       ),
@@ -417,11 +417,11 @@ final List<_DayRoutine> _weekData = [
       ),
     ],
     notes:
-        'Vita önerisi: Bugün HIIT antrenmanı için en uygun zaman sabah 07:00.',
+        'Prolife önerisi: Bugün HIIT antrenmanı için en uygun zaman sabah 07:00.',
     schedule: const [
       _HourSlot(
         hour: '07:00',
-        title: 'HIIT Cardio',
+        title: 'HIIT Kardiyo',
         subtitle: '20 dakika yoğun interval',
         emoji: '🔥',
         type: _SlotType.workout,
@@ -429,7 +429,7 @@ final List<_DayRoutine> _weekData = [
       _HourSlot(
         hour: '08:00',
         title: 'Kahvaltı',
-        subtitle: 'Smoothie bowl — 310 kcal',
+        subtitle: 'Smoothie kase — 310 kcal',
         emoji: '🍓',
         type: _SlotType.meal,
       ),
@@ -443,7 +443,7 @@ final List<_DayRoutine> _weekData = [
       ),
       _HourSlot(
         hour: '16:00',
-        title: 'Core Circuit',
+        title: 'Karın Devresi',
         subtitle: '3×12 tekrar',
         emoji: '💪',
         type: _SlotType.workout,
@@ -465,8 +465,8 @@ final List<_DayRoutine> _weekData = [
     ],
   ),
   _DayRoutine(
-    dayName: 'Sat',
-    dayFull: 'Saturday',
+    dayName: 'Cmt',
+    dayFull: 'Cumartesi',
     status: _DayStatus.rest,
     workoutDone: false,
     meals: 0,
@@ -477,8 +477,8 @@ final List<_DayRoutine> _weekData = [
     schedule: const [],
   ),
   _DayRoutine(
-    dayName: 'Sun',
-    dayFull: 'Sunday',
+    dayName: 'Paz',
+    dayFull: 'Pazar',
     status: _DayStatus.rest,
     workoutDone: false,
     meals: 0,
@@ -506,6 +506,8 @@ class _RoutineScreenState extends State<RoutineScreen>
   late AnimationController _fadeCtrl;
   late Animation<double> _fadeAnim;
   late PageController _detailPageCtrl;
+  final ScrollController _scrollCtrl = ScrollController();
+  final GlobalKey _detailKey = GlobalKey();
 
   @override
   void initState() {
@@ -522,17 +524,29 @@ class _RoutineScreenState extends State<RoutineScreen>
   void dispose() {
     _fadeCtrl.dispose();
     _detailPageCtrl.dispose();
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
   _DayRoutine get _day => _weekData[_selectedDay];
 
   void _selectDay(int i) {
-    if (_selectedDay == i) return;
     setState(() {
       _selectedDay = i;
       _detailTab = 0;
       _detailPageCtrl.jumpToPage(0);
+    });
+    // Detay bölümüne otomatik kaydır
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _detailKey.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 450),
+          curve: Curves.easeInOut,
+          alignment: 0.1,
+        );
+      }
     });
   }
 
@@ -556,6 +570,7 @@ class _RoutineScreenState extends State<RoutineScreen>
             child: FadeTransition(
               opacity: _fadeAnim,
               child: CustomScrollView(
+                controller: _scrollCtrl,
                 physics: const BouncingScrollPhysics(),
                 slivers: [
                   SliverToBoxAdapter(child: _buildHeader()),
@@ -585,7 +600,7 @@ class _RoutineScreenState extends State<RoutineScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'My Routine',
+            'Rutinim',
             style: GoogleFonts.nunito(
               fontSize: 28,
               fontWeight: FontWeight.w900,
@@ -594,7 +609,7 @@ class _RoutineScreenState extends State<RoutineScreen>
           ),
           const SizedBox(height: 4),
           Text(
-            'Track your daily progress',
+            'Günlük ilerleni takip et',
             style: GoogleFonts.nunito(fontSize: 13, color: _C.muted),
           ),
           const SizedBox(height: 14),
@@ -623,7 +638,7 @@ class _RoutineScreenState extends State<RoutineScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Vita AI Haftalık Planın',
+                        'Prolife AI Haftalık Planın',
                         style: GoogleFonts.nunito(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
@@ -687,7 +702,7 @@ class _RoutineScreenState extends State<RoutineScreen>
                   SizedBox(
                     width: 48,
                     child: Text(
-                      'Weekly\nOverview',
+                      'Haftalık\nÖzet',
                       style: GoogleFonts.nunito(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
@@ -698,7 +713,7 @@ class _RoutineScreenState extends State<RoutineScreen>
                   ),
                   Expanded(
                     child: Text(
-                      'Status',
+                      'Durum',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.nunito(
                         fontSize: 10,
@@ -709,7 +724,7 @@ class _RoutineScreenState extends State<RoutineScreen>
                   ),
                   Expanded(
                     child: Text(
-                      'Workout',
+                      'Antrenman',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.nunito(
                         fontSize: 10,
@@ -720,7 +735,7 @@ class _RoutineScreenState extends State<RoutineScreen>
                   ),
                   Expanded(
                     child: Text(
-                      'Meals',
+                      'Öğünler',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.nunito(
                         fontSize: 10,
@@ -731,7 +746,7 @@ class _RoutineScreenState extends State<RoutineScreen>
                   ),
                   Expanded(
                     child: Text(
-                      'Water',
+                      'Su',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.nunito(
                         fontSize: 10,
@@ -779,7 +794,7 @@ class _RoutineScreenState extends State<RoutineScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "${_day.dayFull}'s Schedule",
+                      '${_day.dayFull} Programı',
                       style: GoogleFonts.nunito(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -787,7 +802,7 @@ class _RoutineScreenState extends State<RoutineScreen>
                       ),
                     ),
                     Text(
-                      'Hour by hour plan',
+                      'Saatlik plan',
                       style: GoogleFonts.nunito(fontSize: 11, color: _C.muted),
                     ),
                   ],
@@ -805,7 +820,7 @@ class _RoutineScreenState extends State<RoutineScreen>
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    'AI Plan',
+                    'AI Planı',
                     style: GoogleFonts.nunito(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
@@ -879,6 +894,7 @@ class _RoutineScreenState extends State<RoutineScreen>
   // ─────────────────────────────────────────────
   Widget _buildDetailsSection() {
     return Padding(
+      key: _detailKey,
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: _FrostCard(
         padding: EdgeInsets.zero,
@@ -891,7 +907,7 @@ class _RoutineScreenState extends State<RoutineScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "${_day.dayFull}'s Details",
+                    '${_day.dayFull} Detayları',
                     style: GoogleFonts.nunito(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
@@ -903,21 +919,21 @@ class _RoutineScreenState extends State<RoutineScreen>
                   Row(
                     children: [
                       _TabBtn(
-                        label: 'Exercises',
+                        label: 'Egzersizler',
                         index: 0,
                         current: _detailTab,
                         onTap: _switchTab,
                       ),
                       const SizedBox(width: 8),
                       _TabBtn(
-                        label: 'Meals',
+                        label: 'Öğünler',
                         index: 1,
                         current: _detailTab,
                         onTap: _switchTab,
                       ),
                       const SizedBox(width: 8),
                       _TabBtn(
-                        label: 'Notes',
+                        label: 'Notlar',
                         index: 2,
                         current: _detailTab,
                         onTap: _switchTab,
@@ -1123,7 +1139,7 @@ class _StatusIcon extends StatelessWidget {
             border: Border.all(color: _C.muted.withValues(alpha: 0.40)),
           ),
           child: Text(
-            'Rest',
+            'Dinlenme',
             style: GoogleFonts.nunito(
               fontSize: 9,
               fontWeight: FontWeight.w700,
@@ -1186,7 +1202,7 @@ class _HourRow extends StatelessWidget {
                 ? Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Text(
-                      'No plans',
+                      'Plan yok',
                       style: GoogleFonts.nunito(
                         fontSize: 11,
                         color: _C.muted.withValues(alpha: 0.50),
@@ -1520,7 +1536,7 @@ class _NotesTab extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Text(
-                'Vita AI Notu',
+                'Prolife AI Notu',
                 style: GoogleFonts.nunito(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
