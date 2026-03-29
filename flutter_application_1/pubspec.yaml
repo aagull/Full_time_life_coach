@@ -70,6 +70,32 @@ flutter:
     - assets/images/workout_bg.png
     - assets/icons/ic_google.svg
     - assets/icons/ic_apple.svg
+    - assets/icons/ic_goal_weight.png
+    - assets/icons/ic_goal_muscle.png
+    - assets/icons/ic_goal_nutrition.png
+    - assets/icons/ic_goal_sleep.png
+    - assets/icons/ic_goal_stress.png
+    - assets/icons/ic_goal_active.png
+    - assets/icons/ic_goal_heart.png
+    - assets/icons/ic_goal_wellness.png
+    - assets/icons/ic_hours_flexible.png
+    - assets/icons/ic_hours_standard.png 
+    - assets/icons/ic_hours_intense.png
+    - assets/icons/ic_free_1h.png
+    - assets/icons/ic_free_2h.png
+    - assets/icons/ic_free_3h.png 
+    - assets/icons/ic_allergen_egg.png
+    - assets/icons/ic_allergen_milk.png
+    - assets/icons/ic_allergen_fish.png
+    - assets/icons/ic_allergen_sesame.png
+    - assets/icons/ic_allergen_shellfish.png
+    - assets/icons/ic_allergen_soy.png
+    - assets/icons/ic_allergen_gluten.png
+    - assets/icons/ic_allergen_peanut.png
+    - assets/icons/ic_allergen_nut.png
+    - assets/icons/ic_allergen_pollen.png
+    
+  
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -36,14 +36,20 @@ class RS {
       'goals_heading': 'Ana hedefin ne?',
       'goals_sub': 'Birden fazla seçebilirsin',
       'goals': [
-        {'icon': '⚖️', 'label': 'Kilo Vermek'},
-        {'icon': '💪', 'label': 'Kas Kazanmak'},
-        {'icon': '🥗', 'label': 'Sağlıklı Beslenmek'},
-        {'icon': '😴', 'label': 'Uyku Düzeni'},
-        {'icon': '🧘', 'label': 'Stres Azaltmak'},
-        {'icon': '🏃', 'label': 'Aktif Yaşam'},
-        {'icon': '❤️', 'label': 'Kalp Sağlığı'},
-        {'icon': '🌿', 'label': 'Genel Yaşam Kalitesi'},
+        {'icon': 'assets/icons/ic_goal_weight.png', 'label': 'Kilo Vermek'},
+        {'icon': 'assets/icons/ic_goal_muscle.png', 'label': 'Kas Kazanmak'},
+        {
+          'icon': 'assets/icons/ic_goal_nutrition.png',
+          'label': 'Sağlıklı Beslenmek',
+        },
+        {'icon': 'assets/icons/ic_goal_sleep.png', 'label': 'Uyku Düzeni'},
+        {'icon': 'assets/icons/ic_goal_stress.png', 'label': 'Stres Azaltmak'},
+        {'icon': 'assets/icons/ic_goal_active.png', 'label': 'Aktif Yaşam'},
+        {'icon': 'assets/icons/ic_goal_heart.png', 'label': 'Kalp Sağlığı'},
+        {
+          'icon': 'assets/icons/ic_goal_wellness.png',
+          'label': 'Genel Yaşam Kalitesi',
+        },
       ],
       'extra_label': 'Eklemek istediğin bir şey var mı?',
       'extra_hint': 'Sağlık geçmişin, alerjilerin, özel durumların...',
@@ -54,27 +60,44 @@ class RS {
       'days': ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
       'hours_heading': 'Günde ortalama kaç saat çalışıyorsun?',
       'hours_opts': ['0 – 4 Saat', '4 – 8 Saat', '8 – 12 Saat'],
-      'hours_icons': ['☕', '💼', '🔥'],
+      'hours_icons': [
+        'assets/icons/ic_hours_flexible.png',
+        'assets/icons/ic_hours_standard.png',
+        'assets/icons/ic_hours_intense.png',
+      ],
       'hours_descs': ['Esnek & Serbest', 'Standart Mesai', 'Yoğun Tempo'],
       'free_heading': 'Kendin için kaç saat ayırabilirsin?',
       'free_opts': ['< 1 Saat', '1 – 2 Saat', '2+ Saat'],
-      'free_icons': ['⚡', '🌱', '🌟'],
+      'free_icons': [
+        'assets/icons/ic_free_1h.png',
+        'assets/icons/ic_free_2h.png',
+        'assets/icons/ic_free_3h.png',
+      ],
       'allergen_heading': 'Alerjilerin var mı?',
       'allergen_sub': 'Birden fazla seçebilirsin',
       'allergen_custom_label': 'Listede yok mu?',
       'allergen_custom_hint': 'Alerjeni yaz ve ekle...',
       'allergen_add': 'Ekle',
       'allergens': [
-        {'icon': '🥛', 'label': 'Süt / Laktoz'},
-        {'icon': '🌾', 'label': 'Gluten / Buğday'},
-        {'icon': '🥜', 'label': 'Fıstık'},
-        {'icon': '🌰', 'label': 'Fındık / Ceviz'},
-        {'icon': '🥚', 'label': 'Yumurta'},
-        {'icon': '🐟', 'label': 'Balık'},
-        {'icon': '🦐', 'label': 'Kabuklu Deniz Ürünleri'},
-        {'icon': '🫘', 'label': 'Soya'},
-        {'icon': '🌱', 'label': 'Susam'},
-        {'icon': '🍑', 'label': 'Meyve Poleni'},
+        {'icon': 'assets/icons/ic_allergen_egg.png', 'label': 'Yumurta'},
+        {'icon': 'assets/icons/ic_allergen_milk.png', 'label': 'Süt / Laktoz'},
+        {'icon': 'assets/icons/ic_allergen_fish.png', 'label': 'Balık'},
+        {'icon': 'assets/icons/ic_allergen_sesame.png', 'label': 'Susam'},
+        {
+          'icon': 'assets/icons/ic_allergen_shellfish.png',
+          'label': 'Kabuklu Deniz Ürünleri',
+        },
+        {'icon': 'assets/icons/ic_allergen_soy.png', 'label': 'Soya'},
+        {
+          'icon': 'assets/icons/ic_allergen_gluten.png',
+          'label': 'Gluten / Buğday',
+        },
+        {'icon': 'assets/icons/ic_allergen_peanut.png', 'label': 'Fıstık'},
+        {'icon': 'assets/icons/ic_allergen_nut.png', 'label': 'Fındık / Ceviz'},
+        {
+          'icon': 'assets/icons/ic_allergen_pollen.png',
+          'label': 'Meyve Poleni',
+        },
       ],
       'physical_heading': 'Fiziksel Bilgilerin',
       'physical_sub': 'Planını kişiselleştirmek için kullanacağız',
@@ -124,7 +147,11 @@ class RS {
       'days': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
       'hours_heading': 'How many hours do you work per day on average?',
       'hours_opts': ['0 - 4 Hours', '4 - 8 Hours', '8 - 12 Hours'],
-      'hours_icons': ['☕', '💼', '🔥'],
+      'hours_icons': [
+        'assets/icons/ic_hours_flexible.png',
+        'assets/icons/ic_hours_standard.png',
+        'assets/icons/ic_hours_intense.png',
+      ],
       'hours_descs': ['Flexible & Free', 'Standard Hours', 'Intense Pace'],
       'free_heading': 'How many hours can you dedicate to yourself?',
       'free_opts': ['< 1 Hour', '1 - 2 Hours', '2+ Hours'],
@@ -1267,7 +1294,7 @@ class _GoalChip extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Text(icon, style: const TextStyle(fontSize: 16)),
+            Image.asset(icon, width: 32, height: 32),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -1460,8 +1487,7 @@ class _HourOptionCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(icon, style: const TextStyle(fontSize: 22)),
-            const SizedBox(height: 6),
+            Image.asset(icon, width: 58, height: 58),
             Text(
               label,
               textAlign: TextAlign.center,
@@ -1523,7 +1549,7 @@ class _FreeTimeChip extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(icon, style: const TextStyle(fontSize: 18)),
+            Image.asset(icon, width: 40, height: 40),
             const SizedBox(height: 4),
             Text(
               label,
@@ -1815,7 +1841,7 @@ class _PhysicalInput extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(icon, style: const TextStyle(fontSize: 16)),
+            Image.asset(icon, width: 22, height: 22),
             const SizedBox(width: 8),
             Text(
               label.toUpperCase(),
