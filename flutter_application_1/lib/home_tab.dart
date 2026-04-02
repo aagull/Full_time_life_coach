@@ -405,7 +405,11 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('🔥', style: TextStyle(fontSize: 20)),
+                Image.asset(
+                  'assets/icons/ic_calories_fire.png',
+                  width: 40,
+                  height: 40,
+                ),
                 Text(
                   '$_streakCount',
                   style: GoogleFonts.nunito(
@@ -798,13 +802,20 @@ class _WaterHalf extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center, // her şeyi ortaya topla
       children: [
         // Başlık
-        Text(
-          '💧 Su',
-          style: GoogleFonts.nunito(
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            color: TC.textLight,
-          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset('assets/icons/ic_bottle.png', width: 36, height: 36),
+            const SizedBox(width: 5),
+            Text(
+              'Su',
+              style: GoogleFonts.nunito(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: TC.textLight,
+              ),
+            ),
+          ],
         ),
 
         const SizedBox(height: 8),
@@ -893,7 +904,7 @@ class _StepsHalf extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Text('👟', style: TextStyle(fontSize: 28)),
+          Image.asset('assets/icons/ic_step.png', width: 40, height: 40),
           const SizedBox(height: 8),
           Text(
             'Adım',
@@ -1395,7 +1406,11 @@ class _CaloriePage extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('🔥', style: TextStyle(fontSize: 17)),
+                  Image.asset(
+                    'assets/icons/ic_calories_fire.png',
+                    width: 30,
+                    height: 30,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'Kalori Takibi',

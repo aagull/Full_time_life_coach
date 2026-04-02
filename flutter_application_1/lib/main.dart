@@ -479,8 +479,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                           ),
                         ],
                       ),
-                      child: const Center(
-                        child: Text('🫀', style: TextStyle(fontSize: 30)),
+                      child: Center(
+                        child: Image.asset(
+                          'assets/icons/ic_goal_heart_2.png',
+                          width: 65,
+                          height: 65,
+                        ),
                       ),
                     ),
                   ],

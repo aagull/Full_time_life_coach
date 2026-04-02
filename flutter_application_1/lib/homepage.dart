@@ -287,8 +287,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   child: _SpeechBubble(
                     key: ValueKey(_page),
                     text: _page == 1
-                        ? 'Senin için ne\nyapabilirim? 🤔'
-                        : 'Hoş geldin\ntekrar! 👋',
+                        ? 'Senin için ne\nyapabilirim? '
+                        : 'Hoş geldin\ntekrar! ',
                   ),
                 ),
               ),
@@ -623,13 +623,20 @@ class _WaterPage extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          Text(
-            '💧 Su Takibi',
-            style: GoogleFonts.nunito(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: HC.dark,
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset('assets/icons/ic_bottle.png', width: 28, height: 28),
+              const SizedBox(width: 6),
+              Text(
+                'Su Takibi',
+                style: GoogleFonts.nunito(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: HC.dark,
+                ),
+              ),
+            ],
           ),
 
           // Animasyonlu bidon
@@ -680,7 +687,7 @@ class _WaterPage extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('🥛', style: TextStyle(fontSize: 14)),
+                  Image.asset('assets/icons/ic_cup.png', width: 18, height: 18),
                   const SizedBox(width: 5),
                   Text(
                     '+200 ml',
@@ -883,13 +890,24 @@ class _ChatPage extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(0, 10, 0, 6),
             child: Column(
               children: [
-                Text(
-                  '🤖 Vita AI',
-                  style: GoogleFonts.nunito(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: HC.dark,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset(
+                      'assets/icons/ic_header_star.png',
+                      width: 16,
+                      height: 16,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Vita AI',
+                      style: GoogleFonts.nunito(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: HC.dark,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 6),
                 Divider(height: 1, color: HC.med.withValues(alpha: 0.25)),
@@ -1029,13 +1047,24 @@ class _CaloriePage extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          Text(
-            '🔥 Kalori',
-            style: GoogleFonts.nunito(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: HC.dark,
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                'assets/icons/ic_calories_fire.png',
+                width: 18,
+                height: 18,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'Kalori',
+                style: GoogleFonts.nunito(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: HC.dark,
+                ),
+              ),
+            ],
           ),
 
           SizedBox(
@@ -1088,14 +1117,33 @@ class _CaloriePage extends StatelessWidget {
               color: HC.accent.withValues(alpha: 0.09),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Text(
-              remaining > 0 ? '$remaining kcal kaldı' : 'Hedef tamam! 🎉',
-              style: GoogleFonts.nunito(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: remaining > 0 ? HC.accent : const Color(0xFF2AB36B),
-              ),
-            ),
+            child: remaining > 0
+                ? Text(
+                    '$remaining kcal kaldı',
+                    style: GoogleFonts.nunito(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: HC.accent,
+                    ),
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Hedef tamam! ',
+                        style: GoogleFonts.nunito(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF2AB36B),
+                        ),
+                      ),
+                      Image.asset(
+                        'assets/icons/ic_congrats.png',
+                        width: 16,
+                        height: 16,
+                      ),
+                    ],
+                  ),
           ),
         ],
       ),
@@ -1156,10 +1204,10 @@ class _StreakWidget extends StatelessWidget {
   final int streak;
   const _StreakWidget({required this.streak});
 
-  String get _emoji {
-    if (streak >= 30) return '⚡';
-    if (streak >= 7) return '🔥';
-    return '🌱';
+  String get _streakIcon {
+    if (streak >= 30) return 'assets/icons/ic_streak.png';
+    if (streak >= 7) return 'assets/icons/ic_calories_fire.png';
+    return 'assets/icons/ic_streak_2.png';
   }
 
   @override
@@ -1168,7 +1216,7 @@ class _StreakWidget extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text(_emoji, style: const TextStyle(fontSize: 34)),
+        Image.asset(_streakIcon, width: 40, height: 40),
         const SizedBox(height: 2),
         Text(
           '$streak',
@@ -1274,8 +1322,12 @@ class _ActivityButtonState extends State<_ActivityButton> {
                         ],
                       ),
                     ),
-                    child: const Center(
-                      child: Text('📸', style: TextStyle(fontSize: 36)),
+                    child: Center(
+                      child: Image.asset(
+                        'assets/icons/ic_camera.png',
+                        width: 40,
+                        height: 40,
+                      ),
                     ),
                   ),
                 ),

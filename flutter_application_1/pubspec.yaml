@@ -94,6 +94,56 @@ flutter:
     - assets/icons/ic_allergen_peanut.png
     - assets/icons/ic_allergen_nut.png
     - assets/icons/ic_allergen_pollen.png
+    - assets/icons/ic_physical_male.png
+    - assets/icons/ic_physical_female.png
+    - assets/icons/ic_physical_other.png
+    - assets/icons/ic_physical_height.png
+    - assets/icons/ic_physical_birth.png
+    - assets/icons/ic_physical_weight.png  
+    - assets/icons/ic_header_physical.png
+    - assets/icons/ic_header_schedule.png
+    - assets/icons/ic_header_allergen.png
+    - assets/icons/ic_header_star.png
+    - assets/icons/ic_bottle.png 
+    - assets/icons/ic_cup.png 
+    - assets/icons/ic_calories_fire.png
+    - assets/icons/ic_camera.png 
+    - assets/icons/ic_congrats.png
+    - assets/icons/ic_streak.png
+    - assets/icons/ic_streak_2.png
+    - assets/icons/ic_step.png
+    - assets/icons/ic_meal_breakfast.png
+    - assets/icons/ic_meal_protein.png
+    - assets/icons/ic_meal_hot.png
+    - assets/icons/ic_meal_salad.png
+    - assets/icons/ic_meal_fruit.png
+    - assets/icons/ic_meal_bowl.png
+    - assets/icons/ic_meal_healthy_snack.png 
+    - assets/icons/ic_routine_workout.png
+    - assets/icons/ic_routine_walking.png
+    - assets/icons/ic_routine_sleep.png
+    - assets/icons/ic_routine_no_meal.png
+    - assets/icons/ic_routine_rest.png
+    - assets/icons/ic_cat_home.png
+    - assets/icons/ic_cat_gym.png
+    - assets/icons/ic_cat_yoga.png
+    - assets/icons/ic_cat_meditation.png
+    - assets/icons/ic_sub_upper.png
+    - assets/icons/ic_sub_lower.png
+    - assets/icons/ic_sub_push.png
+    - assets/icons/ic_sub_pull.png
+    - assets/icons/ic_sub_flex.png
+    - assets/icons/ic_sub_advanced.png
+    - assets/icons/ic_sub_breath.png
+    - assets/icons/ic_sub_body.png
+    - assets/icons/ic_sub_visual.png
+    - assets/icons/ic_trophy.png
+    - assets/icons/ic_sub_balance.png 
+    - assets/icons/ic_goal_heart_2.png
+
+
+
+
     
   
 

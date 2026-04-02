@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // calories_page.dart
 // KURULUM:
-// pubspec.yaml içine arka plan görselini eklemeyi unutma:
+// pubspec.yaml içine arka plan görselini eklendi
 // - assets/images/calories_bg.png
 // - assets/images/dummy_food.png (Test için bir yemek görseli)
 // ─────────────────────────────────────────────────────────────────────────────

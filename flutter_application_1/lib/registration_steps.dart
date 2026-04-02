@@ -330,7 +330,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _SectionHeader(
-            icon: '🌿',
+            icon: 'assets/icons/ic_header_allergen.png',
             title: t('allergen_heading'),
             sub: t('allergen_sub'),
           ),
@@ -514,7 +514,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _SectionHeader(
-            icon: '📏',
+            icon: 'assets/icons/ic_header_physical.png',
             title: t('physical_heading'),
             sub: t('physical_sub'),
           ),
@@ -528,21 +528,21 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
                 Row(
                   children: [
                     _GenderChip(
-                      icon: '👨',
+                      icon: 'assets/icons/ic_physical_male.png',
                       label: t('gender_male'),
                       isSelected: _gender == 'male',
                       onTap: () => setState(() => _gender = 'male'),
                     ),
                     const SizedBox(width: 10),
                     _GenderChip(
-                      icon: '👩',
+                      icon: 'assets/icons/ic_physical_female.png',
                       label: t('gender_female'),
                       isSelected: _gender == 'female',
                       onTap: () => setState(() => _gender = 'female'),
                     ),
                     const SizedBox(width: 10),
                     _GenderChip(
-                      icon: '🧑',
+                      icon: 'assets/icons/ic_physical_other.png',
                       label: t('gender_other'),
                       isSelected: _gender == 'other',
                       onTap: () => setState(() => _gender = 'other'),
@@ -558,7 +558,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
               Expanded(
                 child: _CardBlock(
                   child: _PhysicalInput(
-                    icon: '📐',
+                    icon: 'assets/icons/ic_physical_height.png',
                     label: t('height_lbl'),
                     hint: t('height_hint'),
                     controller: _heightCtrl,
@@ -570,7 +570,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
               Expanded(
                 child: _CardBlock(
                   child: _PhysicalInput(
-                    icon: '⚖️',
+                    icon: 'assets/icons/ic_physical_weight.png',
                     label: t('weight_lbl'),
                     hint: t('weight_hint'),
                     controller: _weightCtrl,
@@ -583,7 +583,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
           const SizedBox(height: 16),
           _CardBlock(
             child: _PhysicalInput(
-              icon: '🎂',
+              icon: 'assets/icons/ic_physical_birth.png',
               label: t('birth_lbl'),
               hint: t('birth_hint'),
               controller: _birthCtrl,
@@ -622,8 +622,12 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
                         colors: [AppColors.accent, AppColors.accent2],
                       ),
                     ),
-                    child: const Center(
-                      child: Text('🤖', style: TextStyle(fontSize: 18)),
+                    child: Center(
+                      child: Image.asset(
+                        'assets/icons/ic_header_star.png',
+                        width: 22,
+                        height: 22,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -944,7 +948,7 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _SectionHeader(
-            icon: '🗓️',
+            icon: 'assets/icons/ic_header_schedule.png',
             title: t('sched_heading'),
             sub: t('sched_sub'),
           ),
@@ -1200,7 +1204,7 @@ class _RobotAvatar extends StatelessWidget {
               color: Colors.white.withValues(alpha: 0.12),
             ),
           ),
-          const Text('🤖', style: TextStyle(fontSize: 28)),
+          Image.asset('assets/icons/ic_header_star.png', width: 32, height: 32),
         ],
       ),
     );
@@ -1629,8 +1633,12 @@ class _VitaPlanPreview extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Center(
-                child: Text('🤖', style: TextStyle(fontSize: 18)),
+              child: Center(
+                child: Image.asset(
+                  'assets/icons/ic_header_star.png',
+                  width: 22,
+                  height: 22,
+                ),
               ),
             ),
           ),
@@ -1737,7 +1745,9 @@ class _SectionHeader extends StatelessWidget {
             ],
           ),
           child: Center(
-            child: Text(icon, style: const TextStyle(fontSize: 20)),
+            child: icon.startsWith('assets/')
+                ? Image.asset(icon, width: 36, height: 36)
+                : Text(icon, style: const TextStyle(fontSize: 20)),
           ),
         ),
         const SizedBox(width: 14),
@@ -1803,7 +1813,7 @@ class _GenderChip extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Text(icon, style: const TextStyle(fontSize: 22)),
+              Image.asset(icon, width: 40, height: 40),
               const SizedBox(height: 6),
               Text(
                 label,
@@ -1841,7 +1851,7 @@ class _PhysicalInput extends StatelessWidget {
       children: [
         Row(
           children: [
-            Image.asset(icon, width: 22, height: 22),
+            Image.asset(icon, width: 32, height: 32),
             const SizedBox(width: 8),
             Text(
               label.toUpperCase(),

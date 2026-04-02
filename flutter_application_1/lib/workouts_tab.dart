@@ -128,13 +128,13 @@ const _kCategories = [
   WCategory(
     id: 'fitness_home',
     title: 'Fitness – Ev',
-    emoji: '🏠',
+    emoji: 'assets/icons/ic_cat_home.png',
     description: 'Ekipman gerektirmeyen ev antrenmanları',
     subs: [
       WSubCategory(
         id: 'fh_upper',
         title: 'Üst Vücut (İtiş)',
-        emoji: '💪',
+        emoji: 'assets/icons/ic_sub_upper.png',
         moves: [
           WMove(
             id: 'pushup',
@@ -177,7 +177,7 @@ const _kCategories = [
       WSubCategory(
         id: 'fh_lower',
         title: 'Alt Vücut',
-        emoji: '🦵',
+        emoji: 'assets/icons/ic_sub_lower.png',
         moves: [
           WMove(
             id: 'squat',
@@ -220,7 +220,7 @@ const _kCategories = [
       WSubCategory(
         id: 'fh_core',
         title: 'Karın (Core)',
-        emoji: '🔥',
+        emoji: 'assets/icons/ic_calories_fire.png',
         moves: [
           WMove(
             id: 'plank',
@@ -265,13 +265,13 @@ const _kCategories = [
   WCategory(
     id: 'fitness_gym',
     title: 'Fitness – Salon',
-    emoji: '🏋️',
+    emoji: 'assets/icons/ic_cat_gym.png',
     description: 'Ekipmanlı salon antrenmanları',
     subs: [
       WSubCategory(
         id: 'fg_push',
         title: 'Push (İtiş)',
-        emoji: '🔝',
+        emoji: 'assets/icons/ic_sub_push.png',
         moves: [
           WMove(
             id: 'bench',
@@ -314,7 +314,7 @@ const _kCategories = [
       WSubCategory(
         id: 'fg_pull',
         title: 'Pull (Çekiş)',
-        emoji: '⬇️',
+        emoji: 'assets/icons/ic_sub_pull.png',
         moves: [
           WMove(
             id: 'pullup',
@@ -357,7 +357,7 @@ const _kCategories = [
       WSubCategory(
         id: 'fg_legs',
         title: 'Legs (Bacak)',
-        emoji: '🦵',
+        emoji: 'assets/icons/ic_sub_lower.png',
         moves: [
           WMove(
             id: 'bsquat',
@@ -402,13 +402,13 @@ const _kCategories = [
   WCategory(
     id: 'yoga',
     title: 'Yoga',
-    emoji: '🧘',
+    emoji: 'assets/icons/ic_cat_yoga.png',
     description: 'Esneklik, denge ve güç için yoga akışları',
     subs: [
       WSubCategory(
         id: 'y_flex',
         title: 'Esneklik Akışı',
-        emoji: '🌿',
+        emoji: 'assets/icons/ic_sub_flex.png',
         moves: [
           WMove(
             id: 'forwardfold',
@@ -451,7 +451,7 @@ const _kCategories = [
       WSubCategory(
         id: 'y_balance',
         title: 'Denge ve Güç',
-        emoji: '⚡',
+        emoji: 'assets/icons/ic_sub_balance.png',
         moves: [
           WMove(
             id: 'warrior1',
@@ -494,7 +494,7 @@ const _kCategories = [
       WSubCategory(
         id: 'y_adv',
         title: 'İleri Akış',
-        emoji: '🌀',
+        emoji: 'assets/icons/ic_sub_advanced.png',
         moves: [
           WMove(
             id: 'crowpose',
@@ -539,13 +539,13 @@ const _kCategories = [
   WCategory(
     id: 'meditation',
     title: 'Meditasyon',
-    emoji: '🌙',
+    emoji: 'assets/icons/ic_cat_meditation.png',
     description: 'Zihin ve beden uyumu için farkındalık seansları',
     subs: [
       WSubCategory(
         id: 'med_breath',
         title: 'Nefes Farkındalığı',
-        emoji: '🌬️',
+        emoji: 'assets/icons/ic_sub_breath.png',
         moves: [
           WMove(
             id: 'box_breath',
@@ -588,7 +588,7 @@ const _kCategories = [
       WSubCategory(
         id: 'med_body',
         title: 'Vücut Tarama',
-        emoji: '🔍',
+        emoji: 'assets/icons/ic_sub_body.png',
         moves: [
           WMove(
             id: 'bodyscan',
@@ -631,7 +631,7 @@ const _kCategories = [
       WSubCategory(
         id: 'med_visual',
         title: 'Zihinsel Canlandırma',
-        emoji: '✨',
+        emoji: 'assets/icons/ic_sub_visual.png',
         moves: [
           WMove(
             id: 'goalvis',
@@ -999,10 +999,7 @@ class _CategoryCardState extends State<_CategoryCard> {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Center(
-                  child: Text(
-                    widget.cat.emoji,
-                    style: const TextStyle(fontSize: 28),
-                  ),
+                  child: Image.asset(widget.cat.emoji, width: 40, height: 40),
                 ),
               ),
               const Spacer(),
@@ -1126,10 +1123,7 @@ class _SubCatTileState extends State<_SubCatTile> {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Center(
-                  child: Text(
-                    widget.sub.emoji,
-                    style: const TextStyle(fontSize: 26),
-                  ),
+                  child: Image.asset(widget.sub.emoji, width: 38, height: 38),
                 ),
               ),
               const SizedBox(width: 14),
@@ -2118,8 +2112,10 @@ class _CompleteScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: const Center(
-                    child: Text('🏆', style: TextStyle(fontSize: 48)),
+                  child: Image.asset(
+                    'assets/icons/ic_trophy.png',
+                    width: 56,
+                    height: 56,
                   ),
                 ),
 
@@ -2308,7 +2304,9 @@ class _TopBar extends StatelessWidget {
               Row(
                 children: [
                   if (emoji != null) ...[
-                    Text(emoji!, style: const TextStyle(fontSize: 18)),
+                    emoji!.startsWith('assets/')
+                        ? Image.asset(emoji!, width: 30, height: 30)
+                        : Text(emoji!, style: const TextStyle(fontSize: 18)),
                     const SizedBox(width: 6),
                   ],
                   Flexible(
