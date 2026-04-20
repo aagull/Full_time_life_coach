@@ -25,6 +25,25 @@ class _C {
   static const cardBorder = Color(0x55FFFFFF);
 }
 
+String trainingIcon(String category) {
+  switch (category) {
+    case 'strength':
+      return 'assets/icons/ic_sub_upper.png';
+    case 'cardio':
+      return 'assets/icons/ic_routine_workout.png';
+    case 'yoga':
+      return 'assets/icons/ic_cat_yoga.png';
+    case 'stretch':
+      return 'assets/icons/ic_sub_flex.png';
+    case 'hiit':
+      return 'assets/icons/ic_calories_fire.png';
+    case 'walk':
+      return 'assets/icons/ic_routine_walking.png';
+    default:
+      return 'assets/icons/ic_routine_workout.png';
+  }
+}
+
 // ─────────────────────────────────────────────
 // MODEL
 // ─────────────────────────────────────────────
@@ -45,13 +64,13 @@ class _DayStat {
 
 class _Training {
   final String title;
-  final String emoji;
+  final String category;
   final String timeAgo;
   final int duration;
   final int caloriesBurned;
   const _Training({
     required this.title,
-    required this.emoji,
+    required this.category,
     required this.timeAgo,
     required this.duration,
     required this.caloriesBurned,
@@ -128,21 +147,23 @@ class _ProfileScreenState extends State<ProfileScreen>
   final List<_Training> _trainings = const [
     _Training(
       title: 'Bulgar Squat',
-      emoji: '🏋️',
+      category: 'strength',
       timeAgo: '2 gün önce',
       duration: 45,
       caloriesBurned: 320,
     ),
+
     _Training(
       title: 'Kondisyon Egzersizi',
-      emoji: '🤸',
+      category: 'cardio',
       timeAgo: '4 gün önce',
       duration: 30,
       caloriesBurned: 210,
     ),
+
     _Training(
       title: 'Sabah Koşusu',
-      emoji: '🏃',
+      category: 'cardio',
       timeAgo: '5 gün önce',
       duration: 35,
       caloriesBurned: 280,
@@ -230,7 +251,7 @@ class _ProfileScreenState extends State<ProfileScreen>
               _GlassChip(
                 icon: Icons.edit_outlined,
                 label: 'Düzenle',
-                onTap: () {},
+                onTap: _showEditSheet,
               ),
             ],
           ),
@@ -397,19 +418,19 @@ class _ProfileScreenState extends State<ProfileScreen>
           ),
           const SizedBox(height: 14),
           _DetailRow(
-            icon: '🔥',
+            icon: 'assets/icons/ic_calories_fire.png',
             label: 'Kalori',
             value: '${_selected.calories} kcal',
           ),
-          const SizedBox(height: 10),
+
           _DetailRow(
-            icon: '👟',
+            icon: 'assets/icons/ic_step.png',
             label: 'Adım',
             value: _selected.steps > 0 ? _selected.steps.toString() : '—',
           ),
-          const SizedBox(height: 10),
+
           _DetailRow(
-            icon: '💧',
+            icon: 'assets/icons/ic_bottle.png',
             label: 'Su',
             value: _selected.water > 0
                 ? '${_selected.water.toStringAsFixed(1)} L'
@@ -483,9 +504,21 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  // ─────────────────────────────────────────────
-  // TRAININGS — buzlu cam kart
-  // ─────────────────────────────────────────────
+  void _showEditSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.5),
+      builder: (_) => _EditProfileSheet(
+        name: _name,
+        height: _height,
+        weight: _weight,
+        email: _email,
+      ),
+    );
+  }
+
   Widget _buildTrainingsCard() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -579,35 +612,39 @@ class TrainingsDetailScreen extends StatelessWidget {
   static const List<_Training> _all = [
     _Training(
       title: 'Bulgar Squat',
-      emoji: '🏋️',
+      category: 'strength',
       timeAgo: '2 gün önce',
       duration: 45,
       caloriesBurned: 320,
     ),
+
     _Training(
       title: 'Kondisyon Egzersizi',
-      emoji: '🤸',
+      category: 'cardio',
       timeAgo: '4 gün önce',
       duration: 30,
       caloriesBurned: 210,
     ),
+
     _Training(
       title: 'Sabah Koşusu',
-      emoji: '🏃',
+      category: 'cardio',
       timeAgo: '5 gün önce',
       duration: 35,
       caloriesBurned: 280,
     ),
+
     _Training(
       title: 'Üst Vücut',
-      emoji: '💪',
+      category: 'strength',
       timeAgo: '6 gün önce',
       duration: 50,
       caloriesBurned: 390,
     ),
+
     _Training(
       title: 'Yoga & Esneme',
-      emoji: '🧘',
+      category: 'yoga',
       timeAgo: '7 gün önce',
       duration: 25,
       caloriesBurned: 120,
@@ -691,7 +728,11 @@ class TrainingsDetailScreen extends StatelessWidget {
                           padding: const EdgeInsets.all(14),
                           child: Row(
                             children: [
-                              const Text('🔥', style: TextStyle(fontSize: 22)),
+                              Image.asset(
+                                'assets/icons/ic_calories_fire.png',
+                                width: 34,
+                                height: 34,
+                              ),
                               const SizedBox(width: 10),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -723,7 +764,11 @@ class TrainingsDetailScreen extends StatelessWidget {
                           padding: const EdgeInsets.all(14),
                           child: Row(
                             children: [
-                              const Text('⏱️', style: TextStyle(fontSize: 22)),
+                              Image.asset(
+                                'assets/icons/ic_timer.png',
+                                width: 34,
+                                height: 34,
+                              ),
                               const SizedBox(width: 10),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -831,6 +876,7 @@ class _GlassChip extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    fl,
   });
 
   @override
@@ -912,7 +958,9 @@ class _DetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(icon, style: const TextStyle(fontSize: 15)),
+        icon.startsWith('assets/')
+            ? Image.asset(icon, width: 26, height: 26)
+            : Text(icon, style: const TextStyle(fontSize: 15)),
         const SizedBox(width: 7),
         Expanded(
           child: Column(
@@ -958,7 +1006,11 @@ class _TrainingTile extends StatelessWidget {
               border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
             ),
             child: Center(
-              child: Text(training.emoji, style: const TextStyle(fontSize: 22)),
+              child: Image.asset(
+                trainingIcon(training.category),
+                width: 36,
+                height: 36,
+              ),
             ),
           ),
           const SizedBox(width: 14),
@@ -1010,6 +1062,331 @@ class _TrainingTile extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _EditProfileSheet extends StatefulWidget {
+  final String name;
+  final double height;
+  final double weight;
+  final String email; // ← ekle
+
+  const _EditProfileSheet({
+    required this.name,
+    required this.height,
+    required this.weight,
+    required this.email,
+  });
+
+  @override
+  State<_EditProfileSheet> createState() => _EditProfileSheetState();
+}
+
+class _EditProfileSheetState extends State<_EditProfileSheet> {
+  late TextEditingController _nameCtrl;
+  late TextEditingController _heightCtrl;
+  late TextEditingController _weightCtrl;
+  late TextEditingController _birthCtrl;
+  late TextEditingController _emailCtrl;
+  late TextEditingController _phoneCtrl;
+  String _gender = 'male';
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: widget.name);
+    _heightCtrl = TextEditingController(text: widget.height.toInt().toString());
+    _weightCtrl = TextEditingController(text: widget.weight.toString());
+    _birthCtrl = TextEditingController(text: '1995');
+    _emailCtrl = TextEditingController(text: widget.email); // ← ekle
+    _phoneCtrl = TextEditingController(text: ''); // ← ekle
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _heightCtrl.dispose();
+    _weightCtrl.dispose();
+    _birthCtrl.dispose();
+    _emailCtrl.dispose();
+    _phoneCtrl.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.of(context).viewInsets.bottom;
+    return AnimatedPadding(
+      padding: EdgeInsets.only(bottom: bottom),
+      duration: const Duration(milliseconds: 200),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.12),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Handle
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 20),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+
+                  Text(
+                    'Profili Düzenle',
+                    style: GoogleFonts.nunito(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: _C.textLight,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Ad Soyad
+                  _SheetInput(label: 'Ad Soyad', controller: _nameCtrl),
+                  const SizedBox(height: 14),
+                  _SheetInput(
+                    label: 'E-Posta',
+                    controller: _emailCtrl,
+                    type: TextInputType.emailAddress,
+                  ), // ← ekle
+                  const SizedBox(height: 14),
+                  _SheetInput(
+                    label: 'Telefon',
+                    controller: _phoneCtrl,
+                    type: TextInputType.phone,
+                  ), // ← ekle
+                  const SizedBox(height: 14),
+
+                  // Boy & Kilo yan yana
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _SheetInput(
+                          label: 'Boy (cm)',
+                          controller: _heightCtrl,
+                          type: TextInputType.number,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _SheetInput(
+                          label: 'Kilo (kg)',
+                          controller: _weightCtrl,
+                          type: TextInputType.number,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Doğum Yılı
+                  _SheetInput(
+                    label: 'Doğum Yılı',
+                    controller: _birthCtrl,
+                    type: TextInputType.number,
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Cinsiyet
+                  Text(
+                    'CİNSİYET',
+                    style: GoogleFonts.nunito(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: _C.muted,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      _GenderBtn(
+                        label: 'Erkek',
+                        value: 'male',
+                        selected: _gender,
+                        onTap: (v) => setState(() => _gender = v),
+                      ),
+                      const SizedBox(width: 10),
+                      _GenderBtn(
+                        label: 'Kadın',
+                        value: 'female',
+                        selected: _gender,
+                        onTap: (v) => setState(() => _gender = v),
+                      ),
+                      const SizedBox(width: 10),
+                      _GenderBtn(
+                        label: 'Diğer',
+                        value: 'other',
+                        selected: _gender,
+                        onTap: (v) => setState(() => _gender = v),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Kaydet butonu
+                  GestureDetector(
+                    onTap: () {
+                      // TODO: API ile kaydet
+                      Navigator.pop(context);
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [_C.accent, _C.accent2],
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _C.accent.withValues(alpha: 0.3),
+                            blurRadius: 16,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Kaydet',
+                          style: GoogleFonts.nunito(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF1C1209),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SheetInput extends StatelessWidget {
+  final String label;
+  final TextEditingController controller;
+  final TextInputType type;
+  const _SheetInput({
+    required this.label,
+    required this.controller,
+    this.type = TextInputType.text,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label.toUpperCase(),
+          style: GoogleFonts.nunito(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: _C.muted,
+            letterSpacing: 1.2,
+          ),
+        ),
+        const SizedBox(height: 6),
+        TextFormField(
+          controller: controller,
+          keyboardType: type,
+          style: GoogleFonts.nunito(fontSize: 14, color: _C.textLight),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: Colors.white.withValues(alpha: 0.08),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(
+                color: Colors.white.withValues(alpha: 0.2),
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(
+                color: Colors.white.withValues(alpha: 0.2),
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: _C.accent, width: 1.5),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _GenderBtn extends StatelessWidget {
+  final String label, value, selected;
+  final ValueChanged<String> onTap;
+  const _GenderBtn({
+    required this.label,
+    required this.value,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isActive = value == selected;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => onTap(value),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: isActive
+                ? _C.accent.withValues(alpha: 0.2)
+                : Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isActive ? _C.accent : Colors.white.withValues(alpha: 0.2),
+              width: isActive ? 1.5 : 1,
+            ),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: GoogleFonts.nunito(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: isActive ? _C.accent : _C.muted,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

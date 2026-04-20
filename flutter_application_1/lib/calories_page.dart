@@ -203,7 +203,11 @@ class _CaloriesPageState extends State<CaloriesPage> {
           children: [
             Row(
               children: [
-                const Text('✨', style: TextStyle(fontSize: 22)),
+                Image.asset(
+                  'assets/icons/ic_header_star.png',
+                  width: 32,
+                  height: 32,
+                ),
                 const SizedBox(width: 10),
                 Text(
                   'Prolife AI Tavsiyesi',
@@ -329,10 +333,7 @@ class _CaloriesPageState extends State<CaloriesPage> {
                     flex: 3,
                     child: Container(
                       color: Colors.white.withValues(alpha: 0.05),
-                      // child: Image.asset(meal.imagePath, fit: BoxFit.cover), // Gerçek resim
-                      child: const Center(
-                        child: Text('🍲', style: TextStyle(fontSize: 50)),
-                      ), // Placeholder
+                      child: Image.asset(meal.imagePath, fit: BoxFit.cover),
                     ),
                   ),
                   Expanded(
@@ -439,9 +440,10 @@ class _AIAnalysisPopup extends StatelessWidget {
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
-                          const Text(
-                            '🐟 🥦',
-                            style: TextStyle(fontSize: 60),
+                          Image.asset(
+                            dummyRecord.imagePath,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
                           ), // Placeholder
                           Positioned(
                             top: 16,

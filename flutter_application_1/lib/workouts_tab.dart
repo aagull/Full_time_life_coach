@@ -2246,7 +2246,7 @@ class _FrostCard extends StatelessWidget {
     padding: padding,
     decoration: BoxDecoration(
       gradient: gradient,
-      color: gradient == null ? _C.cardBg : null,
+      color: gradient == null ? Colors.white.withValues(alpha: 0.22) : null,
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: _C.cardBorder),
       boxShadow: [
