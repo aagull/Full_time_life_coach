@@ -1,26 +1,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 //  workouts_tab.dart   –  lib/workouts_tab.dart
-//
-//  KURULUM  (pubspec.yaml):
-//    dependencies:
-//      google_fonts: ^6.2.1
-//      url_launcher: ^6.2.5        ← video linkleri için
-//
-//    flutter:
-//      assets:
-//        - assets/workouts_bg.png        ← arka plan görseliniz
-//        - assets/moves/                 ← hareket GIF klasörü
-//        - assets/lottie/confetti.json   ← konfeti (lottie_flutter ile)
-//
-//  home_screen.dart'ta:
-//    import 'workouts_tab.dart';
-//    screen: const WorkoutsTab(),   ← _WorkoutsPlaceholder yerine
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 // ─── Renk Paleti ─────────────────────────────────────────────────────────────
 class _C {
@@ -53,16 +39,20 @@ class WCategory {
 class WSubCategory {
   final String id, title, emoji;
   final List<WMove> moves;
+  final Map<int, List<WMove>>? movesByLevel;
   const WSubCategory({
     required this.id,
     required this.title,
     required this.emoji,
     required this.moves,
+    this.movesByLevel,
   });
+  List<WMove> movesForLevel(int level) => movesByLevel?[level] ?? moves;
 }
 
 class WMove {
   final String id, name, targetMuscles, description, videoUrl, gifAsset;
+  final String reps;
   const WMove({
     required this.id,
     required this.name,
@@ -70,6 +60,7 @@ class WMove {
     required this.description,
     required this.videoUrl,
     required this.gifAsset,
+    this.reps = '',
   });
 }
 
@@ -116,7 +107,7 @@ const _difficulties = [
   ),
   DifficultyInfo(
     level: 5,
-    sets: 5,
+    sets: 4,
     restSeconds: 20,
     label: 'İleri',
     movesType: 'Patlayıcı',
@@ -133,132 +124,1133 @@ const _kCategories = [
     subs: [
       WSubCategory(
         id: 'fh_upper',
-        title: 'Üst Vücut (İtiş)',
+        title: 'Kol ve Göğüs',
         emoji: 'assets/icons/ic_sub_upper.png',
-        moves: [
-          WMove(
-            id: 'pushup',
-            name: 'Şınav',
-            targetMuscles: 'Göğüs, Triceps, Omuz',
-            description:
-                'Yere paralel pozisyonda, elleri omuz genişliğinde açarak göğsü yere indirip kaldır. Sırt düz, core sıkı olmalı.',
-            videoUrl: 'https://youtube.com/watch?v=IODxDxX7oi4',
-            gifAsset: 'assets/moves/pushup.gif',
-          ),
-          WMove(
-            id: 'diamond',
-            name: 'Elmas Şınav',
-            targetMuscles: 'Triceps, İç Göğüs',
-            description:
-                'Elleri birbirine yakın, parmaklar elmas şekli oluşturacak şekilde yerleştir. Triceps ağırlıklı çalışır.',
-            videoUrl: 'https://youtube.com/watch?v=J0DXZ_RJmQo',
-            gifAsset: 'assets/moves/diamond_pushup.gif',
-          ),
-          WMove(
-            id: 'pikepush',
-            name: 'Pike Şınav',
-            targetMuscles: 'Omuz, Üst Sırt',
-            description:
-                'Kalçalar havada ters V şeklinde. Baş yere bakarak omuzları çalıştırır.',
-            videoUrl: 'https://youtube.com/watch?v=sposDXWEB0A',
-            gifAsset: 'assets/moves/pike_pushup.gif',
-          ),
-          WMove(
-            id: 'dip_chair',
-            name: 'Sandalye Dip',
-            targetMuscles: 'Triceps, Ön Omuz',
-            description:
-                'Sırtı sandalyeye dönük, ellerle desteklenerek vücut aşağı-yukarı hareket ettirilir.',
-            videoUrl: 'https://youtube.com/watch?v=0326dy_-CzM',
-            gifAsset: 'assets/moves/chair_dip.gif',
-          ),
-        ],
+        moves: const [],
+        movesByLevel: {
+          1: [
+            WMove(
+              id: 'yj_ug1',
+              name: 'Yıldız Sıçrayışı',
+              reps: '30 sn',
+              targetMuscles: 'Tüm Vücut, Isınma',
+              description:
+                  'Ayakta dur, aynı anda kolları ve bacakları açıp kapat. Ritmik ve hızlı yap.',
+              videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
+              gifAsset: 'assets/moves/jumping_jack.gif',
+            ),
+            WMove(
+              id: 'incline1',
+              name: 'İncline Şınav',
+              reps: '12x',
+              targetMuscles: 'Alt Göğüs, Triceps',
+              description:
+                  'Elleri yüksek bir yüzeye koy (sandalye, sehpa). Gövde eğimli şınav yap.',
+              videoUrl: 'https://youtube.com/watch?v=cfns5QLCVMU',
+              gifAsset: 'assets/moves/incline_pushup.gif',
+            ),
+            WMove(
+              id: 'boks1',
+              name: 'Boks Şınavı',
+              reps: '6x',
+              targetMuscles: 'İç Göğüs, Triceps',
+              description:
+                  'Normal şınav pozisyonu, ama eller birbirine daha yakın. Triceps ağırlıklı çalışır.',
+              videoUrl: 'https://youtube.com/watch?v=J0DXZ_RJmQo',
+              gifAsset: 'assets/moves/diamond_pushup.gif',
+            ),
+            WMove(
+              id: 'sinav1',
+              name: 'Şınav',
+              reps: '6x',
+              targetMuscles: 'Orta Göğüs, Ön Omuz, Triceps',
+              description:
+                  'Elleri omuz genişliğinde, vücudu düz tutarak göğsü yere indirip kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=IODxDxX7oi4',
+              gifAsset: 'assets/moves/pushup.gif',
+            ),
+            WMove(
+              id: 'kobra_ug1',
+              name: 'Kobra Gerinmesi',
+              reps: 'Son set',
+              targetMuscles: 'Karın ve Göğüs Esnetme',
+              description:
+                  'Yüz üstü yat, elleri göğüs yanına koy ve üst gövdeyi yavaşça kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
+              gifAsset: 'assets/moves/cobra_stretch.gif',
+            ),
+            WMove(
+              id: 'cocuk_ug1',
+              name: 'Çocuk Duruşu',
+              reps: 'Son set',
+              targetMuscles: 'Sırt Esnetme',
+              description:
+                  'Diz üstü çök, gövdeni öne eğerek elleri uzat. Alnı yere değdir.',
+              videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
+              gifAsset: 'assets/moves/child_pose.gif',
+            ),
+          ],
+          2: [
+            WMove(
+              id: 'yj_ug2',
+              name: 'Yıldız Sıçrayışı',
+              reps: '30 sn',
+              targetMuscles: 'Tüm Vücut, Isınma',
+              description:
+                  'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
+              videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
+              gifAsset: 'assets/moves/jumping_jack.gif',
+            ),
+            WMove(
+              id: 'incline2',
+              name: 'İncline Şınav',
+              reps: '12x',
+              targetMuscles: 'Alt Göğüs, Triceps',
+              description:
+                  'Elleri yüksek bir yüzeye koy. Gövde eğimli şınav yap.',
+              videoUrl: 'https://youtube.com/watch?v=cfns5QLCVMU',
+              gifAsset: 'assets/moves/incline_pushup.gif',
+            ),
+            WMove(
+              id: 'sinav2',
+              name: 'Şınav',
+              reps: '10x',
+              targetMuscles: 'Orta Göğüs, Ön Omuz, Triceps',
+              description:
+                  'Elleri omuz genişliğinde, vücudu düz tutarak göğsü yere indirip kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=IODxDxX7oi4',
+              gifAsset: 'assets/moves/pushup.gif',
+            ),
+            WMove(
+              id: 'wide2',
+              name: 'Geniş Kol Şınavı',
+              reps: '10x',
+              targetMuscles: 'Dış Göğüs',
+              description:
+                  'Elleri omuzdan geniş açarak yapılan şınav. Dış göğsü daha fazla çalıştırır.',
+              videoUrl: 'https://youtube.com/watch?v=kBlxsmqMkrw',
+              gifAsset: 'assets/moves/wide_pushup.gif',
+            ),
+            WMove(
+              id: 'kobra_ug2',
+              name: 'Kobra Gerinmesi',
+              reps: 'Son set',
+              targetMuscles: 'Karın ve Göğüs Esnetme',
+              description:
+                  'Yüz üstü yat, elleri göğüs yanına koy ve üst gövdeyi yavaşça kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
+              gifAsset: 'assets/moves/cobra_stretch.gif',
+            ),
+            WMove(
+              id: 'cocuk_ug2',
+              name: 'Çocuk Duruşu',
+              reps: 'Son set',
+              targetMuscles: 'Sırt Esnetme',
+              description: 'Diz üstü çök, gövdeni öne eğerek elleri uzat.',
+              videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
+              gifAsset: 'assets/moves/child_pose.gif',
+            ),
+          ],
+          3: [
+            WMove(
+              id: 'yj_ug3',
+              name: 'Yıldız Sıçrayışı',
+              reps: '30 sn',
+              targetMuscles: 'Tüm Vücut, Isınma',
+              description:
+                  'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
+              videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
+              gifAsset: 'assets/moves/jumping_jack.gif',
+            ),
+            WMove(
+              id: 'sinav3',
+              name: 'Şınav',
+              reps: '12x',
+              targetMuscles: 'Orta Göğüs, Ön Omuz, Triceps',
+              description:
+                  'Elleri omuz genişliğinde, vücudu düz tutarak göğsü yere indirip kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=IODxDxX7oi4',
+              gifAsset: 'assets/moves/pushup.gif',
+            ),
+            WMove(
+              id: 'incline3',
+              name: 'İncline Şınav',
+              reps: '10x',
+              targetMuscles: 'Alt Göğüs, Triceps',
+              description:
+                  'Elleri yüksek bir yüzeye koy. Gövde eğimli şınav yap.',
+              videoUrl: 'https://youtube.com/watch?v=cfns5QLCVMU',
+              gifAsset: 'assets/moves/incline_pushup.gif',
+            ),
+            WMove(
+              id: 'decline3',
+              name: 'Decline Şınav',
+              reps: '6x',
+              targetMuscles: 'Üst Göğüs, Ön Omuz',
+              description:
+                  'Ayakları yüksek yüzeyde, eller yerde. Üst göğsü hedefler.',
+              videoUrl: 'https://youtube.com/watch?v=SKPab2YC8BE',
+              gifAsset: 'assets/moves/decline_pushup.gif',
+            ),
+            WMove(
+              id: 'wide3',
+              name: 'Geniş Kol Şınavı',
+              reps: '10x',
+              targetMuscles: 'Dış Göğüs',
+              description: 'Elleri omuzdan geniş açarak yapılan şınav.',
+              videoUrl: 'https://youtube.com/watch?v=kBlxsmqMkrw',
+              gifAsset: 'assets/moves/wide_pushup.gif',
+            ),
+            WMove(
+              id: 'kobra_ug3',
+              name: 'Kobra Gerinmesi',
+              reps: 'Son set',
+              targetMuscles: 'Karın ve Göğüs Esnetme',
+              description: 'Yüz üstü yat, üst gövdeyi yavaşça kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
+              gifAsset: 'assets/moves/cobra_stretch.gif',
+            ),
+            WMove(
+              id: 'cocuk_ug3',
+              name: 'Çocuk Duruşu',
+              reps: 'Son set',
+              targetMuscles: 'Sırt Esnetme',
+              description: 'Diz üstü çök, gövdeni öne eğerek elleri uzat.',
+              videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
+              gifAsset: 'assets/moves/child_pose.gif',
+            ),
+          ],
+          4: [
+            WMove(
+              id: 'yj_ug4',
+              name: 'Yıldız Sıçrayışı',
+              reps: '30 sn',
+              targetMuscles: 'Tüm Vücut, Isınma',
+              description:
+                  'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
+              videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
+              gifAsset: 'assets/moves/jumping_jack.gif',
+            ),
+            WMove(
+              id: 'sinav4',
+              name: 'Şınav',
+              reps: '16x',
+              targetMuscles: 'Orta Göğüs, Ön Omuz, Triceps',
+              description:
+                  'Elleri omuz genişliğinde, vücudu düz tutarak göğsü yere indirip kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=IODxDxX7oi4',
+              gifAsset: 'assets/moves/pushup.gif',
+            ),
+            WMove(
+              id: 'incline4',
+              name: 'İncline Şınav',
+              reps: '12x',
+              targetMuscles: 'Alt Göğüs, Triceps',
+              description:
+                  'Elleri yüksek bir yüzeye koy. Gövde eğimli şınav yap.',
+              videoUrl: 'https://youtube.com/watch?v=cfns5QLCVMU',
+              gifAsset: 'assets/moves/incline_pushup.gif',
+            ),
+            WMove(
+              id: 'decline4',
+              name: 'Decline Şınav',
+              reps: '12x',
+              targetMuscles: 'Üst Göğüs, Ön Omuz',
+              description:
+                  'Ayakları yüksek yüzeyde, eller yerde. Üst göğsü hedefler.',
+              videoUrl: 'https://youtube.com/watch?v=SKPab2YC8BE',
+              gifAsset: 'assets/moves/decline_pushup.gif',
+            ),
+            WMove(
+              id: 'wide4',
+              name: 'Geniş Kol Şınavı',
+              reps: '10x',
+              targetMuscles: 'Dış Göğüs',
+              description: 'Elleri omuzdan geniş açarak yapılan şınav.',
+              videoUrl: 'https://youtube.com/watch?v=kBlxsmqMkrw',
+              gifAsset: 'assets/moves/wide_pushup.gif',
+            ),
+            WMove(
+              id: 'jump4',
+              name: 'Sıçramalı Şınav',
+              reps: '5x',
+              targetMuscles: 'Göğüs, Patlayıcı Güç',
+              description:
+                  'Normal şınav yap, yukarı iterken ellerini yerden kaldır. Yumuşak in.',
+              videoUrl: 'https://youtube.com/watch?v=N-8e4NMSmAo',
+              gifAsset: 'assets/moves/clap_pushup.gif',
+            ),
+            WMove(
+              id: 'kobra_ug4',
+              name: 'Kobra Gerinmesi',
+              reps: 'Son set',
+              targetMuscles: 'Karın ve Göğüs Esnetme',
+              description: 'Yüz üstü yat, üst gövdeyi yavaşça kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
+              gifAsset: 'assets/moves/cobra_stretch.gif',
+            ),
+            WMove(
+              id: 'cocuk_ug4',
+              name: 'Çocuk Duruşu',
+              reps: 'Son set',
+              targetMuscles: 'Sırt Esnetme',
+              description: 'Diz üstü çök, gövdeni öne eğerek elleri uzat.',
+              videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
+              gifAsset: 'assets/moves/child_pose.gif',
+            ),
+          ],
+          5: [
+            WMove(
+              id: 'yj_ug5',
+              name: 'Yıldız Sıçrayışı',
+              reps: '30 sn',
+              targetMuscles: 'Tüm Vücut, Isınma',
+              description:
+                  'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
+              videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
+              gifAsset: 'assets/moves/jumping_jack.gif',
+            ),
+            WMove(
+              id: 'sinav5',
+              name: 'Şınav',
+              reps: '20x',
+              targetMuscles: 'Orta Göğüs, Ön Omuz, Triceps',
+              description:
+                  'Elleri omuz genişliğinde, vücudu düz tutarak göğsü yere indirip kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=IODxDxX7oi4',
+              gifAsset: 'assets/moves/pushup.gif',
+            ),
+            WMove(
+              id: 'incline5',
+              name: 'İncline Şınav',
+              reps: '14x',
+              targetMuscles: 'Alt Göğüs, Triceps',
+              description:
+                  'Elleri yüksek bir yüzeye koy. Gövde eğimli şınav yap.',
+              videoUrl: 'https://youtube.com/watch?v=cfns5QLCVMU',
+              gifAsset: 'assets/moves/incline_pushup.gif',
+            ),
+            WMove(
+              id: 'decline5',
+              name: 'Decline Şınav',
+              reps: '14x',
+              targetMuscles: 'Üst Göğüs, Ön Omuz',
+              description:
+                  'Ayakları yüksek yüzeyde, eller yerde. Üst göğsü hedefler.',
+              videoUrl: 'https://youtube.com/watch?v=SKPab2YC8BE',
+              gifAsset: 'assets/moves/decline_pushup.gif',
+            ),
+            WMove(
+              id: 'wide5',
+              name: 'Geniş Kol Şınavı',
+              reps: '12x',
+              targetMuscles: 'Dış Göğüs',
+              description: 'Elleri omuzdan geniş açarak yapılan şınav.',
+              videoUrl: 'https://youtube.com/watch?v=kBlxsmqMkrw',
+              gifAsset: 'assets/moves/wide_pushup.gif',
+            ),
+            WMove(
+              id: 'jump5',
+              name: 'Sıçramalı Şınav',
+              reps: '10x',
+              targetMuscles: 'Göğüs, Patlayıcı Güç',
+              description:
+                  'Normal şınav yap, yukarı iterken ellerini yerden kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=N-8e4NMSmAo',
+              gifAsset: 'assets/moves/clap_pushup.gif',
+            ),
+            WMove(
+              id: 'kobra_ug5',
+              name: 'Kobra Gerinmesi',
+              reps: 'Son set',
+              targetMuscles: 'Karın ve Göğüs Esnetme',
+              description: 'Yüz üstü yat, üst gövdeyi yavaşça kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
+              gifAsset: 'assets/moves/cobra_stretch.gif',
+            ),
+            WMove(
+              id: 'cocuk_ug5',
+              name: 'Çocuk Duruşu',
+              reps: 'Son set',
+              targetMuscles: 'Sırt Esnetme',
+              description: 'Diz üstü çök, gövdeni öne eğerek elleri uzat.',
+              videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
+              gifAsset: 'assets/moves/child_pose.gif',
+            ),
+          ],
+        },
       ),
       WSubCategory(
         id: 'fh_lower',
         title: 'Alt Vücut',
         emoji: 'assets/icons/ic_sub_lower.png',
-        moves: [
-          WMove(
-            id: 'squat',
-            name: 'Squat',
-            targetMuscles: 'Quadriceps, Glutes',
-            description:
-                'Ayaklar omuz genişliğinde, diz 90° bükülerek çömel ve kalk. Topuklar yerden kalkmaz.',
-            videoUrl: 'https://youtube.com/watch?v=aclHkVaku9U',
-            gifAsset: 'assets/moves/squat.gif',
-          ),
-          WMove(
-            id: 'lunge',
-            name: 'Lunge',
-            targetMuscles: 'Quadriceps, Glutes',
-            description:
-                'Bir adım ileri at, arka diz yere yaklaşacak şekilde çömel, geri dön. Her iki bacak için tekrarla.',
-            videoUrl: 'https://youtube.com/watch?v=D7KaRcUTQeE',
-            gifAsset: 'assets/moves/lunge.gif',
-          ),
-          WMove(
-            id: 'glute_br',
-            name: 'Glute Bridge',
-            targetMuscles: 'Glutes, Hamstring',
-            description:
-                'Sırt üstü yatarak kalçaları yukarı kaldır ve sık. Üst sırt ve omuzlar yerde kalır.',
-            videoUrl: 'https://youtube.com/watch?v=OUgsJ8-Vi0E',
-            gifAsset: 'assets/moves/glute_bridge.gif',
-          ),
-          WMove(
-            id: 'calf_r',
-            name: 'Calf Raise',
-            targetMuscles: 'Baldır Kasları',
-            description:
-                'Ayak parmaklarının üzerine yüksel ve kontrollü indir. Denge için duvara tutunabilirsin.',
-            videoUrl: 'https://youtube.com/watch?v=-M4-G8p1fCI',
-            gifAsset: 'assets/moves/calf_raise.gif',
-          ),
-        ],
+        moves: const [],
+        movesByLevel: {
+          1: [
+            WMove(
+              id: 'dizler1',
+              name: 'Dizler Yukarıda',
+              reps: '30 sn',
+              targetMuscles: 'Kardiyo, Ön Bacak',
+              description:
+                  'Yerinde koş, dizlerini her adımda kalça hizasına kadar kaldır. Hızlı ve ritmik yap.',
+              videoUrl: 'https://youtube.com/watch?v=8opcQdC-V-U',
+              gifAsset: 'assets/moves/high_knees.gif',
+            ),
+            WMove(
+              id: 'squat1',
+              name: 'Çömelme (Squat)',
+              reps: '12x',
+              targetMuscles: 'Ön Bacak, Kalça',
+              description:
+                  'Ayaklar omuz genişliğinde, dizler ayak ucunu geçmeden çömel. Sırt dik, topuklar yerde.',
+              videoUrl: 'https://youtube.com/watch?v=aclHkVaku9U',
+              gifAsset: 'assets/moves/squat.gif',
+            ),
+            WMove(
+              id: 'yanacma1',
+              name: 'Yan Bacak Açma',
+              reps: 'Sağ-Sol 12x',
+              targetMuscles: 'Dış Bacak, Abduktör',
+              description:
+                  'Yan yat, üst bacağı düz tutarak yukarı kaldır ve kontrollü indir.',
+              videoUrl: 'https://youtube.com/watch?v=OuMNKmUKlZA',
+              gifAsset: 'assets/moves/side_leg_raise.gif',
+            ),
+            WMove(
+              id: 'yanhamle1',
+              name: 'Yan Hamle (Side Lunge)',
+              reps: '14x',
+              targetMuscles: 'İç Bacak, Kalça',
+              description:
+                  'Yana büyük adım at, o taraftaki dizi bükerek çömel. Öbür bacak düz kalır.',
+              videoUrl: 'https://youtube.com/watch?v=gwWv7aPcD88',
+              gifAsset: 'assets/moves/side_lunge.gif',
+            ),
+            WMove(
+              id: 'kobra1',
+              name: 'Kobra Gerinmesi',
+              reps: 'Son set',
+              targetMuscles: 'Karın Esnetme',
+              description:
+                  'Yüz üstü yat, elleri göğüs yanına koy ve üst gövdeyi yavaşça kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
+              gifAsset: 'assets/moves/cobra_stretch.gif',
+            ),
+            WMove(
+              id: 'cocuk1',
+              name: 'Çocuk Duruşu',
+              reps: 'Son set',
+              targetMuscles: 'Sırt, Bel Esnetme',
+              description:
+                  'Diz üstü çök, gövdeni öne eğerek elleri uzat. Alnı yere değdir.',
+              videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
+              gifAsset: 'assets/moves/child_pose.gif',
+            ),
+          ],
+          2: [
+            WMove(
+              id: 'dizler2',
+              name: 'Dizler Yukarıda',
+              reps: '30 sn',
+              targetMuscles: 'Kardiyo, Ön Bacak',
+              description:
+                  'Yerinde koş, dizlerini her adımda kalça hizasına kadar kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=8opcQdC-V-U',
+              gifAsset: 'assets/moves/high_knees.gif',
+            ),
+            WMove(
+              id: 'squat2',
+              name: 'Çömelme',
+              reps: '18x',
+              targetMuscles: 'Ön Bacak, Kalça',
+              description:
+                  'Ayaklar omuz genişliğinde çömel. Sırt dik, topuklar yerde.',
+              videoUrl: 'https://youtube.com/watch?v=aclHkVaku9U',
+              gifAsset: 'assets/moves/squat.gif',
+            ),
+            WMove(
+              id: 'yanacma2',
+              name: 'Yan Bacak Açma',
+              reps: 'Sağ-Sol 16x',
+              targetMuscles: 'Dış Bacak, Abduktör',
+              description:
+                  'Yan yat, üst bacağı düz tutarak yukarı kaldır ve kontrollü indir.',
+              videoUrl: 'https://youtube.com/watch?v=OuMNKmUKlZA',
+              gifAsset: 'assets/moves/side_leg_raise.gif',
+            ),
+            WMove(
+              id: 'yanhamle2',
+              name: 'Yan Hamle',
+              reps: '18x',
+              targetMuscles: 'İç Bacak, Kalça',
+              description:
+                  'Yana büyük adım at, o taraftaki dizi bükerek çömel.',
+              videoUrl: 'https://youtube.com/watch?v=gwWv7aPcD88',
+              gifAsset: 'assets/moves/side_lunge.gif',
+            ),
+            WMove(
+              id: 'kobra2',
+              name: 'Kobra Gerinmesi',
+              reps: 'Son set',
+              targetMuscles: 'Karın Esnetme',
+              description:
+                  'Yüz üstü yat, elleri göğüs yanına koy ve üst gövdeyi yavaşça kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
+              gifAsset: 'assets/moves/cobra_stretch.gif',
+            ),
+            WMove(
+              id: 'cocuk2',
+              name: 'Çocuk Duruşu',
+              reps: 'Son set',
+              targetMuscles: 'Sırt, Bel Esnetme',
+              description: 'Diz üstü çök, gövdeni öne eğerek elleri uzat.',
+              videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
+              gifAsset: 'assets/moves/child_pose.gif',
+            ),
+          ],
+          3: [
+            WMove(
+              id: 'dizler3',
+              name: 'Dizler Yukarıda',
+              reps: '30 sn',
+              targetMuscles: 'Kardiyo, Ön Bacak',
+              description:
+                  'Yerinde koş, dizlerini her adımda kalça hizasına kadar kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=8opcQdC-V-U',
+              gifAsset: 'assets/moves/high_knees.gif',
+            ),
+            WMove(
+              id: 'zipsquat3',
+              name: 'Zıplamalı Çömelme',
+              reps: '16x',
+              targetMuscles: 'Ön Bacak, Kalça, Patlayıcı Güç',
+              description:
+                  'Normal squat yap, yukarı çıkarken patlayıcı bir sıçrama yap. Yumuşak in.',
+              videoUrl: 'https://youtube.com/watch?v=U4s4mEQ5VOU',
+              gifAsset: 'assets/moves/jump_squat.gif',
+            ),
+            WMove(
+              id: 'revlunge3',
+              name: 'Geriye Adımlama',
+              reps: '16x',
+              targetMuscles: 'Arka Bacak, Kalça',
+              description:
+                  'Arkaya büyük adım at, her iki dizi 90° bükerek çömel, geri gel.',
+              videoUrl: 'https://youtube.com/watch?v=xrPteyQLGAo',
+              gifAsset: 'assets/moves/reverse_lunge.gif',
+            ),
+            WMove(
+              id: 'yanacma3',
+              name: 'Yan Bacak Açma',
+              reps: '16x',
+              targetMuscles: 'Dış Bacak, Abduktör',
+              description:
+                  'Yan yat, üst bacağı düz tutarak yukarı kaldır ve kontrollü indir.',
+              videoUrl: 'https://youtube.com/watch?v=OuMNKmUKlZA',
+              gifAsset: 'assets/moves/side_leg_raise.gif',
+            ),
+            WMove(
+              id: 'squat3',
+              name: 'Çömelme',
+              reps: '10x',
+              targetMuscles: 'Ön Bacak, Kalça',
+              description: 'Ayaklar omuz genişliğinde çömel.',
+              videoUrl: 'https://youtube.com/watch?v=aclHkVaku9U',
+              gifAsset: 'assets/moves/squat.gif',
+            ),
+            WMove(
+              id: 'bacakgerme3',
+              name: 'Bacak Germe',
+              reps: 'Son set',
+              targetMuscles: 'Bacak Esnetme',
+              description:
+                  'Ayakta veya yerde her bacak kasını ayrı ayrı ger, 20-30 sn tut.',
+              videoUrl: 'https://youtube.com/watch?v=Sz8xXe1XFTU',
+              gifAsset: 'assets/moves/leg_stretch.gif',
+            ),
+          ],
+          4: [
+            WMove(
+              id: 'dizler4',
+              name: 'Dizler Yukarıda',
+              reps: '30 sn',
+              targetMuscles: 'Kardiyo, Ön Bacak',
+              description:
+                  'Yerinde koş, dizlerini her adımda kalça hizasına kadar kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=8opcQdC-V-U',
+              gifAsset: 'assets/moves/high_knees.gif',
+            ),
+            WMove(
+              id: 'zipsquat4',
+              name: 'Zıplamalı Çömelme',
+              reps: '20x',
+              targetMuscles: 'Ön Bacak, Kalça, Patlayıcı Güç',
+              description:
+                  'Normal squat yap, yukarı çıkarken patlayıcı bir sıçrama yap. Yumuşak in.',
+              videoUrl: 'https://youtube.com/watch?v=U4s4mEQ5VOU',
+              gifAsset: 'assets/moves/jump_squat.gif',
+            ),
+            WMove(
+              id: 'revlunge4',
+              name: 'Geriye Adımlama',
+              reps: '20x',
+              targetMuscles: 'Arka Bacak, Kalça',
+              description:
+                  'Arkaya büyük adım at, her iki dizi 90° bükerek çömel, geri gel.',
+              videoUrl: 'https://youtube.com/watch?v=xrPteyQLGAo',
+              gifAsset: 'assets/moves/reverse_lunge.gif',
+            ),
+            WMove(
+              id: 'yanacma4',
+              name: 'Yan Bacak Açma',
+              reps: '20x',
+              targetMuscles: 'Dış Bacak, Abduktör',
+              description:
+                  'Yan yat, üst bacağı düz tutarak yukarı kaldır ve kontrollü indir.',
+              videoUrl: 'https://youtube.com/watch?v=OuMNKmUKlZA',
+              gifAsset: 'assets/moves/side_leg_raise.gif',
+            ),
+            WMove(
+              id: 'squat4',
+              name: 'Çömelme',
+              reps: '14x',
+              targetMuscles: 'Ön Bacak, Kalça',
+              description: 'Ayaklar omuz genişliğinde çömel. Kontrollü tempo.',
+              videoUrl: 'https://youtube.com/watch?v=aclHkVaku9U',
+              gifAsset: 'assets/moves/squat.gif',
+            ),
+            WMove(
+              id: 'wallsit4',
+              name: 'Duvara Oturma',
+              reps: '45 sn',
+              targetMuscles: 'Ön Bacak, İzometrik',
+              description:
+                  'Sırta duvara dayan, dizler 90° bükülerek sandalyede oturur gibi dur.',
+              videoUrl: 'https://youtube.com/watch?v=y-wV4Venusw',
+              gifAsset: 'assets/moves/wall_sit.gif',
+            ),
+            WMove(
+              id: 'bacakgerme4',
+              name: 'Bacak Germe',
+              reps: 'Son set',
+              targetMuscles: 'Bacak Esnetme',
+              description: 'Her bacak kasını ayrı ayrı ger, 20-30 sn tut.',
+              videoUrl: 'https://youtube.com/watch?v=Sz8xXe1XFTU',
+              gifAsset: 'assets/moves/leg_stretch.gif',
+            ),
+          ],
+          5: [
+            WMove(
+              id: 'dizler5',
+              name: 'Dizler Yukarıda',
+              reps: '30 sn',
+              targetMuscles: 'Kardiyo, Ön Bacak',
+              description:
+                  'Yerinde koş, dizlerini her adımda kalça hizasına kadar kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=8opcQdC-V-U',
+              gifAsset: 'assets/moves/high_knees.gif',
+            ),
+            WMove(
+              id: 'zipsquat5',
+              name: 'Zıplamalı Çömelme',
+              reps: '24x',
+              targetMuscles: 'Ön Bacak, Kalça, Patlayıcı Güç',
+              description:
+                  'Normal squat yap, yukarı çıkarken patlayıcı sıçrama. Yumuşak in.',
+              videoUrl: 'https://youtube.com/watch?v=U4s4mEQ5VOU',
+              gifAsset: 'assets/moves/jump_squat.gif',
+            ),
+            WMove(
+              id: 'revlunge5',
+              name: 'Geriye Adımlama',
+              reps: '26x',
+              targetMuscles: 'Arka Bacak, Kalça',
+              description:
+                  'Arkaya büyük adım at, her iki dizi 90° bükerek çömel.',
+              videoUrl: 'https://youtube.com/watch?v=xrPteyQLGAo',
+              gifAsset: 'assets/moves/reverse_lunge.gif',
+            ),
+            WMove(
+              id: 'yanacma5',
+              name: 'Yan Bacak Açma',
+              reps: '26x',
+              targetMuscles: 'Dış Bacak, Abduktör',
+              description:
+                  'Yan yat, üst bacağı düz tutarak yukarı kaldır ve kontrollü indir.',
+              videoUrl: 'https://youtube.com/watch?v=OuMNKmUKlZA',
+              gifAsset: 'assets/moves/side_leg_raise.gif',
+            ),
+            WMove(
+              id: 'squat5',
+              name: 'Çömelme',
+              reps: '20x',
+              targetMuscles: 'Ön Bacak, Kalça',
+              description: 'Ayaklar omuz genişliğinde çömel. Kontrollü tempo.',
+              videoUrl: 'https://youtube.com/watch?v=aclHkVaku9U',
+              gifAsset: 'assets/moves/squat.gif',
+            ),
+            WMove(
+              id: 'wallsit5',
+              name: 'Duvara Oturma',
+              reps: '60 sn',
+              targetMuscles: 'Ön Bacak, İzometrik',
+              description:
+                  'Sırta duvara dayan, dizler 90° sandalyede oturur gibi dur.',
+              videoUrl: 'https://youtube.com/watch?v=y-wV4Venusw',
+              gifAsset: 'assets/moves/wall_sit.gif',
+            ),
+            WMove(
+              id: 'bacakgerme5',
+              name: 'Bacak Germe',
+              reps: 'Son set',
+              targetMuscles: 'Bacak Esnetme',
+              description: 'Her bacak kasını ayrı ayrı ger, 20-30 sn tut.',
+              videoUrl: 'https://youtube.com/watch?v=Sz8xXe1XFTU',
+              gifAsset: 'assets/moves/leg_stretch.gif',
+            ),
+          ],
+        },
       ),
       WSubCategory(
         id: 'fh_core',
         title: 'Karın (Core)',
         emoji: 'assets/icons/ic_calories_fire.png',
-        moves: [
-          WMove(
-            id: 'plank',
-            name: 'Plank',
-            targetMuscles: 'Core, Omuz, Sırt',
-            description:
-                'Ön kol ve ayak parmakları üzerinde vücudu düz tut. Kalça ne yukarıda ne aşağıda, nefes düzenli.',
-            videoUrl: 'https://youtube.com/watch?v=ASdvN_XEl_c',
-            gifAsset: 'assets/moves/plank.gif',
-          ),
-          WMove(
-            id: 'crunch',
-            name: 'Crunch',
-            targetMuscles: 'Rectus Abdominis',
-            description:
-                'Sırt üstü yatarak omuzları yerden kaldır. Beli zeminden ayırma, sadece üst karın kasıl.',
-            videoUrl: 'https://youtube.com/watch?v=Xyd_fa5zoEU',
-            gifAsset: 'assets/moves/crunch.gif',
-          ),
-          WMove(
-            id: 'mountcl',
-            name: 'Mountain Climber',
-            targetMuscles: 'Core, Omuz, Kalça',
-            description:
-                'Şınav pozisyonunda dizleri sırayla göğse çek. Hızlı ve kontrollü ritimde yap.',
-            videoUrl: 'https://youtube.com/watch?v=nmwgirgXLYM',
-            gifAsset: 'assets/moves/mountain_climber.gif',
-          ),
-          WMove(
-            id: 'legraise',
-            name: 'Leg Raise',
-            targetMuscles: 'Alt Karın',
-            description:
-                'Sırt üstü yatarak bacakları düz tutarak 90°\'ye kaldır, kontrollü indir. Bel zeminden kalkmasın.',
-            videoUrl: 'https://youtube.com/watch?v=JB2oyawG9KI',
-            gifAsset: 'assets/moves/leg_raise.gif',
-          ),
-        ],
+        moves: const [],
+        movesByLevel: {
+          1: [
+            WMove(
+              id: 'yildiz1',
+              name: 'Yıldız Sıçrayışı',
+              reps: '30 sn',
+              targetMuscles: 'Tüm Vücut, Karın',
+              description:
+                  'Ayakta dur, aynı anda kolları ve bacakları açıp kapat. Ritimli ve hızlı yap.',
+              videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
+              gifAsset: 'assets/moves/jumping_jack.gif',
+            ),
+            WMove(
+              id: 'mekik1',
+              name: 'Mekik',
+              reps: '8x',
+              targetMuscles: 'Üst Karın',
+              description:
+                  'Sırt üstü yat, dizler kırık. Üst gövdeyi kaldır, beli yerden ayırma.',
+              videoUrl: 'https://youtube.com/watch?v=Xyd_fa5zoEU',
+              gifAsset: 'assets/moves/crunch.gif',
+            ),
+            WMove(
+              id: 'rusbukum1',
+              name: 'Rus Büküm',
+              reps: '12x',
+              targetMuscles: 'Yan Karın (Oblique)',
+              description:
+                  'Otur, üst gövdeyi hafif geriye eğ, elleri sağa-sola çevir.',
+              videoUrl: 'https://youtube.com/watch?v=wkD8rjkodUI',
+              gifAsset: 'assets/moves/russian_twist.gif',
+            ),
+            WMove(
+              id: 'bacak1',
+              name: 'Bacak Kaldırma',
+              reps: '8x',
+              targetMuscles: 'Alt Karın',
+              description:
+                  'Sırt üstü yat, bacakları düz tutarak 90°\'ye kaldır, kontrollü indir.',
+              videoUrl: 'https://youtube.com/watch?v=JB2oyawG9KI',
+              gifAsset: 'assets/moves/leg_raise.gif',
+            ),
+            WMove(
+              id: 'kobra_c1',
+              name: 'Kobra Gerinmesi',
+              reps: '30 sn',
+              targetMuscles: 'Karın Esnetme',
+              description:
+                  'Yüz üstü yat, ellerini göğsünün hizasında yere koy ve kollarından güç alarak üst gövdeni yukarı kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
+              gifAsset: 'assets/moves/cobra_stretch.gif',
+            ),
+            WMove(
+              id: 'cocuk_c1',
+              name: 'Çocuk Duruşu',
+              reps: '30 sn',
+              targetMuscles: 'Sırt ve Bel Esnetme',
+              description:
+                  'Diz çök, kalçanı topuklarına oturt ve kollarını öne doğru uzatarak gövdeni yere yaklaştır.',
+              videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
+              gifAsset: 'assets/moves/child_pose.gif',
+            ),
+          ],
+          2: [
+            WMove(
+              id: 'yildiz2',
+              name: 'Yıldız Sıçrayışı',
+              reps: '40 sn',
+              targetMuscles: 'Tüm Vücut, Karın',
+              description:
+                  'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
+              videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
+              gifAsset: 'assets/moves/jumping_jack.gif',
+            ),
+            WMove(
+              id: 'mekik2',
+              name: 'Mekik',
+              reps: '12x',
+              targetMuscles: 'Üst Karın',
+              description:
+                  'Sırt üstü yat, dizler kırık. Üst gövdeyi kaldır, beli yerden ayırma.',
+              videoUrl: 'https://youtube.com/watch?v=Xyd_fa5zoEU',
+              gifAsset: 'assets/moves/crunch.gif',
+            ),
+            WMove(
+              id: 'dagtir2',
+              name: 'Dağ Tırmanışı',
+              reps: '24x',
+              targetMuscles: 'Core, Omuz, Kalça',
+              description:
+                  'Şınav pozisyonunda dizleri sırayla göğse çek. Kalçaları sabit tut.',
+              videoUrl: 'https://youtube.com/watch?v=nmwgirgXLYM',
+              gifAsset: 'assets/moves/mountain_climber.gif',
+            ),
+            WMove(
+              id: 'rusbukum2',
+              name: 'Rus Büküm',
+              reps: '16x',
+              targetMuscles: 'Yan Karın (Oblique)',
+              description:
+                  'Otur, üst gövdeyi hafif geriye eğ, elleri sağa-sola çevir.',
+              videoUrl: 'https://youtube.com/watch?v=wkD8rjkodUI',
+              gifAsset: 'assets/moves/russian_twist.gif',
+            ),
+            WMove(
+              id: 'bacak2',
+              name: 'Bacak Kaldırma',
+              reps: '12x',
+              targetMuscles: 'Alt Karın',
+              description:
+                  'Sırt üstü yat, bacakları düz tutarak 90°\'ye kaldır, kontrollü indir.',
+              videoUrl: 'https://youtube.com/watch?v=JB2oyawG9KI',
+              gifAsset: 'assets/moves/leg_raise.gif',
+            ),
+            WMove(
+              id: 'kobra_c2',
+              name: 'Kobra Gerinmesi',
+              reps: '30 sn',
+              targetMuscles: 'Karın Esnetme',
+              description: 'Yüz üstü yat, üst gövdeni yukarı kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
+              gifAsset: 'assets/moves/cobra_stretch.gif',
+            ),
+            WMove(
+              id: 'cocuk_c2',
+              name: 'Çocuk Duruşu',
+              reps: '30 sn',
+              targetMuscles: 'Sırt ve Bel Esnetme',
+              description:
+                  'Diz çök, kollarını öne doğru uzatarak gövdeni yere yaklaştır.',
+              videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
+              gifAsset: 'assets/moves/child_pose.gif',
+            ),
+          ],
+          3: [
+            WMove(
+              id: 'yildiz3',
+              name: 'Yıldız Sıçrayışı',
+              reps: '40 sn',
+              targetMuscles: 'Tüm Vücut, Karın',
+              description:
+                  'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
+              videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
+              gifAsset: 'assets/moves/jumping_jack.gif',
+            ),
+            WMove(
+              id: 'mekik3',
+              name: 'Mekik',
+              reps: '18x',
+              targetMuscles: 'Üst Karın',
+              description:
+                  'Sırt üstü yat, dizler kırık. Üst gövdeyi kaldır, beli yerden ayırma.',
+              videoUrl: 'https://youtube.com/watch?v=Xyd_fa5zoEU',
+              gifAsset: 'assets/moves/crunch.gif',
+            ),
+            WMove(
+              id: 'vup3',
+              name: 'Sıralı V-Up',
+              reps: '12x',
+              targetMuscles: 'Tüm Karın',
+              description:
+                  'Sırt üstü yat, aynı anda bacak ve üst gövdeyi kaldırarak V şekli oluştur.',
+              videoUrl: 'https://youtube.com/watch?v=iP2fjvG0g3w',
+              gifAsset: 'assets/moves/v_up.gif',
+            ),
+            WMove(
+              id: 'dagtir3',
+              name: 'Dağ Tırmanışı',
+              reps: '30x',
+              targetMuscles: 'Core, Omuz, Kalça',
+              description: 'Şınav pozisyonunda dizleri sırayla göğse çek.',
+              videoUrl: 'https://youtube.com/watch?v=nmwgirgXLYM',
+              gifAsset: 'assets/moves/mountain_climber.gif',
+            ),
+            WMove(
+              id: 'rusbukum3',
+              name: 'Rus Büküm',
+              reps: '20x',
+              targetMuscles: 'Yan Karın (Oblique)',
+              description:
+                  'Otur, üst gövdeyi hafif geriye eğ, elleri sağa-sola çevir.',
+              videoUrl: 'https://youtube.com/watch?v=wkD8rjkodUI',
+              gifAsset: 'assets/moves/russian_twist.gif',
+            ),
+            WMove(
+              id: 'bacak3',
+              name: 'Bacak Kaldırma',
+              reps: '12x',
+              targetMuscles: 'Alt Karın',
+              description:
+                  'Sırt üstü yat, bacakları düz tutarak 90°\'ye kaldır, kontrollü indir.',
+              videoUrl: 'https://youtube.com/watch?v=JB2oyawG9KI',
+              gifAsset: 'assets/moves/leg_raise.gif',
+            ),
+            WMove(
+              id: 'plank3',
+              name: 'Plank Duruşu',
+              reps: '30 sn',
+              targetMuscles: 'Core, Omuz, Sırt',
+              description:
+                  'Ön kol ve ayak parmakları üzerinde vücudu düz tut. Nefes düzenli.',
+              videoUrl: 'https://youtube.com/watch?v=ASdvN_XEl_c',
+              gifAsset: 'assets/moves/plank.gif',
+            ),
+            WMove(
+              id: 'kobra_c3',
+              name: 'Kobra Gerinmesi',
+              reps: '30 sn',
+              targetMuscles: 'Karın Esnetme',
+              description: 'Yüz üstü yat, üst gövdeni yukarı kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
+              gifAsset: 'assets/moves/cobra_stretch.gif',
+            ),
+            WMove(
+              id: 'cocuk_c3',
+              name: 'Çocuk Duruşu',
+              reps: '30 sn',
+              targetMuscles: 'Sırt ve Bel Esnetme',
+              description:
+                  'Diz çök, kollarını öne doğru uzatarak gövdeni yere yaklaştır.',
+              videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
+              gifAsset: 'assets/moves/child_pose.gif',
+            ),
+          ],
+          4: [
+            WMove(
+              id: 'yildiz4',
+              name: 'Yıldız Sıçrayışı',
+              reps: '45 sn',
+              targetMuscles: 'Tüm Vücut, Karın',
+              description:
+                  'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
+              videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
+              gifAsset: 'assets/moves/jumping_jack.gif',
+            ),
+            WMove(
+              id: 'mekik4',
+              name: 'Mekik',
+              reps: '26x',
+              targetMuscles: 'Üst Karın',
+              description:
+                  'Sırt üstü yat, dizler kırık. Üst gövdeyi kaldır, beli yerden ayırma.',
+              videoUrl: 'https://youtube.com/watch?v=Xyd_fa5zoEU',
+              gifAsset: 'assets/moves/crunch.gif',
+            ),
+            WMove(
+              id: 'vup4',
+              name: 'Sıralı V-Up',
+              reps: '18x',
+              targetMuscles: 'Tüm Karın',
+              description:
+                  'Sırt üstü yat, aynı anda bacak ve üst gövdeyi kaldırarak V şekli oluştur.',
+              videoUrl: 'https://youtube.com/watch?v=iP2fjvG0g3w',
+              gifAsset: 'assets/moves/v_up.gif',
+            ),
+            WMove(
+              id: 'dagtir4',
+              name: 'Dağ Tırmanışı',
+              reps: '36x',
+              targetMuscles: 'Core, Omuz, Kalça',
+              description: 'Şınav pozisyonunda dizleri sırayla göğse çek.',
+              videoUrl: 'https://youtube.com/watch?v=nmwgirgXLYM',
+              gifAsset: 'assets/moves/mountain_climber.gif',
+            ),
+            WMove(
+              id: 'yanplank4',
+              name: 'Yan Plank',
+              reps: '20 sn (2 taraf)',
+              targetMuscles: 'Yan Karın, Kalça',
+              description:
+                  'Yan yat, ön kol ve ayak kenarıyla vücudu kaldır. Kalça düşmesin.',
+              videoUrl: 'https://youtube.com/watch?v=K2mTTAqfLHc',
+              gifAsset: 'assets/moves/side_plank.gif',
+            ),
+            WMove(
+              id: 'rusbukum4',
+              name: 'Rus Büküm',
+              reps: '30x',
+              targetMuscles: 'Yan Karın (Oblique)',
+              description:
+                  'Otur, üst gövdeyi hafif geriye eğ, elleri sağa-sola çevir.',
+              videoUrl: 'https://youtube.com/watch?v=wkD8rjkodUI',
+              gifAsset: 'assets/moves/russian_twist.gif',
+            ),
+            WMove(
+              id: 'bacak4',
+              name: 'Bacak Kaldırma',
+              reps: '16x',
+              targetMuscles: 'Alt Karın',
+              description:
+                  'Sırt üstü yat, bacakları düz tutarak 90°\'ye kaldır, kontrollü indir.',
+              videoUrl: 'https://youtube.com/watch?v=JB2oyawG9KI',
+              gifAsset: 'assets/moves/leg_raise.gif',
+            ),
+            WMove(
+              id: 'plank4',
+              name: 'Plank Duruşu',
+              reps: '45 sn',
+              targetMuscles: 'Core, Omuz, Sırt',
+              description:
+                  'Ön kol ve ayak parmakları üzerinde vücudu düz tut. Nefes düzenli.',
+              videoUrl: 'https://youtube.com/watch?v=ASdvN_XEl_c',
+              gifAsset: 'assets/moves/plank.gif',
+            ),
+            WMove(
+              id: 'kobra_c4',
+              name: 'Kobra Gerinmesi',
+              reps: '30 sn',
+              targetMuscles: 'Karın Esnetme',
+              description: 'Yüz üstü yat, üst gövdeni yukarı kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
+              gifAsset: 'assets/moves/cobra_stretch.gif',
+            ),
+            WMove(
+              id: 'cocuk_c4',
+              name: 'Çocuk Duruşu',
+              reps: '30 sn',
+              targetMuscles: 'Sırt ve Bel Esnetme',
+              description:
+                  'Diz çök, kollarını öne doğru uzatarak gövdeni yere yaklaştır.',
+              videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
+              gifAsset: 'assets/moves/child_pose.gif',
+            ),
+          ],
+          5: [
+            WMove(
+              id: 'yildiz5',
+              name: 'Yıldız Sıçrayışı',
+              reps: '45 sn',
+              targetMuscles: 'Tüm Vücut, Karın',
+              description:
+                  'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
+              videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
+              gifAsset: 'assets/moves/jumping_jack.gif',
+            ),
+            WMove(
+              id: 'mekik5',
+              name: 'Mekik',
+              reps: '36x',
+              targetMuscles: 'Üst Karın',
+              description:
+                  'Sırt üstü yat, dizler kırık. Üst gövdeyi kaldır, beli yerden ayırma.',
+              videoUrl: 'https://youtube.com/watch?v=Xyd_fa5zoEU',
+              gifAsset: 'assets/moves/crunch.gif',
+            ),
+            WMove(
+              id: 'vup5',
+              name: 'Sıralı V-Up',
+              reps: '22x',
+              targetMuscles: 'Tüm Karın Kompleks',
+              description:
+                  'Sırt üstü yat, aynı anda bacak ve üst gövdeyi kaldırarak V şekli oluştur.',
+              videoUrl: 'https://youtube.com/watch?v=iP2fjvG0g3w',
+              gifAsset: 'assets/moves/v_up.gif',
+            ),
+            WMove(
+              id: 'kelebek5',
+              name: 'Kelebek Tekmeler',
+              reps: '45 sn',
+              targetMuscles: 'Alt Karın',
+              description:
+                  'Sırt üstü yat, elleri kalçanın altına al. Bacakları düz tutup sırayla hafifçe yukarı aşağı hareket ettir.',
+              videoUrl: '',
+              gifAsset: 'assets/moves/flutter_kicks.gif',
+            ),
+            WMove(
+              id: 'yanplank5',
+              name: 'Yan Plank',
+              reps: '30 sn (2 taraf)',
+              targetMuscles: 'Yan Karın, Kalça',
+              description: 'Yan yat, ön kol ve ayak kenarıyla vücudu kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=K2mTTAqfLHc',
+              gifAsset: 'assets/moves/side_plank.gif',
+            ),
+            WMove(
+              id: 'alkis5',
+              name: 'Alkış Crunch',
+              reps: '30x',
+              targetMuscles: 'Üst Karın, Dinamik',
+              description:
+                  'Sırt üstü yat, dizleri kendine çekerken gövdeni kaldırıp dizlerinin arkasında ellerini çırp.',
+              videoUrl: '',
+              gifAsset: 'assets/moves/clap_crunch.gif',
+            ),
+            WMove(
+              id: 'bacak5',
+              name: 'Bacak Kaldırma',
+              reps: '16x',
+              targetMuscles: 'Alt Karın',
+              description:
+                  'Sırt üstü yat, bacakları düz tutarak 90°\'ye kaldır, kontrollü indir.',
+              videoUrl: 'https://youtube.com/watch?v=JB2oyawG9KI',
+              gifAsset: 'assets/moves/leg_raise.gif',
+            ),
+            WMove(
+              id: 'asimi5',
+              name: 'Bacak Aşımı',
+              reps: '20x',
+              targetMuscles: 'Alt Karın, Kalça Fleksörleri',
+              description:
+                  'Sırt üstü yat, bacaklarını hafifçe kaldırıp çapraz şekilde makas yapar gibi üst üste at.',
+              videoUrl: '',
+              gifAsset: 'assets/moves/leg_crossover.gif',
+            ),
+            WMove(
+              id: 'plank5',
+              name: 'Plank Duruşu',
+              reps: '60 sn',
+              targetMuscles: 'Core, Omuz, Sırt',
+              description: 'Ön kol ve ayak parmakları üzerinde vücudu düz tut.',
+              videoUrl: 'https://youtube.com/watch?v=ASdvN_XEl_c',
+              gifAsset: 'assets/moves/plank.gif',
+            ),
+            WMove(
+              id: 'kobra_c5',
+              name: 'Kobra Gerinmesi',
+              reps: '30 sn',
+              targetMuscles: 'Karın Esnetme',
+              description: 'Yüz üstü yat, üst gövdeni yukarı kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
+              gifAsset: 'assets/moves/cobra_stretch.gif',
+            ),
+            WMove(
+              id: 'cocuk_c5',
+              name: 'Çocuk Duruşu',
+              reps: '30 sn',
+              targetMuscles: 'Sırt ve Bel Esnetme',
+              description:
+                  'Diz çök, kollarını öne doğru uzatarak gövdeni yere yaklaştır.',
+              videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
+              gifAsset: 'assets/moves/child_pose.gif',
+            ),
+          ],
+        },
       ),
     ],
   ),
@@ -270,132 +1262,995 @@ const _kCategories = [
     subs: [
       WSubCategory(
         id: 'fg_push',
-        title: 'Push (İtiş)',
+        title: 'İtiş (Göğüs · Omuz · Arka Kol)',
         emoji: 'assets/icons/ic_sub_push.png',
-        moves: [
-          WMove(
-            id: 'bench',
-            name: 'Bench Press',
-            targetMuscles: 'Göğüs, Triceps',
-            description:
-                'Düz bankta bar ile göğüse indirip kaldır. Omuzlar bankta sabit, köprü yapma.',
-            videoUrl: 'https://youtube.com/watch?v=rT7DgCr-3pg',
-            gifAsset: 'assets/moves/bench_press.gif',
-          ),
-          WMove(
-            id: 'ohpress',
-            name: 'Overhead Press',
-            targetMuscles: 'Omuz, Triceps',
-            description:
-                'Ayakta veya oturarak bar/dambıl ile başın üstüne kaldır. Bel aşırı bükülmemeli.',
-            videoUrl: 'https://youtube.com/watch?v=2yjwXTZQDDI',
-            gifAsset: 'assets/moves/overhead_press.gif',
-          ),
-          WMove(
-            id: 'inclbp',
-            name: 'İnkline Bench',
-            targetMuscles: 'Üst Göğüs, Omuz',
-            description:
-                '45° eğik bankta bench press. Üst göğüs ve ön omzu hedefler.',
-            videoUrl: 'https://youtube.com/watch?v=DbFgADa2PL8',
-            gifAsset: 'assets/moves/incline_bench.gif',
-          ),
-          WMove(
-            id: 'tricep_d',
-            name: 'Tricep Dips',
-            targetMuscles: 'Triceps, Alt Göğüs',
-            description:
-                'Paralel barlarda vücudu aşağı-yukarı hareket ettir. Dirsekler geriye baksın.',
-            videoUrl: 'https://youtube.com/watch?v=2z8JmcrW-As',
-            gifAsset: 'assets/moves/tricep_dips.gif',
-          ),
-        ],
+        moves: const [],
+        movesByLevel: {
+          1: [
+            WMove(
+              id: 'cp_p1',
+              name: 'Chest Press',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Orta Göğüs',
+              description:
+                  'Makine veya dambılla göğüs presi yap. Omuzlar geride, göğsü tam hisset.',
+              videoUrl: 'https://youtube.com/watch?v=xUm0BiZCX_I',
+              gifAsset: 'assets/moves/chest_press.gif',
+            ),
+            WMove(
+              id: 'fly_p1',
+              name: 'Fly',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'İç Göğüs, Göğüs Esnetme',
+              description:
+                  'Dambıl veya kablo ile geniş yay çizerek göğsü çalıştır. Dirsekler hafif kırık.',
+              videoUrl: 'https://youtube.com/watch?v=eozdVDA78K0',
+              gifAsset: 'assets/moves/chest_fly.gif',
+            ),
+            WMove(
+              id: 'sp_p1',
+              name: 'Shoulder Press',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Ön ve Yan Omuz',
+              description:
+                  'Dambıl veya makineyle omuz üstüne bastır. Bel aşırı bükülmesin.',
+              videoUrl: 'https://youtube.com/watch?v=qEwKCR5JCog',
+              gifAsset: 'assets/moves/shoulder_press.gif',
+            ),
+            WMove(
+              id: 'lr_p1',
+              name: 'Lateral Raise',
+              reps: '3 Set · 8-12 tekrar',
+              targetMuscles: 'Yan Omuz İzolasyonu',
+              description:
+                  'Dambılları yana kaldır, dirsekler hafif kırık. Omuz hizasında dur.',
+              videoUrl: 'https://youtube.com/watch?v=3VcKaXpzqRo',
+              gifAsset: 'assets/moves/lateral_raise.gif',
+            ),
+            WMove(
+              id: 'tpd_p1',
+              name: 'Triceps Pushdown',
+              reps: '3 Set · 8-12 tekrar',
+              targetMuscles: 'Arka Kol (Triceps)',
+              description:
+                  'Kablo makinesiyle dirsekleri sabit tutarak aşağı it. Tam açılım yap.',
+              videoUrl: 'https://youtube.com/watch?v=2-LAMcpzODU',
+              gifAsset: 'assets/moves/triceps_pushdown.gif',
+            ),
+          ],
+          2: [
+            WMove(
+              id: 'cp_p2',
+              name: 'Chest Press',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Orta Göğüs',
+              description: 'Makine veya dambılla göğüs presi yap.',
+              videoUrl: 'https://youtube.com/watch?v=xUm0BiZCX_I',
+              gifAsset: 'assets/moves/chest_press.gif',
+            ),
+            WMove(
+              id: 'fly_p2',
+              name: 'Fly',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'İç Göğüs',
+              description:
+                  'Dambıl veya kablo ile geniş yay çizerek göğsü çalıştır.',
+              videoUrl: 'https://youtube.com/watch?v=eozdVDA78K0',
+              gifAsset: 'assets/moves/chest_fly.gif',
+            ),
+            WMove(
+              id: 'sp_p2',
+              name: 'Shoulder Press',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Ön ve Yan Omuz',
+              description: 'Dambıl veya makineyle omuz üstüne bastır.',
+              videoUrl: 'https://youtube.com/watch?v=qEwKCR5JCog',
+              gifAsset: 'assets/moves/shoulder_press.gif',
+            ),
+            WMove(
+              id: 'lr_p2',
+              name: 'Lateral Raise',
+              reps: '3 Set · 8-12 tekrar',
+              targetMuscles: 'Yan Omuz',
+              description: 'Dambılları yana kaldır, omuz hizasında dur.',
+              videoUrl: 'https://youtube.com/watch?v=3VcKaXpzqRo',
+              gifAsset: 'assets/moves/lateral_raise.gif',
+            ),
+            WMove(
+              id: 'oht_p2',
+              name: 'Overhead Triceps Extension',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Arka Kol Uzun Baş',
+              description:
+                  'Dambıl veya kablo ile başın üstünden dirsek bükerek indir, kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=YbX7Wd8jQ-Q',
+              gifAsset: 'assets/moves/overhead_triceps.gif',
+            ),
+            WMove(
+              id: 'tpd_p2',
+              name: 'Triceps Pushdown',
+              reps: '3 Set · 8-12 tekrar',
+              targetMuscles: 'Arka Kol',
+              description:
+                  'Kablo makinesiyle dirsekleri sabit tutarak aşağı it.',
+              videoUrl: 'https://youtube.com/watch?v=2-LAMcpzODU',
+              gifAsset: 'assets/moves/triceps_pushdown.gif',
+            ),
+          ],
+          3: [
+            WMove(
+              id: 'cp_p3',
+              name: 'Chest Press',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Orta Göğüs',
+              description: 'Makine veya dambılla göğüs presi yap.',
+              videoUrl: 'https://youtube.com/watch?v=xUm0BiZCX_I',
+              gifAsset: 'assets/moves/chest_press.gif',
+            ),
+            WMove(
+              id: 'icp_p3',
+              name: 'Incline Chest Press',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Üst Göğüs',
+              description:
+                  'Eğimli bankta (30-45°) dambıl veya bar ile press yap.',
+              videoUrl: 'https://youtube.com/watch?v=DbFgADa2PL8',
+              gifAsset: 'assets/moves/incline_chest_press.gif',
+            ),
+            WMove(
+              id: 'fly_p3',
+              name: 'Fly',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'İç Göğüs',
+              description:
+                  'Dambıl veya kablo ile geniş yay çizerek göğsü çalıştır.',
+              videoUrl: 'https://youtube.com/watch?v=eozdVDA78K0',
+              gifAsset: 'assets/moves/chest_fly.gif',
+            ),
+            WMove(
+              id: 'sp_p3',
+              name: 'Shoulder Press',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Ön ve Yan Omuz',
+              description: 'Dambıl veya makineyle omuz üstüne bastır.',
+              videoUrl: 'https://youtube.com/watch?v=qEwKCR5JCog',
+              gifAsset: 'assets/moves/shoulder_press.gif',
+            ),
+            WMove(
+              id: 'lr_p3',
+              name: 'Lateral Raise',
+              reps: '3 Set · 8-12 tekrar',
+              targetMuscles: 'Yan Omuz',
+              description: 'Dambılları yana kaldır, omuz hizasında dur.',
+              videoUrl: 'https://youtube.com/watch?v=3VcKaXpzqRo',
+              gifAsset: 'assets/moves/lateral_raise.gif',
+            ),
+            WMove(
+              id: 'oht_p3',
+              name: 'Overhead Triceps Extension',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Arka Kol Uzun Baş',
+              description: 'Başın üstünden dirsek bükerek indir, kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=YbX7Wd8jQ-Q',
+              gifAsset: 'assets/moves/overhead_triceps.gif',
+            ),
+            WMove(
+              id: 'tpd_p3',
+              name: 'Triceps Pushdown',
+              reps: '3 Set · 8-12 tekrar',
+              targetMuscles: 'Arka Kol',
+              description:
+                  'Kablo makinesiyle dirsekleri sabit tutarak aşağı it.',
+              videoUrl: 'https://youtube.com/watch?v=2-LAMcpzODU',
+              gifAsset: 'assets/moves/triceps_pushdown.gif',
+            ),
+          ],
+          4: [
+            WMove(
+              id: 'fly_w4',
+              name: 'Fly (Isınma)',
+              reps: '2 Set · 10-12 tekrar',
+              targetMuscles: 'Göğüs Isınma, Aktivasyon',
+              description:
+                  'Hafif ağırlıkla göğsü aktive et. Tam hareket açıklığında yavaş yap.',
+              videoUrl: 'https://youtube.com/watch?v=eozdVDA78K0',
+              gifAsset: 'assets/moves/chest_fly.gif',
+            ),
+            WMove(
+              id: 'bp_p4',
+              name: 'Bench Press',
+              reps: '4 Set · 6-8 tekrar',
+              targetMuscles: 'Bileşik Göğüs, Güç',
+              description:
+                  'Düz bankta bar ile göğüs presi. Güç odaklı, ağır ağırlık.',
+              videoUrl: 'https://youtube.com/watch?v=rT7DgCr-3pg',
+              gifAsset: 'assets/moves/bench_press.gif',
+            ),
+            WMove(
+              id: 'icp_p4',
+              name: 'Incline Chest Press',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Üst Göğüs',
+              description: 'Eğimli bankta press yap. Üst göğsü hedefler.',
+              videoUrl: 'https://youtube.com/watch?v=DbFgADa2PL8',
+              gifAsset: 'assets/moves/incline_chest_press.gif',
+            ),
+            WMove(
+              id: 'fly_p4',
+              name: 'Fly',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'İç Göğüs',
+              description:
+                  'Dambıl veya kablo ile geniş yay çizerek göğsü çalıştır.',
+              videoUrl: 'https://youtube.com/watch?v=eozdVDA78K0',
+              gifAsset: 'assets/moves/chest_fly.gif',
+            ),
+            WMove(
+              id: 'sp_p4',
+              name: 'Shoulder Press',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Ön ve Yan Omuz',
+              description: 'Dambıl veya makineyle omuz üstüne bastır.',
+              videoUrl: 'https://youtube.com/watch?v=qEwKCR5JCog',
+              gifAsset: 'assets/moves/shoulder_press.gif',
+            ),
+            WMove(
+              id: 'lr_p4',
+              name: 'Lateral Raise',
+              reps: '3 Set · 8-12 tekrar',
+              targetMuscles: 'Yan Omuz',
+              description: 'Dambılları yana kaldır, omuz hizasında dur.',
+              videoUrl: 'https://youtube.com/watch?v=3VcKaXpzqRo',
+              gifAsset: 'assets/moves/lateral_raise.gif',
+            ),
+            WMove(
+              id: 'oht_p4',
+              name: 'Overhead Triceps Extension',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Arka Kol Uzun Baş',
+              description: 'Başın üstünden dirsek bükerek indir, kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=YbX7Wd8jQ-Q',
+              gifAsset: 'assets/moves/overhead_triceps.gif',
+            ),
+            WMove(
+              id: 'tpd_p4',
+              name: 'Triceps Pushdown',
+              reps: '3 Set · 8-12 tekrar',
+              targetMuscles: 'Arka Kol',
+              description:
+                  'Kablo makinesiyle dirsekleri sabit tutarak aşağı it.',
+              videoUrl: 'https://youtube.com/watch?v=2-LAMcpzODU',
+              gifAsset: 'assets/moves/triceps_pushdown.gif',
+            ),
+          ],
+          5: [
+            WMove(
+              id: 'fly_w5',
+              name: 'Fly (Isınma)',
+              reps: '2 Set · 10-12 tekrar',
+              targetMuscles: 'Göğüs Isınma, Aktivasyon',
+              description: 'Hafif ağırlıkla göğsü aktive et.',
+              videoUrl: 'https://youtube.com/watch?v=eozdVDA78K0',
+              gifAsset: 'assets/moves/chest_fly.gif',
+            ),
+            WMove(
+              id: 'bp_p5',
+              name: 'Bench Press',
+              reps: '4 Set · 6-8 tekrar',
+              targetMuscles: 'Bileşik Göğüs, Güç',
+              description: 'Düz bankta bar ile göğüs presi. Güç odaklı.',
+              videoUrl: 'https://youtube.com/watch?v=rT7DgCr-3pg',
+              gifAsset: 'assets/moves/bench_press.gif',
+            ),
+            WMove(
+              id: 'icp_p5',
+              name: 'Incline Chest Press',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Üst Göğüs',
+              description: 'Eğimli bankta press yap.',
+              videoUrl: 'https://youtube.com/watch?v=DbFgADa2PL8',
+              gifAsset: 'assets/moves/incline_chest_press.gif',
+            ),
+            WMove(
+              id: 'cfl_p5',
+              name: 'Cable Chest Fly (Lower)',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Alt Göğüs İzolasyonu',
+              description:
+                  'Kablo yüksek tutamaktan aşağı doğru yay çiz. Alt göğsü izole eder.',
+              videoUrl: 'https://youtube.com/watch?v=Ta2LCT5VFuI',
+              gifAsset: 'assets/moves/cable_fly_lower.gif',
+            ),
+            WMove(
+              id: 'fly_p5',
+              name: 'Fly',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'İç Göğüs',
+              description:
+                  'Dambıl veya kablo ile geniş yay çizerek göğsü çalıştır.',
+              videoUrl: 'https://youtube.com/watch?v=eozdVDA78K0',
+              gifAsset: 'assets/moves/chest_fly.gif',
+            ),
+            WMove(
+              id: 'sp_p5',
+              name: 'Shoulder Press',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Ön ve Yan Omuz',
+              description: 'Dambıl veya makineyle omuz üstüne bastır.',
+              videoUrl: 'https://youtube.com/watch?v=qEwKCR5JCog',
+              gifAsset: 'assets/moves/shoulder_press.gif',
+            ),
+            WMove(
+              id: 'lr_p5',
+              name: 'Lateral Raise',
+              reps: '3 Set · 8-12 tekrar',
+              targetMuscles: 'Yan Omuz',
+              description: 'Dambılları yana kaldır, omuz hizasında dur.',
+              videoUrl: 'https://youtube.com/watch?v=3VcKaXpzqRo',
+              gifAsset: 'assets/moves/lateral_raise.gif',
+            ),
+            WMove(
+              id: 'oht_p5',
+              name: 'Overhead Triceps Extension',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Arka Kol Uzun Baş',
+              description: 'Başın üstünden dirsek bükerek indir, kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=YbX7Wd8jQ-Q',
+              gifAsset: 'assets/moves/overhead_triceps.gif',
+            ),
+            WMove(
+              id: 'tpd_p5',
+              name: 'Triceps Pushdown',
+              reps: '3 Set · 8-12 tekrar',
+              targetMuscles: 'Arka Kol',
+              description:
+                  'Kablo makinesiyle dirsekleri sabit tutarak aşağı it.',
+              videoUrl: 'https://youtube.com/watch?v=2-LAMcpzODU',
+              gifAsset: 'assets/moves/triceps_pushdown.gif',
+            ),
+          ],
+        },
       ),
       WSubCategory(
         id: 'fg_pull',
-        title: 'Pull (Çekiş)',
+        title: 'Çekiş (Sırt · Arka Omuz · Ön Kol)',
         emoji: 'assets/icons/ic_sub_pull.png',
-        moves: [
-          WMove(
-            id: 'pullup',
-            name: 'Pull-Up',
-            targetMuscles: 'Latissimus, Biceps',
-            description:
-                'Bardan tutunarak vücudu çene bar hizasına çek. Omuz bıçakları birbirine yaklaşmalı.',
-            videoUrl: 'https://youtube.com/watch?v=eGo4IYlbE5g',
-            gifAsset: 'assets/moves/pullup.gif',
-          ),
-          WMove(
-            id: 'barrow',
-            name: 'Barbell Row',
-            targetMuscles: 'Sırt, Biceps',
-            description:
-                'Öne eğilerek bar ile göğse doğru çek. Sırt nötr, dirsekler vücuda yakın.',
-            videoUrl: 'https://youtube.com/watch?v=G8l_8chR5BE',
-            gifAsset: 'assets/moves/barbell_row.gif',
-          ),
-          WMove(
-            id: 'latpd',
-            name: 'Lat Pulldown',
-            targetMuscles: 'Latissimus, Trap',
-            description:
-                'Kablolu makinede geniş bar ile göğse doğru çek. Gövde hafif geriye eğik.',
-            videoUrl: 'https://youtube.com/watch?v=CAwf7n6Luuc',
-            gifAsset: 'assets/moves/lat_pulldown.gif',
-          ),
-          WMove(
-            id: 'facepl',
-            name: 'Face Pull',
-            targetMuscles: 'Arka Omuz, Rhomboid',
-            description:
-                'Kablo ile yüze doğru çek, dirsekler omuz hizasında veya üstünde. Postür için mükemmel.',
-            videoUrl: 'https://youtube.com/watch?v=rep-qVOkqgk',
-            gifAsset: 'assets/moves/face_pull.gif',
-          ),
-        ],
+        moves: const [],
+        movesByLevel: {
+          1: [
+            WMove(
+              id: 'dr_c1',
+              name: 'Dumbbell Row',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Sırt, Latissimus Dorsi',
+              description:
+                  'Tek elle dambıl tutup karşı eliyle bankı destekle. Dirseği geriye doğru çek.',
+              videoUrl: 'https://youtube.com/watch?v=roCP6wCXPqo',
+              gifAsset: 'assets/moves/dumbbell_row.gif',
+            ),
+            WMove(
+              id: 'lpw_c1',
+              name: 'Lat Pulldown Wide Grip',
+              reps: '2 Set · 10-12 tekrar',
+              targetMuscles: 'Sırt Dış Kısım, Kanatlar',
+              description:
+                  'Geniş tutuş lat pulldown. Göğüse doğru çek, sırtını hafif geri eğ.',
+              videoUrl: 'https://youtube.com/watch?v=CAwf7n6Luuc',
+              gifAsset: 'assets/moves/lat_pulldown.gif',
+            ),
+            WMove(
+              id: 'lpc_c1',
+              name: 'Lat Pulldown Close Grip',
+              reps: '2 Set · 10-12 tekrar',
+              targetMuscles: 'Sırt İç Kısım',
+              description:
+                  'Dar veya nötr tutuşla lat pulldown. Sırt iç kısmını çalıştırır.',
+              videoUrl: 'https://youtube.com/watch?v=IAe1cHCQQPo',
+              gifAsset: 'assets/moves/lat_pulldown_close.gif',
+            ),
+            WMove(
+              id: 'shrug_c1',
+              name: 'Shrug',
+              reps: '3 Set · 12-15 tekrar',
+              targetMuscles: 'Trapez Kasları',
+              description:
+                  'Dambıl veya barla omuzları kulağa doğru kaldır. Boyun geri gitmesin.',
+              videoUrl: 'https://youtube.com/watch?v=g6qbq4Lf1FI',
+              gifAsset: 'assets/moves/shrug.gif',
+            ),
+            WMove(
+              id: 'dc_c1',
+              name: 'Dumbbell Curl',
+              reps: '3 Set · 8-12 tekrar',
+              targetMuscles: 'Ön Kol, Biceps',
+              description:
+                  'Dambıl ile biceps curl. Dirsekler sabit, tam açılım yap.',
+              videoUrl: 'https://youtube.com/watch?v=ykJmrZ5v0Oo',
+              gifAsset: 'assets/moves/dumbbell_curl.gif',
+            ),
+            WMove(
+              id: 'hc_c1',
+              name: 'Hammer Curl',
+              reps: '3 Set · 13-15 tekrar',
+              targetMuscles: 'Ön Kol, Brachialis',
+              description:
+                  'Dambılları nötr tutuşla (baş parmak yukarı) kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=zC3nLlEvin4',
+              gifAsset: 'assets/moves/hammer_curl.gif',
+            ),
+          ],
+          2: [
+            WMove(
+              id: 'dr_c2',
+              name: 'Dumbbell Row',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Sırt, Latissimus Dorsi',
+              description: 'Tek elle dambıl row.',
+              videoUrl: 'https://youtube.com/watch?v=roCP6wCXPqo',
+              gifAsset: 'assets/moves/dumbbell_row.gif',
+            ),
+            WMove(
+              id: 'lpw_c2',
+              name: 'Lat Pulldown Wide Grip',
+              reps: '2 Set · 10-12 tekrar',
+              targetMuscles: 'Sırt Dış Kısım',
+              description: 'Geniş tutuş lat pulldown.',
+              videoUrl: 'https://youtube.com/watch?v=CAwf7n6Luuc',
+              gifAsset: 'assets/moves/lat_pulldown.gif',
+            ),
+            WMove(
+              id: 'lpc_c2',
+              name: 'Lat Pulldown Close Grip',
+              reps: '2 Set · 10-12 tekrar',
+              targetMuscles: 'Sırt İç Kısım',
+              description: 'Dar veya nötr tutuşla lat pulldown.',
+              videoUrl: 'https://youtube.com/watch?v=IAe1cHCQQPo',
+              gifAsset: 'assets/moves/lat_pulldown_close.gif',
+            ),
+            WMove(
+              id: 'shrug_c2',
+              name: 'Shrug',
+              reps: '3 Set · 12-15 tekrar',
+              targetMuscles: 'Trapez Kasları',
+              description: 'Omuzları kulağa doğru kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=g6qbq4Lf1FI',
+              gifAsset: 'assets/moves/shrug.gif',
+            ),
+            WMove(
+              id: 'dc_c2',
+              name: 'Dumbbell Curl',
+              reps: '3 Set · 8-12 tekrar',
+              targetMuscles: 'Ön Kol, Biceps',
+              description: 'Dambıl ile biceps curl.',
+              videoUrl: 'https://youtube.com/watch?v=ykJmrZ5v0Oo',
+              gifAsset: 'assets/moves/dumbbell_curl.gif',
+            ),
+            WMove(
+              id: 'hc_c2',
+              name: 'Hammer Curl',
+              reps: '3 Set · 13-15 tekrar',
+              targetMuscles: 'Ön Kol, Brachialis',
+              description: 'Nötr tutuşla dambıl curl.',
+              videoUrl: 'https://youtube.com/watch?v=zC3nLlEvin4',
+              gifAsset: 'assets/moves/hammer_curl.gif',
+            ),
+          ],
+          3: [
+            WMove(
+              id: 'dr_c3',
+              name: 'Dumbbell Row',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Sırt, Latissimus Dorsi',
+              description: 'Tek elle dambıl row.',
+              videoUrl: 'https://youtube.com/watch?v=roCP6wCXPqo',
+              gifAsset: 'assets/moves/dumbbell_row.gif',
+            ),
+            WMove(
+              id: 'lpw_c3',
+              name: 'Lat Pulldown Wide Grip',
+              reps: '2 Set · 10-12 tekrar',
+              targetMuscles: 'Sırt Dış Kısım',
+              description: 'Geniş tutuş lat pulldown.',
+              videoUrl: 'https://youtube.com/watch?v=CAwf7n6Luuc',
+              gifAsset: 'assets/moves/lat_pulldown.gif',
+            ),
+            WMove(
+              id: 'lpc_c3',
+              name: 'Lat Pulldown Close Grip',
+              reps: '2 Set · 10-12 tekrar',
+              targetMuscles: 'Sırt İç Kısım',
+              description: 'Dar veya nötr tutuşla lat pulldown.',
+              videoUrl: 'https://youtube.com/watch?v=IAe1cHCQQPo',
+              gifAsset: 'assets/moves/lat_pulldown_close.gif',
+            ),
+            WMove(
+              id: 'br_c3',
+              name: 'Barbell Row',
+              reps: '3 Set · 6-9 tekrar',
+              targetMuscles: 'Genel Sırt Kalınlığı',
+              description:
+                  'Öne eğilerek bar ile göğse doğru çek. Sırt nötr, dizler hafif kırık.',
+              videoUrl: 'https://youtube.com/watch?v=G8l_8chR5BE',
+              gifAsset: 'assets/moves/barbell_row.gif',
+            ),
+            WMove(
+              id: 'shrug_c3',
+              name: 'Shrug',
+              reps: '3 Set · 12-15 tekrar',
+              targetMuscles: 'Trapez Kasları',
+              description: 'Omuzları kulağa doğru kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=g6qbq4Lf1FI',
+              gifAsset: 'assets/moves/shrug.gif',
+            ),
+            WMove(
+              id: 'dc_c3',
+              name: 'Dumbbell Curl',
+              reps: '3 Set · 8-12 tekrar',
+              targetMuscles: 'Ön Kol, Biceps',
+              description: 'Dambıl ile biceps curl.',
+              videoUrl: 'https://youtube.com/watch?v=ykJmrZ5v0Oo',
+              gifAsset: 'assets/moves/dumbbell_curl.gif',
+            ),
+            WMove(
+              id: 'hc_c3',
+              name: 'Hammer Curl',
+              reps: '3 Set · 13-15 tekrar',
+              targetMuscles: 'Ön Kol, Brachialis',
+              description: 'Nötr tutuşla dambıl curl.',
+              videoUrl: 'https://youtube.com/watch?v=zC3nLlEvin4',
+              gifAsset: 'assets/moves/hammer_curl.gif',
+            ),
+          ],
+          4: [
+            WMove(
+              id: 'dr_c4',
+              name: 'Dumbbell Row',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Sırt, Latissimus Dorsi',
+              description: 'Tek elle dambıl row.',
+              videoUrl: 'https://youtube.com/watch?v=roCP6wCXPqo',
+              gifAsset: 'assets/moves/dumbbell_row.gif',
+            ),
+            WMove(
+              id: 'lpw_c4',
+              name: 'Lat Pulldown Wide Grip',
+              reps: '2 Set · 10-12 tekrar',
+              targetMuscles: 'Sırt Dış Kısım',
+              description: 'Geniş tutuş lat pulldown.',
+              videoUrl: 'https://youtube.com/watch?v=CAwf7n6Luuc',
+              gifAsset: 'assets/moves/lat_pulldown.gif',
+            ),
+            WMove(
+              id: 'lpc_c4',
+              name: 'Lat Pulldown Close Grip',
+              reps: '2 Set · 10-12 tekrar',
+              targetMuscles: 'Sırt İç Kısım',
+              description: 'Dar veya nötr tutuşla lat pulldown.',
+              videoUrl: 'https://youtube.com/watch?v=IAe1cHCQQPo',
+              gifAsset: 'assets/moves/lat_pulldown_close.gif',
+            ),
+            WMove(
+              id: 'br_c4',
+              name: 'Barbell Row',
+              reps: '3 Set · 6-9 tekrar',
+              targetMuscles: 'Genel Sırt Kalınlığı',
+              description: 'Öne eğilerek bar ile göğse çek.',
+              videoUrl: 'https://youtube.com/watch?v=G8l_8chR5BE',
+              gifAsset: 'assets/moves/barbell_row.gif',
+            ),
+            WMove(
+              id: 'shrug_c4',
+              name: 'Shrug',
+              reps: '3 Set · 12-15 tekrar',
+              targetMuscles: 'Trapez Kasları',
+              description: 'Omuzları kulağa doğru kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=g6qbq4Lf1FI',
+              gifAsset: 'assets/moves/shrug.gif',
+            ),
+            WMove(
+              id: 'dc_c4',
+              name: 'Dumbbell Curl',
+              reps: '2 Set · 8-12 tekrar',
+              targetMuscles: 'Ön Kol, Biceps',
+              description: 'Dambıl ile biceps curl.',
+              videoUrl: 'https://youtube.com/watch?v=ykJmrZ5v0Oo',
+              gifAsset: 'assets/moves/dumbbell_curl.gif',
+            ),
+            WMove(
+              id: 'pc_c4',
+              name: 'Preacher Curl',
+              reps: '2 Set · 8-12 tekrar',
+              targetMuscles: 'Ön Kol, Biceps İzolasyon',
+              description:
+                  'Preacher bankında dirsekler destekli biceps curl. Tam izolasyon sağlar.',
+              videoUrl: 'https://youtube.com/watch?v=fIWP-FRFNU0',
+              gifAsset: 'assets/moves/preacher_curl.gif',
+            ),
+            WMove(
+              id: 'hc_c4',
+              name: 'Hammer Curl',
+              reps: '3 Set · 13-15 tekrar',
+              targetMuscles: 'Ön Kol, Brachialis',
+              description: 'Nötr tutuşla dambıl curl.',
+              videoUrl: 'https://youtube.com/watch?v=zC3nLlEvin4',
+              gifAsset: 'assets/moves/hammer_curl.gif',
+            ),
+          ],
+          5: [
+            WMove(
+              id: 'dr_c5',
+              name: 'Dumbbell Row',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Sırt, Latissimus Dorsi',
+              description: 'Tek elle dambıl row.',
+              videoUrl: 'https://youtube.com/watch?v=roCP6wCXPqo',
+              gifAsset: 'assets/moves/dumbbell_row.gif',
+            ),
+            WMove(
+              id: 'dl_c5',
+              name: 'Deadlift',
+              reps: '4 Set · 5-7 tekrar',
+              targetMuscles: 'Tüm Arka Zincir, Bel, Bacak, Sırt',
+              description:
+                  'Barı yerden kaldır, kalça menteşesi hareketi. Sırt nötr, topuklar yerde.',
+              videoUrl: 'https://youtube.com/watch?v=op9kVnSso6Q',
+              gifAsset: 'assets/moves/deadlift.gif',
+            ),
+            WMove(
+              id: 'lpw_c5',
+              name: 'Lat Pulldown Wide Grip',
+              reps: '2 Set · 10-12 tekrar',
+              targetMuscles: 'Sırt Dış Kısım',
+              description: 'Geniş tutuş lat pulldown.',
+              videoUrl: 'https://youtube.com/watch?v=CAwf7n6Luuc',
+              gifAsset: 'assets/moves/lat_pulldown.gif',
+            ),
+            WMove(
+              id: 'lpc_c5',
+              name: 'Lat Pulldown Close Grip',
+              reps: '2 Set · 10-12 tekrar',
+              targetMuscles: 'Sırt İç Kısım',
+              description: 'Dar veya nötr tutuşla lat pulldown.',
+              videoUrl: 'https://youtube.com/watch?v=IAe1cHCQQPo',
+              gifAsset: 'assets/moves/lat_pulldown_close.gif',
+            ),
+            WMove(
+              id: 'br_c5',
+              name: 'Barbell Row',
+              reps: '3 Set · 6-9 tekrar',
+              targetMuscles: 'Genel Sırt Kalınlığı',
+              description: 'Öne eğilerek bar ile göğse çek.',
+              videoUrl: 'https://youtube.com/watch?v=G8l_8chR5BE',
+              gifAsset: 'assets/moves/barbell_row.gif',
+            ),
+            WMove(
+              id: 'shrug_c5',
+              name: 'Shrug',
+              reps: '3 Set · 12-15 tekrar',
+              targetMuscles: 'Trapez Kasları',
+              description: 'Omuzları kulağa doğru kaldır.',
+              videoUrl: 'https://youtube.com/watch?v=g6qbq4Lf1FI',
+              gifAsset: 'assets/moves/shrug.gif',
+            ),
+            WMove(
+              id: 'dc_c5',
+              name: 'Dumbbell Curl',
+              reps: '2 Set · 8-12 tekrar',
+              targetMuscles: 'Ön Kol, Biceps',
+              description: 'Dambıl ile biceps curl.',
+              videoUrl: 'https://youtube.com/watch?v=ykJmrZ5v0Oo',
+              gifAsset: 'assets/moves/dumbbell_curl.gif',
+            ),
+            WMove(
+              id: 'pc_c5',
+              name: 'Preacher Curl',
+              reps: '2 Set · 8-12 tekrar',
+              targetMuscles: 'Ön Kol, Biceps İzolasyon',
+              description: 'Preacher bankında dirsekler destekli biceps curl.',
+              videoUrl: 'https://youtube.com/watch?v=fIWP-FRFNU0',
+              gifAsset: 'assets/moves/preacher_curl.gif',
+            ),
+            WMove(
+              id: 'hc_c5',
+              name: 'Hammer Curl',
+              reps: '3 Set · 13-15 tekrar',
+              targetMuscles: 'Ön Kol, Brachialis',
+              description: 'Nötr tutuşla dambıl curl.',
+              videoUrl: 'https://youtube.com/watch?v=zC3nLlEvin4',
+              gifAsset: 'assets/moves/hammer_curl.gif',
+            ),
+          ],
+        },
       ),
       WSubCategory(
         id: 'fg_legs',
-        title: 'Legs (Bacak)',
-        emoji: 'assets/icons/ic_sub_lower.png',
-        moves: [
-          WMove(
-            id: 'bsquat',
-            name: 'Barbell Squat',
-            targetMuscles: 'Quadriceps, Glutes',
-            description:
-                'Bar omuzlarda, derin squat yap. Göğüs dik, diz ayak ucunu geçebilir.',
-            videoUrl: 'https://youtube.com/watch?v=ultWZbUMPL8',
-            gifAsset: 'assets/moves/barbell_squat.gif',
-          ),
-          WMove(
-            id: 'rdl',
-            name: 'Romanian DL',
-            targetMuscles: 'Hamstring, Glutes',
-            description:
-                'Bacaklar hafif büküklükte bar ile kalça menteşesi yap. Hamstringi hissederek iner.',
-            videoUrl: 'https://youtube.com/watch?v=7j-2GxBjTOk',
-            gifAsset: 'assets/moves/rdl.gif',
-          ),
-          WMove(
-            id: 'legpress',
-            name: 'Leg Press',
-            targetMuscles: 'Quadriceps, Glutes',
-            description:
-                'Makinede bacakları itiş hareketi. Diz tam kilitlenmemeli, nefes kontrolüne dikkat.',
-            videoUrl: 'https://youtube.com/watch?v=IZxyjW7MPJQ',
-            gifAsset: 'assets/moves/leg_press.gif',
-          ),
-          WMove(
-            id: 'legeext',
-            name: 'Leg Extension',
-            targetMuscles: 'Quadriceps (izole)',
-            description:
-                'Makinede dizleri düzelterek quadriceps kasını çalıştır. Kontrollü indir.',
-            videoUrl: 'https://youtube.com/watch?v=YyvSfVjQeL0',
-            gifAsset: 'assets/moves/leg_extension.gif',
-          ),
-        ],
+        title: 'Bacak (Ön · Arka · Kalça · Kalf)',
+        emoji:
+            'assets/icons/ic_sub_lower.png', // ic_sub_legs.png eklenirse değiştirilebilir
+        moves: const [],
+        movesByLevel: {
+          1: [
+            WMove(
+              id: 'sq_l1',
+              name: 'Squat',
+              reps: '3 Set · 6-8 tekrar',
+              targetMuscles: 'Tüm Bacak ve Kalça',
+              description:
+                  'Smith makinesi veya serbest bar ile squat. Dizler ayak ucunu geçebilir.',
+              videoUrl: 'https://youtube.com/watch?v=aclHkVaku9U',
+              gifAsset: 'assets/moves/squat.gif',
+            ),
+            WMove(
+              id: 'le_l1',
+              name: 'Leg Extension',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Ön Bacak İzolasyon, Quadriceps',
+              description:
+                  'Leg extension makinesiyle dizleri düzelterek quadriceps kasını çalıştır.',
+              videoUrl: 'https://youtube.com/watch?v=YyvSfVjQeL0',
+              gifAsset: 'assets/moves/leg_extension.gif',
+            ),
+            WMove(
+              id: 'hab_l1',
+              name: 'Hip Abduction Machine',
+              reps: '3 Set · 10-12 tekrar',
+              targetMuscles: 'Dış Bacak, Kalça',
+              description:
+                  'Makinede bacakları dışarı doğru it. Kalça dış kaslarını izole eder.',
+              videoUrl: 'https://youtube.com/watch?v=YhIhFHAXlMc',
+              gifAsset: 'assets/moves/hip_abduction.gif',
+            ),
+            WMove(
+              id: 'had_l1',
+              name: 'Hip Adduction Machine',
+              reps: '3 Set · 10-12 tekrar',
+              targetMuscles: 'İç Bacak',
+              description:
+                  'Makinede bacakları içe doğru sık. İç uyluk kaslarını izole eder.',
+              videoUrl: 'https://youtube.com/watch?v=K0KgfAoRBKc',
+              gifAsset: 'assets/moves/hip_adduction.gif',
+            ),
+            WMove(
+              id: 'cr_l1',
+              name: 'Calf Raise',
+              reps: '3 Set',
+              targetMuscles: 'Baldır Kasları',
+              description:
+                  'Makine veya basamakta ayak parmak ucuna yüksel ve kontrollü in.',
+              videoUrl: 'https://youtube.com/watch?v=-M4-G8p1fCI',
+              gifAsset: 'assets/moves/calf_raise.gif',
+            ),
+          ],
+          2: [
+            WMove(
+              id: 'sq_l2',
+              name: 'Squat',
+              reps: '3 Set · 6-8 tekrar',
+              targetMuscles: 'Tüm Bacak ve Kalça',
+              description: 'Smith makinesi veya serbest bar ile squat.',
+              videoUrl: 'https://youtube.com/watch?v=aclHkVaku9U',
+              gifAsset: 'assets/moves/squat.gif',
+            ),
+            WMove(
+              id: 'le_l2',
+              name: 'Leg Extension',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Ön Bacak İzolasyon',
+              description: 'Leg extension makinesiyle quadriceps.',
+              videoUrl: 'https://youtube.com/watch?v=YyvSfVjQeL0',
+              gifAsset: 'assets/moves/leg_extension.gif',
+            ),
+            WMove(
+              id: 'hab_l2',
+              name: 'Hip Abduction Machine',
+              reps: '3 Set · 10-12 tekrar',
+              targetMuscles: 'Dış Bacak, Kalça',
+              description: 'Makinede bacakları dışarı doğru it.',
+              videoUrl: 'https://youtube.com/watch?v=YhIhFHAXlMc',
+              gifAsset: 'assets/moves/hip_abduction.gif',
+            ),
+            WMove(
+              id: 'had_l2',
+              name: 'Hip Adduction Machine',
+              reps: '3 Set · 10-12 tekrar',
+              targetMuscles: 'İç Bacak',
+              description: 'Makinede bacakları içe doğru sık.',
+              videoUrl: 'https://youtube.com/watch?v=K0KgfAoRBKc',
+              gifAsset: 'assets/moves/hip_adduction.gif',
+            ),
+            WMove(
+              id: 'cr_l2',
+              name: 'Calf Raise',
+              reps: '3 Set',
+              targetMuscles: 'Baldır Kasları',
+              description: 'Makine veya basamakta ayak parmak ucuna yüksel.',
+              videoUrl: 'https://youtube.com/watch?v=-M4-G8p1fCI',
+              gifAsset: 'assets/moves/calf_raise.gif',
+            ),
+          ],
+          3: [
+            WMove(
+              id: 'bsq_l3',
+              name: 'Barbell Squat',
+              reps: '3 Set · 6-8 tekrar',
+              targetMuscles: 'Tüm Bacak ve Kalça, Serbest Ağırlık',
+              description:
+                  'Barı omuzda taşıyarak derin squat. Gövde dik, topuklar yerde.',
+              videoUrl: 'https://youtube.com/watch?v=ultWZbUMPL8',
+              gifAsset: 'assets/moves/barbell_squat.gif',
+            ),
+            WMove(
+              id: 'le_l3',
+              name: 'Leg Extension',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Ön Bacak İzolasyon',
+              description: 'Leg extension makinesiyle quadriceps.',
+              videoUrl: 'https://youtube.com/watch?v=YyvSfVjQeL0',
+              gifAsset: 'assets/moves/leg_extension.gif',
+            ),
+            WMove(
+              id: 'hab_l3',
+              name: 'Hip Abduction Machine',
+              reps: '3 Set · 10-12 tekrar',
+              targetMuscles: 'Dış Bacak, Kalça',
+              description: 'Makinede bacakları dışarı it.',
+              videoUrl: 'https://youtube.com/watch?v=YhIhFHAXlMc',
+              gifAsset: 'assets/moves/hip_abduction.gif',
+            ),
+            WMove(
+              id: 'had_l3',
+              name: 'Hip Adduction Machine',
+              reps: '3 Set · 10-12 tekrar',
+              targetMuscles: 'İç Bacak',
+              description: 'Makinede bacakları içe doğru sık.',
+              videoUrl: 'https://youtube.com/watch?v=K0KgfAoRBKc',
+              gifAsset: 'assets/moves/hip_adduction.gif',
+            ),
+            WMove(
+              id: 'cr_l3',
+              name: 'Calf Raise',
+              reps: '3 Set',
+              targetMuscles: 'Baldır Kasları',
+              description: 'Makine veya basamakta ayak parmak ucuna yüksel.',
+              videoUrl: 'https://youtube.com/watch?v=-M4-G8p1fCI',
+              gifAsset: 'assets/moves/calf_raise.gif',
+            ),
+            WMove(
+              id: 'hkr_l3',
+              name: 'Hanging Knee Raise',
+              reps: 'Maks tekrar',
+              targetMuscles: 'Alt Karın',
+              description:
+                  'Bardan sarkat, dizleri göğse doğru çek. Sallanmadan kontrollü yap.',
+              videoUrl: 'https://youtube.com/watch?v=Pr1ieGZ5atk',
+              gifAsset: 'assets/moves/hanging_knee_raise.gif',
+            ),
+          ],
+          4: [
+            WMove(
+              id: 'bsq_l4',
+              name: 'Barbell Squat',
+              reps: '3 Set · 6-8 tekrar',
+              targetMuscles: 'Tüm Bacak ve Kalça',
+              description: 'Barı omuzda taşıyarak derin squat.',
+              videoUrl: 'https://youtube.com/watch?v=ultWZbUMPL8',
+              gifAsset: 'assets/moves/barbell_squat.gif',
+            ),
+            WMove(
+              id: 'le_l4',
+              name: 'Leg Extension',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Ön Bacak İzolasyon',
+              description: 'Leg extension makinesiyle quadriceps.',
+              videoUrl: 'https://youtube.com/watch?v=YyvSfVjQeL0',
+              gifAsset: 'assets/moves/leg_extension.gif',
+            ),
+            WMove(
+              id: 'hab_l4',
+              name: 'Hip Abduction Machine',
+              reps: '3 Set · 10-12 tekrar',
+              targetMuscles: 'Dış Bacak, Kalça',
+              description: 'Makinede bacakları dışarı it.',
+              videoUrl: 'https://youtube.com/watch?v=YhIhFHAXlMc',
+              gifAsset: 'assets/moves/hip_abduction.gif',
+            ),
+            WMove(
+              id: 'had_l4',
+              name: 'Hip Adduction Machine',
+              reps: '3 Set · 10-12 tekrar',
+              targetMuscles: 'İç Bacak',
+              description: 'Makinede bacakları içe doğru sık.',
+              videoUrl: 'https://youtube.com/watch?v=K0KgfAoRBKc',
+              gifAsset: 'assets/moves/hip_adduction.gif',
+            ),
+            WMove(
+              id: 'cr_l4',
+              name: 'Calf Raise',
+              reps: '3 Set',
+              targetMuscles: 'Baldır Kasları',
+              description: 'Makine veya basamakta ayak parmak ucuna yüksel.',
+              videoUrl: 'https://youtube.com/watch?v=-M4-G8p1fCI',
+              gifAsset: 'assets/moves/calf_raise.gif',
+            ),
+            WMove(
+              id: 'pbs_l4',
+              name: 'Pause Back Squat',
+              reps: 'Maks tekrar',
+              targetMuscles: 'Ön Bacak, Kalça, Güç Odaklı',
+              description:
+                  'Barbell squat ama dip noktada 2-3 sn bekle. Güç ve kontrol geliştirir.',
+              videoUrl: 'https://youtube.com/watch?v=R3MnLMtMQmM',
+              gifAsset: 'assets/moves/pause_squat.gif',
+            ),
+          ],
+          5: [
+            WMove(
+              id: 'bsq_l5',
+              name: 'Barbell Squat',
+              reps: '3 Set · 6-8 tekrar',
+              targetMuscles: 'Tüm Bacak ve Kalça',
+              description: 'Barı omuzda taşıyarak derin squat.',
+              videoUrl: 'https://youtube.com/watch?v=ultWZbUMPL8',
+              gifAsset: 'assets/moves/barbell_squat.gif',
+            ),
+            WMove(
+              id: 'le_l5',
+              name: 'Leg Extension',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Ön Bacak İzolasyon',
+              description: 'Leg extension makinesiyle quadriceps.',
+              videoUrl: 'https://youtube.com/watch?v=YyvSfVjQeL0',
+              gifAsset: 'assets/moves/leg_extension.gif',
+            ),
+            WMove(
+              id: 'hab_l5',
+              name: 'Hip Abduction Machine',
+              reps: '3 Set · 10-12 tekrar',
+              targetMuscles: 'Dış Bacak, Kalça',
+              description: 'Makinede bacakları dışarı it.',
+              videoUrl: 'https://youtube.com/watch?v=YhIhFHAXlMc',
+              gifAsset: 'assets/moves/hip_abduction.gif',
+            ),
+            WMove(
+              id: 'had_l5',
+              name: 'Hip Adduction Machine',
+              reps: '3 Set · 10-12 tekrar',
+              targetMuscles: 'İç Bacak',
+              description: 'Makinede bacakları içe doğru sık.',
+              videoUrl: 'https://youtube.com/watch?v=K0KgfAoRBKc',
+              gifAsset: 'assets/moves/hip_adduction.gif',
+            ),
+            WMove(
+              id: 'cr_l5',
+              name: 'Calf Raise',
+              reps: '3 Set',
+              targetMuscles: 'Baldır Kasları',
+              description: 'Makine veya basamakta ayak parmak ucuna yüksel.',
+              videoUrl: 'https://youtube.com/watch?v=-M4-G8p1fCI',
+              gifAsset: 'assets/moves/calf_raise.gif',
+            ),
+            WMove(
+              id: 'ss_l5',
+              name: 'Split Squat',
+              reps: '3 Set · 8-10 tekrar',
+              targetMuscles: 'Tek Bacak İzolasyon',
+              description:
+                  'Bir ayak arkada, öndeki bacakla tek taraflı squat yap. Her iki bacak için.',
+              videoUrl: 'https://youtube.com/watch?v=2C-uNgKwPLE',
+              gifAsset: 'assets/moves/split_squat.gif',
+            ),
+            WMove(
+              id: 'pbs_l5',
+              name: 'Pause Back Squat',
+              reps: '3 Set · 6-8 tekrar',
+              targetMuscles: 'Ön Bacak, Kalça, Güç Odaklı',
+              description:
+                  'Dip noktada 2-3 sn bekle. Güç ve kontrol geliştirir.',
+              videoUrl: 'https://youtube.com/watch?v=R3MnLMtMQmM',
+              gifAsset: 'assets/moves/pause_squat.gif',
+            ),
+          ],
+        },
       ),
     ],
   ),
@@ -782,7 +2637,7 @@ class _WorkoutsTabState extends State<WorkoutsTab>
   }
 
   void _nextMove() {
-    final moves = _sub!.moves;
+    final moves = _sub!.movesForLevel(_diff!.level);
     if (_activeIdx >= moves.length - 1) {
       _stopwatch.stop();
       _chronoTimer?.cancel();
@@ -833,8 +2688,7 @@ class _WorkoutsTabState extends State<WorkoutsTab>
 
   String _chronoStr() {
     final e = _stopwatch.elapsed;
-    return '${e.inMinutes.remainder(60).toString().padLeft(2, '0')}:'
-        '${e.inSeconds.remainder(60).toString().padLeft(2, '0')}';
+    return '${e.inMinutes.remainder(60).toString().padLeft(2, '0')}:${e.inSeconds.remainder(60).toString().padLeft(2, '0')}';
   }
 
   @override
@@ -845,7 +2699,6 @@ class _WorkoutsTabState extends State<WorkoutsTab>
         fit: StackFit.expand,
         children: [
           Image.asset('assets/images/workout_bg.png', fit: BoxFit.cover),
-
           Container(color: Colors.black.withValues(alpha: 0.58)),
           SafeArea(
             child: AnimatedSwitcher(
@@ -1141,7 +2994,7 @@ class _SubCatTileState extends State<_SubCatTile> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${widget.sub.moves.length} hareket',
+                      '${widget.sub.movesForLevel(1).length}+ hareket',
                       style: GoogleFonts.dmSans(fontSize: 11, color: _C.muted),
                     ),
                   ],
@@ -1203,6 +3056,7 @@ class _DifficultyScreenState extends State<_DifficultyScreen> {
   @override
   Widget build(BuildContext context) {
     final diff = _difficulties[_sel];
+    final isStandardHome = widget.sub.id.startsWith('fh_');
     return Column(
       children: [
         _TopBar(
@@ -1212,8 +3066,6 @@ class _DifficultyScreenState extends State<_DifficultyScreen> {
           emoji: widget.sub.emoji,
         ),
         const SizedBox(height: 20),
-
-        // Seviye balonları
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: Row(
@@ -1262,16 +3114,13 @@ class _DifficultyScreenState extends State<_DifficultyScreen> {
             }),
           ),
         ),
-
         const SizedBox(height: 20),
-
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
             child: _FrostCard(
               child: Column(
                 children: [
-                  // Rozet
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
@@ -1296,10 +3145,14 @@ class _DifficultyScreenState extends State<_DifficultyScreen> {
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      _DiffStat('Set', '${diff.sets}', Icons.repeat_rounded),
+                      _DiffStat(
+                        'Set',
+                        isStandardHome ? '${diff.sets}' : 'Değişken',
+                        Icons.repeat_rounded,
+                      ),
                       _DiffStat(
                         'Dinlenme',
-                        '${diff.restSeconds} sn',
+                        isStandardHome ? '${diff.restSeconds} sn' : 'Kişisel',
                         Icons.timer_outlined,
                       ),
                       _DiffStat('Tür', diff.movesType, Icons.bolt_rounded),
@@ -1320,44 +3173,48 @@ class _DifficultyScreenState extends State<_DifficultyScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  ...widget.sub.moves.map(
-                    (m) => Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        children: [
-                          Text(
-                            '•',
-                            style: TextStyle(color: _cols[_sel], fontSize: 14),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              m.name,
-                              style: GoogleFonts.dmSans(
-                                fontSize: 12,
-                                color: _C.textLight,
+                  ...widget.sub
+                      .movesForLevel(_sel + 1)
+                      .map(
+                        (m) => Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Row(
+                            children: [
+                              Text(
+                                '•',
+                                style: TextStyle(
+                                  color: _cols[_sel],
+                                  fontSize: 14,
+                                ),
                               ),
-                            ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  m.name,
+                                  style: GoogleFonts.dmSans(
+                                    fontSize: 12,
+                                    color: _C.textLight,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                m.targetMuscles,
+                                style: GoogleFonts.dmSans(
+                                  fontSize: 9.5,
+                                  color: _C.muted,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
                           ),
-                          Text(
-                            m.targetMuscles,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 9.5,
-                              color: _C.muted,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
                 ],
               ),
             ),
           ),
         ),
-
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 6, 18, 20),
           child: _PrimaryBtn(
@@ -1428,9 +3285,9 @@ class _ActiveScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final moves = sub.movesForLevel(diff.level);
     return Column(
       children: [
-        // Üst bar + kronometre
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
           child: Row(
@@ -1468,7 +3325,6 @@ class _ActiveScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              // Kronometre
               GestureDetector(
                 onTap: onToggleChrono,
                 child: AnimatedBuilder(
@@ -1514,52 +3370,42 @@ class _ActiveScreen extends StatelessWidget {
             ],
           ),
         ),
-
         const SizedBox(height: 10),
-
-        // İlerleme çubuğu
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
-              value: (activeIdx + 1) / sub.moves.length,
+              value: (activeIdx + 1) / moves.length,
               minHeight: 4,
               backgroundColor: Colors.white.withValues(alpha: 0.10),
               valueColor: const AlwaysStoppedAnimation<Color>(_C.willow),
             ),
           ),
         ),
-
         const SizedBox(height: 10),
-
-        // Hareket listesi
         Expanded(
           child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
-            itemCount: sub.moves.length,
+            itemCount: moves.length,
             separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (ctx, i) {
-              final move = sub.moves[i];
-              final active = i == activeIdx && !isResting;
-              final done = i < activeIdx;
+              final move = moves[i];
               return _MoveTile(
                 move: move,
-                active: active,
-                done: done,
+                active: i == activeIdx && !isResting,
+                done: i < activeIdx,
                 sets: diff.sets,
                 onTap: () => _showModal(ctx, move),
               );
             },
           ),
         ),
-
-        // Alt bar
         _BottomBar(
           isResting: isResting,
           restRemain: restRemain,
           restTotal: diff.restSeconds,
-          isLast: activeIdx >= sub.moves.length - 1,
+          isLast: activeIdx >= moves.length - 1,
           onNext: onNext,
           onSkip: onSkipRest,
         ),
@@ -1625,7 +3471,6 @@ class _MoveTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Görsel / GIF alanı
             Container(
               width: 60,
               height: 60,
@@ -1634,15 +3479,29 @@ class _MoveTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: _C.cardBorder),
               ),
-              // TODO: Image.asset(move.gifAsset, fit:BoxFit.cover)
-              child: Center(
-                child: Icon(
-                  done
-                      ? Icons.check_circle_rounded
-                      : Icons.fitness_center_rounded,
-                  color: done ? _C.willow : _C.muted,
-                  size: 28,
-                ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(11),
+                child: done
+                    ? const Center(
+                        child: Icon(
+                          Icons.check_circle_rounded,
+                          color: _C.willow,
+                          size: 28,
+                        ),
+                      )
+                    : Image.asset(
+                        move.gifAsset,
+                        fit: BoxFit.cover,
+                        width: 60,
+                        height: 60,
+                        errorBuilder: (_, __, ___) => const Center(
+                          child: Icon(
+                            Icons.fitness_center_rounded,
+                            color: _C.muted,
+                            size: 28,
+                          ),
+                        ),
+                      ),
               ),
             ),
             const SizedBox(width: 12),
@@ -1666,7 +3525,11 @@ class _MoveTile extends StatelessWidget {
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      _MiniTag('${sets} set'),
+                      _MiniTag(
+                        move.reps.toLowerCase().contains('set')
+                            ? move.reps
+                            : '${sets} Set · ${move.reps}',
+                      ),
                       const SizedBox(width: 6),
                       _MiniTag('Detay', accent: true),
                     ],
@@ -1913,8 +3776,6 @@ class _MoveModal extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-
-            // Büyük animasyon alanı
             Container(
               width: double.infinity,
               height: 180,
@@ -1923,33 +3784,40 @@ class _MoveModal extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: _C.cardBorder),
               ),
-              // TODO: Image.asset(move.gifAsset, fit:BoxFit.contain)
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.fitness_center_rounded,
-                    size: 48,
-                    color: _C.muted,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(19),
+                child: Image.asset(
+                  move.gifAsset,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.fitness_center_rounded,
+                        size: 48,
+                        color: _C.muted,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Animasyon / GIF buraya',
+                        style: GoogleFonts.dmSans(
+                          fontSize: 11,
+                          color: _C.muted,
+                        ),
+                      ),
+                      Text(
+                        move.gifAsset,
+                        style: GoogleFonts.dmSans(
+                          fontSize: 9,
+                          color: _C.muted.withValues(alpha: 0.60),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Animasyon / GIF buraya',
-                    style: GoogleFonts.dmSans(fontSize: 11, color: _C.muted),
-                  ),
-                  Text(
-                    move.gifAsset,
-                    style: GoogleFonts.dmSans(
-                      fontSize: 9,
-                      color: _C.muted.withValues(alpha: 0.60),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-
             const SizedBox(height: 18),
-
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1985,24 +3853,33 @@ class _MoveModal extends StatelessWidget {
                           ),
                         ],
                       ),
+                      if (move.reps.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        _MiniTag(move.reps, accent: true),
+                      ],
                     ],
                   ),
                 ),
-                // YouTube video butonu
                 GestureDetector(
-                  onTap: () {
-                    // TODO: launchUrl(Uri.parse(move.videoUrl));
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        backgroundColor: const Color(0xFF1E1535),
-                        content: Text(
-                          'Video açılıyor…',
-                          style: GoogleFonts.dmSans(color: _C.textLight),
+                  onTap: () async {
+                    if (move.videoUrl.isEmpty) return;
+                    final uri = Uri.parse(move.videoUrl);
+                    if (await canLaunchUrl(uri)) {
+                      await launchUrl(
+                        uri,
+                        mode: LaunchMode.externalApplication,
+                      );
+                    } else if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          backgroundColor: const Color(0xFF1E1535),
+                          content: Text(
+                            'Video açılamadı',
+                            style: GoogleFonts.dmSans(color: _C.textLight),
+                          ),
                         ),
-                        duration: const Duration(seconds: 2),
-                      ),
-                    );
+                      );
+                    }
                   },
                   child: Container(
                     width: 46,
@@ -2028,11 +3905,9 @@ class _MoveModal extends StatelessWidget {
                 ),
               ],
             ),
-
             const SizedBox(height: 14),
             Divider(color: _C.cardBorder, height: 1),
             const SizedBox(height: 12),
-
             Text(
               move.description,
               style: GoogleFonts.dmSans(
@@ -2041,7 +3916,6 @@ class _MoveModal extends StatelessWidget {
                 height: 1.6,
               ),
             ),
-
             const SizedBox(height: 20),
             _PrimaryBtn(
               label: 'Kapat',
@@ -2078,7 +3952,6 @@ class _CompleteScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        // TODO: Lottie.asset('assets/lottie/confetti.json', controller:confetti)
         Positioned.fill(
           child: IgnorePointer(
             child: AnimatedBuilder(
@@ -2089,7 +3962,6 @@ class _CompleteScreen extends StatelessWidget {
             ),
           ),
         ),
-
         Center(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -2118,7 +3990,6 @@ class _CompleteScreen extends StatelessWidget {
                     height: 56,
                   ),
                 ),
-
                 const SizedBox(height: 24),
                 Text(
                   'Harika iş!',
@@ -2139,7 +4010,6 @@ class _CompleteScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 28),
-
                 _FrostCard(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -2152,7 +4022,6 @@ class _CompleteScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-
                 const SizedBox(height: 28),
                 _PrimaryBtn(
                   label: 'Ana Sayfaya Dön',
@@ -2192,7 +4061,7 @@ Widget _CStat(String label, String val, IconData icon) {
   );
 }
 
-// ─── Konfeti painter (Lottie yokken) ─────────────────────────────────────────
+// ─── Konfeti painter ─────────────────────────────────────────────────────────
 class _ConfettiPainter extends CustomPainter {
   final double progress;
   _ConfettiPainter({required this.progress});
@@ -2246,7 +4115,9 @@ class _FrostCard extends StatelessWidget {
     padding: padding,
     decoration: BoxDecoration(
       gradient: gradient,
-      color: gradient == null ? Colors.white.withValues(alpha: 0.22) : null,
+      color: gradient == null
+          ? Colors.white.withValues(alpha: 0.22)
+          : null, // ← senin tasarım değişikliğin
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: _C.cardBorder),
       boxShadow: [
