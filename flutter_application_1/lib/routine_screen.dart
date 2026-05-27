@@ -9,6 +9,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 // ── Renk paleti (profile_screen ile aynı) ─────────────────────────────────
 class _C {
@@ -437,7 +438,7 @@ class _RoutineScreenState extends State<RoutineScreen>
             style: GoogleFonts.nunito(fontSize: 13, color: _C.muted),
           ),
           const SizedBox(height: 14),
-          // Vita AI banner
+          // Vita AI banner with Test Button
           _FrostCard(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
@@ -479,24 +480,27 @@ class _RoutineScreenState extends State<RoutineScreen>
                     ],
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _C.willow.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: _C.willow.withValues(alpha: 0.40),
+                GestureDetector(
+                  onTap: generateWeeklyRoutine,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
                     ),
-                  ),
-                  child: Text(
-                    'Aktif',
-                    style: GoogleFonts.nunito(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: _C.willow,
+                    decoration: BoxDecoration(
+                      color: _C.willow.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: _C.willow.withValues(alpha: 0.40),
+                      ),
+                    ),
+                    child: Text(
+                      'Test Çalıştır',
+                      style: GoogleFonts.nunito(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: _C.willow,
+                      ),
                     ),
                   ),
                 ),
@@ -801,6 +805,32 @@ class _RoutineScreenState extends State<RoutineScreen>
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
     );
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Supabase AI - Haftalık Rutin Üretme Fonksiyonu
+  // ─────────────────────────────────────────────────────────────────────────
+  Future<void> generateWeeklyRoutine() async {
+    try {
+      print("🧠 ProLife AI çalışıyor, veriler analiz ediliyor...");
+
+      // Supabase Edge Function'a istek atıyoruz
+      final response = await Supabase.instance.client.functions.invoke(
+        'weekly-routine-generator',
+        body: {'targetWeek': 'bu_hafta'}, // İsteğe bağlı parametre gönderebiliriz
+      );
+
+      // Başarılı olursa Gemini'nin hazırladığı planı konsola yazdırıyoruz
+      print("✅ AI Yanıtı Başarıyla Alındı!");
+      print("--------------------------------------------------");
+      print(response.data['plan']);
+      print("--------------------------------------------------");
+
+    } on FunctionException catch (e) {
+      print("❌ Supabase Fonksiyon Hatası: $e");
+    } catch (e) {
+      print("❌ Beklenmeyen Hata: $e");
+    }
   }
 }
 

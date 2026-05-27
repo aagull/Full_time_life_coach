@@ -2,11 +2,30 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'registration_steps.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../services/auth_service.dart';
 
-void main() {
+
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: '.env');
+
+  final supabaseUrl = dotenv.env['SUPABASE_URL'] ?? '';
+  final supabaseAnonKey = dotenv.env['SUPABASE_ANON_KEY'] ?? '';
+
+  if (supabaseUrl.isEmpty || supabaseAnonKey.isEmpty) {
+    throw Exception('SUPABASE_URL veya SUPABASE_ANON_KEY .env dosyasında bulunamadı.');
+  }
+
+  await Supabase.initialize(
+    url: supabaseUrl,
+    anonKey: supabaseAnonKey,
+  );
+
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -16,6 +35,8 @@ void main() {
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(const ProlifeApp());
 }
+
+
 
 // ─────────────────────────────────────────────
 // THEME COLORS
@@ -1075,6 +1096,8 @@ class _AuthSheetState extends State<_AuthSheet> {
     _lang = widget.lang;
   }
 
+  final AuthService _authService = AuthService();
+
   @override
   void dispose() {
     _nameCtrl.dispose();
@@ -1217,6 +1240,7 @@ class _AuthSheetState extends State<_AuthSheet> {
                     child: _SocialButton(
                       label: t('google'),
                       svgAsset: 'assets/icons/ic_google.svg',
+                      onTap: _handleGoogleSignIn,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -1224,6 +1248,7 @@ class _AuthSheetState extends State<_AuthSheet> {
                     child: _SocialButton(
                       label: t('apple'),
                       svgAsset: 'assets/icons/ic_apple.svg',
+                      onTap: () {},
                     ),
                   ),
                 ],
@@ -1265,7 +1290,7 @@ class _AuthSheetState extends State<_AuthSheet> {
     );
   }
 
-  void _handleSubmit() {
+  void _handleSubmit() async {
     final email = _emailCtrl.text.trim();
     final pass = _passCtrl.text.trim();
     final name = _nameCtrl.text.trim();
@@ -1289,12 +1314,69 @@ class _AuthSheetState extends State<_AuthSheet> {
       return;
     }
 
-    if (_isLogin) {
-      // TODO: Flask login API
+    try {
+      if (_isLogin) {
+        await _authService.signInWithEmail(email: email, password: pass);
+        final firstName = _authService.currentUser?.userMetadata?['given_name'] ??
+            email.split('@').first;
+        Navigator.pop(context);
+        widget.onRegisterSuccess(firstName);
+      } else {
+        final nameParts = name.split(' ');
+        final firstName = nameParts.first;
+        final lastName = nameParts.length > 1 ? nameParts.sublist(1).join(' ') : '';
+
+        await _authService.signUpWithEmail(
+          email: email,
+          password: pass,
+          firstName: firstName,
+          lastName: lastName,
+        );
+
+        Navigator.pop(context);
+        widget.onRegisterSuccess(firstName);
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _lang == 'tr'
+                ? 'Giriş sırasında bir hata oluştu: $e'
+                : 'Authentication error: $e',
+            style: GoogleFonts.nunito(color: AppColors.bg),
+          ),
+          backgroundColor: AppColors.accent,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    try {
+      await _authService.signInWithGoogle();
+      final firstName = _authService.currentUser?.userMetadata?['given_name'] ?? '';
       Navigator.pop(context);
-    } else {
-      // TODO: Flask register API → sonra steps ekranına geç
-      widget.onRegisterSuccess(name);
+      widget.onRegisterSuccess(firstName);
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _lang == 'tr'
+                ? 'Google ile giriş yapılamadı: $e'
+                : 'Google sign-in failed: $e',
+            style: GoogleFonts.nunito(color: AppColors.bg),
+          ),
+          backgroundColor: AppColors.accent,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
     }
   }
 }
@@ -1387,12 +1469,17 @@ class _InputField extends StatelessWidget {
 class _SocialButton extends StatelessWidget {
   final String label;
   final String svgAsset;
-  const _SocialButton({required this.label, required this.svgAsset});
+  final VoidCallback? onTap;
+  const _SocialButton({
+    required this.label,
+    required this.svgAsset,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {},
+      onTap: onTap,
       child: Container(
         height: 48,
         decoration: BoxDecoration(
@@ -1423,4 +1510,3 @@ class _SocialButton extends StatelessWidget {
   }
 }
 
-// ─── PLACEHOLDER: Ana Sayfa (Sonra değiştirilecek) ──────────

@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:video_player/video_player.dart';
 
 // ─── Renk Paleti ─────────────────────────────────────────────────────────────
 class _C {
@@ -52,6 +53,7 @@ class WSubCategory {
 
 class WMove {
   final String id, name, targetMuscles, description, videoUrl, gifAsset;
+  final String muscleAsset;
   final String reps;
   const WMove({
     required this.id,
@@ -60,6 +62,7 @@ class WMove {
     required this.description,
     required this.videoUrl,
     required this.gifAsset,
+    this.muscleAsset = '',
     this.reps = '',
   });
 }
@@ -137,7 +140,8 @@ const _kCategories = [
               description:
                   'Ayakta dur, aynı anda kolları ve bacakları açıp kapat. Ritmik ve hızlı yap.',
               videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
-              gifAsset: 'assets/moves/jumping_jack.gif',
+              gifAsset: 'assets/moves/Yildiz.mp4',
+              muscleAsset: 'assets/muscles/chestpres.png',
             ),
             WMove(
               id: 'incline1',
@@ -147,7 +151,7 @@ const _kCategories = [
               description:
                   'Elleri yüksek bir yüzeye koy (sandalye, sehpa). Gövde eğimli şınav yap.',
               videoUrl: 'https://youtube.com/watch?v=cfns5QLCVMU',
-              gifAsset: 'assets/moves/incline_pushup.gif',
+              gifAsset: 'assets/moves/incline_push.mp4',
             ),
             WMove(
               id: 'boks1',
@@ -157,7 +161,7 @@ const _kCategories = [
               description:
                   'Normal şınav pozisyonu, ama eller birbirine daha yakın. Triceps ağırlıklı çalışır.',
               videoUrl: 'https://youtube.com/watch?v=J0DXZ_RJmQo',
-              gifAsset: 'assets/moves/diamond_pushup.gif',
+              gifAsset: 'assets/moves/boks.mp4',
             ),
             WMove(
               id: 'sinav1',
@@ -167,7 +171,7 @@ const _kCategories = [
               description:
                   'Elleri omuz genişliğinde, vücudu düz tutarak göğsü yere indirip kaldır.',
               videoUrl: 'https://youtube.com/watch?v=IODxDxX7oi4',
-              gifAsset: 'assets/moves/pushup.gif',
+              gifAsset: 'assets/moves/Push.mp4',
             ),
             WMove(
               id: 'kobra_ug1',
@@ -177,7 +181,7 @@ const _kCategories = [
               description:
                   'Yüz üstü yat, elleri göğüs yanına koy ve üst gövdeyi yavaşça kaldır.',
               videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
-              gifAsset: 'assets/moves/cobra_stretch.gif',
+              gifAsset: 'assets/moves/cobraa.mp4',
             ),
             WMove(
               id: 'cocuk_ug1',
@@ -187,7 +191,7 @@ const _kCategories = [
               description:
                   'Diz üstü çök, gövdeni öne eğerek elleri uzat. Alnı yere değdir.',
               videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
-              gifAsset: 'assets/moves/child_pose.gif',
+              gifAsset: 'assets/moves/Child.mp4',
             ),
           ],
           2: [
@@ -199,7 +203,7 @@ const _kCategories = [
               description:
                   'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
               videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
-              gifAsset: 'assets/moves/jumping_jack.gif',
+              gifAsset: 'assets/moves/Yildiz.mp4',
             ),
             WMove(
               id: 'incline2',
@@ -209,7 +213,7 @@ const _kCategories = [
               description:
                   'Elleri yüksek bir yüzeye koy. Gövde eğimli şınav yap.',
               videoUrl: 'https://youtube.com/watch?v=cfns5QLCVMU',
-              gifAsset: 'assets/moves/incline_pushup.gif',
+              gifAsset: 'assets/moves/incline_push.mp4',
             ),
             WMove(
               id: 'sinav2',
@@ -219,7 +223,7 @@ const _kCategories = [
               description:
                   'Elleri omuz genişliğinde, vücudu düz tutarak göğsü yere indirip kaldır.',
               videoUrl: 'https://youtube.com/watch?v=IODxDxX7oi4',
-              gifAsset: 'assets/moves/pushup.gif',
+              gifAsset: 'assets/moves/Push.mp4',
             ),
             WMove(
               id: 'wide2',
@@ -229,7 +233,7 @@ const _kCategories = [
               description:
                   'Elleri omuzdan geniş açarak yapılan şınav. Dış göğsü daha fazla çalıştırır.',
               videoUrl: 'https://youtube.com/watch?v=kBlxsmqMkrw',
-              gifAsset: 'assets/moves/wide_pushup.gif',
+              gifAsset: 'assets/moves/Push.mp4',
             ),
             WMove(
               id: 'kobra_ug2',
@@ -239,7 +243,7 @@ const _kCategories = [
               description:
                   'Yüz üstü yat, elleri göğüs yanına koy ve üst gövdeyi yavaşça kaldır.',
               videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
-              gifAsset: 'assets/moves/cobra_stretch.gif',
+              gifAsset: 'assets/moves/cobraa.mp4',
             ),
             WMove(
               id: 'cocuk_ug2',
@@ -248,7 +252,7 @@ const _kCategories = [
               targetMuscles: 'Sırt Esnetme',
               description: 'Diz üstü çök, gövdeni öne eğerek elleri uzat.',
               videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
-              gifAsset: 'assets/moves/child_pose.gif',
+              gifAsset: 'assets/moves/Child.mp4',
             ),
           ],
           3: [
@@ -260,7 +264,7 @@ const _kCategories = [
               description:
                   'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
               videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
-              gifAsset: 'assets/moves/jumping_jack.gif',
+              gifAsset: 'assets/moves/Yildiz.mp4',
             ),
             WMove(
               id: 'sinav3',
@@ -270,7 +274,7 @@ const _kCategories = [
               description:
                   'Elleri omuz genişliğinde, vücudu düz tutarak göğsü yere indirip kaldır.',
               videoUrl: 'https://youtube.com/watch?v=IODxDxX7oi4',
-              gifAsset: 'assets/moves/pushup.gif',
+              gifAsset: 'assets/moves/Push.mp4',
             ),
             WMove(
               id: 'incline3',
@@ -280,7 +284,7 @@ const _kCategories = [
               description:
                   'Elleri yüksek bir yüzeye koy. Gövde eğimli şınav yap.',
               videoUrl: 'https://youtube.com/watch?v=cfns5QLCVMU',
-              gifAsset: 'assets/moves/incline_pushup.gif',
+              gifAsset: 'assets/moves/incline_push.mp4',
             ),
             WMove(
               id: 'decline3',
@@ -290,7 +294,7 @@ const _kCategories = [
               description:
                   'Ayakları yüksek yüzeyde, eller yerde. Üst göğsü hedefler.',
               videoUrl: 'https://youtube.com/watch?v=SKPab2YC8BE',
-              gifAsset: 'assets/moves/decline_pushup.gif',
+              gifAsset: 'assets/moves/decline.mp4',
             ),
             WMove(
               id: 'wide3',
@@ -299,7 +303,7 @@ const _kCategories = [
               targetMuscles: 'Dış Göğüs',
               description: 'Elleri omuzdan geniş açarak yapılan şınav.',
               videoUrl: 'https://youtube.com/watch?v=kBlxsmqMkrw',
-              gifAsset: 'assets/moves/wide_pushup.gif',
+              gifAsset: 'assets/moves/Push.mp4',
             ),
             WMove(
               id: 'kobra_ug3',
@@ -308,7 +312,7 @@ const _kCategories = [
               targetMuscles: 'Karın ve Göğüs Esnetme',
               description: 'Yüz üstü yat, üst gövdeyi yavaşça kaldır.',
               videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
-              gifAsset: 'assets/moves/cobra_stretch.gif',
+              gifAsset: 'assets/moves/cobraa.mp4',
             ),
             WMove(
               id: 'cocuk_ug3',
@@ -317,7 +321,7 @@ const _kCategories = [
               targetMuscles: 'Sırt Esnetme',
               description: 'Diz üstü çök, gövdeni öne eğerek elleri uzat.',
               videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
-              gifAsset: 'assets/moves/child_pose.gif',
+              gifAsset: 'assets/moves/Child.mp4',
             ),
           ],
           4: [
@@ -329,7 +333,7 @@ const _kCategories = [
               description:
                   'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
               videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
-              gifAsset: 'assets/moves/jumping_jack.gif',
+              gifAsset: 'assets/moves/Yildiz.mp4',
             ),
             WMove(
               id: 'sinav4',
@@ -339,7 +343,7 @@ const _kCategories = [
               description:
                   'Elleri omuz genişliğinde, vücudu düz tutarak göğsü yere indirip kaldır.',
               videoUrl: 'https://youtube.com/watch?v=IODxDxX7oi4',
-              gifAsset: 'assets/moves/pushup.gif',
+              gifAsset: 'assets/moves/Push.mp4',
             ),
             WMove(
               id: 'incline4',
@@ -349,7 +353,7 @@ const _kCategories = [
               description:
                   'Elleri yüksek bir yüzeye koy. Gövde eğimli şınav yap.',
               videoUrl: 'https://youtube.com/watch?v=cfns5QLCVMU',
-              gifAsset: 'assets/moves/incline_pushup.gif',
+              gifAsset: 'assets/moves/incline_push.mp4',
             ),
             WMove(
               id: 'decline4',
@@ -359,7 +363,7 @@ const _kCategories = [
               description:
                   'Ayakları yüksek yüzeyde, eller yerde. Üst göğsü hedefler.',
               videoUrl: 'https://youtube.com/watch?v=SKPab2YC8BE',
-              gifAsset: 'assets/moves/decline_pushup.gif',
+              gifAsset: 'assets/moves/decline.mp4',
             ),
             WMove(
               id: 'wide4',
@@ -368,7 +372,7 @@ const _kCategories = [
               targetMuscles: 'Dış Göğüs',
               description: 'Elleri omuzdan geniş açarak yapılan şınav.',
               videoUrl: 'https://youtube.com/watch?v=kBlxsmqMkrw',
-              gifAsset: 'assets/moves/wide_pushup.gif',
+              gifAsset: 'assets/moves/Push.mp4',
             ),
             WMove(
               id: 'jump4',
@@ -378,7 +382,7 @@ const _kCategories = [
               description:
                   'Normal şınav yap, yukarı iterken ellerini yerden kaldır. Yumuşak in.',
               videoUrl: 'https://youtube.com/watch?v=N-8e4NMSmAo',
-              gifAsset: 'assets/moves/clap_pushup.gif',
+              gifAsset: 'assets/moves/expp.mp4',
             ),
             WMove(
               id: 'kobra_ug4',
@@ -387,7 +391,7 @@ const _kCategories = [
               targetMuscles: 'Karın ve Göğüs Esnetme',
               description: 'Yüz üstü yat, üst gövdeyi yavaşça kaldır.',
               videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
-              gifAsset: 'assets/moves/cobra_stretch.gif',
+              gifAsset: 'assets/moves/cobraa.mp4',
             ),
             WMove(
               id: 'cocuk_ug4',
@@ -396,7 +400,7 @@ const _kCategories = [
               targetMuscles: 'Sırt Esnetme',
               description: 'Diz üstü çök, gövdeni öne eğerek elleri uzat.',
               videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
-              gifAsset: 'assets/moves/child_pose.gif',
+              gifAsset: 'assets/moves/Child.mp4',
             ),
           ],
           5: [
@@ -408,7 +412,7 @@ const _kCategories = [
               description:
                   'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
               videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
-              gifAsset: 'assets/moves/jumping_jack.gif',
+              gifAsset: 'assets/moves/Yildiz.mp4',
             ),
             WMove(
               id: 'sinav5',
@@ -418,7 +422,7 @@ const _kCategories = [
               description:
                   'Elleri omuz genişliğinde, vücudu düz tutarak göğsü yere indirip kaldır.',
               videoUrl: 'https://youtube.com/watch?v=IODxDxX7oi4',
-              gifAsset: 'assets/moves/pushup.gif',
+              gifAsset: 'assets/moves/Push.mp4',
             ),
             WMove(
               id: 'incline5',
@@ -428,7 +432,7 @@ const _kCategories = [
               description:
                   'Elleri yüksek bir yüzeye koy. Gövde eğimli şınav yap.',
               videoUrl: 'https://youtube.com/watch?v=cfns5QLCVMU',
-              gifAsset: 'assets/moves/incline_pushup.gif',
+              gifAsset: 'assets/moves/incline_push.mp4',
             ),
             WMove(
               id: 'decline5',
@@ -438,7 +442,7 @@ const _kCategories = [
               description:
                   'Ayakları yüksek yüzeyde, eller yerde. Üst göğsü hedefler.',
               videoUrl: 'https://youtube.com/watch?v=SKPab2YC8BE',
-              gifAsset: 'assets/moves/decline_pushup.gif',
+              gifAsset: 'assets/moves/decline.mp4',
             ),
             WMove(
               id: 'wide5',
@@ -447,7 +451,7 @@ const _kCategories = [
               targetMuscles: 'Dış Göğüs',
               description: 'Elleri omuzdan geniş açarak yapılan şınav.',
               videoUrl: 'https://youtube.com/watch?v=kBlxsmqMkrw',
-              gifAsset: 'assets/moves/wide_pushup.gif',
+              gifAsset: 'assets/moves/Push.mp4',
             ),
             WMove(
               id: 'jump5',
@@ -457,7 +461,7 @@ const _kCategories = [
               description:
                   'Normal şınav yap, yukarı iterken ellerini yerden kaldır.',
               videoUrl: 'https://youtube.com/watch?v=N-8e4NMSmAo',
-              gifAsset: 'assets/moves/clap_pushup.gif',
+              gifAsset: 'assets/moves/expp.mp4',
             ),
             WMove(
               id: 'kobra_ug5',
@@ -466,7 +470,7 @@ const _kCategories = [
               targetMuscles: 'Karın ve Göğüs Esnetme',
               description: 'Yüz üstü yat, üst gövdeyi yavaşça kaldır.',
               videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
-              gifAsset: 'assets/moves/cobra_stretch.gif',
+              gifAsset: 'assets/moves/cobraa.mp4',
             ),
             WMove(
               id: 'cocuk_ug5',
@@ -475,7 +479,7 @@ const _kCategories = [
               targetMuscles: 'Sırt Esnetme',
               description: 'Diz üstü çök, gövdeni öne eğerek elleri uzat.',
               videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
-              gifAsset: 'assets/moves/child_pose.gif',
+              gifAsset: 'assets/moves/Child.mp4',
             ),
           ],
         },
@@ -495,7 +499,7 @@ const _kCategories = [
               description:
                   'Yerinde koş, dizlerini her adımda kalça hizasına kadar kaldır. Hızlı ve ritmik yap.',
               videoUrl: 'https://youtube.com/watch?v=8opcQdC-V-U',
-              gifAsset: 'assets/moves/high_knees.gif',
+              gifAsset: 'assets/moves/Hknee.mp4',
             ),
             WMove(
               id: 'squat1',
@@ -505,7 +509,7 @@ const _kCategories = [
               description:
                   'Ayaklar omuz genişliğinde, dizler ayak ucunu geçmeden çömel. Sırt dik, topuklar yerde.',
               videoUrl: 'https://youtube.com/watch?v=aclHkVaku9U',
-              gifAsset: 'assets/moves/squat.gif',
+              gifAsset: 'assets/moves/Squat.mp4',
             ),
             WMove(
               id: 'yanacma1',
@@ -515,7 +519,7 @@ const _kCategories = [
               description:
                   'Yan yat, üst bacağı düz tutarak yukarı kaldır ve kontrollü indir.',
               videoUrl: 'https://youtube.com/watch?v=OuMNKmUKlZA',
-              gifAsset: 'assets/moves/side_leg_raise.gif',
+              gifAsset: 'assets/moves/Yanbacak.mp4',
             ),
             WMove(
               id: 'yanhamle1',
@@ -525,7 +529,7 @@ const _kCategories = [
               description:
                   'Yana büyük adım at, o taraftaki dizi bükerek çömel. Öbür bacak düz kalır.',
               videoUrl: 'https://youtube.com/watch?v=gwWv7aPcD88',
-              gifAsset: 'assets/moves/side_lunge.gif',
+              gifAsset: 'assets/moves/side_lunge.mp4',
             ),
             WMove(
               id: 'kobra1',
@@ -535,7 +539,7 @@ const _kCategories = [
               description:
                   'Yüz üstü yat, elleri göğüs yanına koy ve üst gövdeyi yavaşça kaldır.',
               videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
-              gifAsset: 'assets/moves/cobra_stretch.gif',
+              gifAsset: 'assets/moves/cobraa.mp4',
             ),
             WMove(
               id: 'cocuk1',
@@ -545,7 +549,7 @@ const _kCategories = [
               description:
                   'Diz üstü çök, gövdeni öne eğerek elleri uzat. Alnı yere değdir.',
               videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
-              gifAsset: 'assets/moves/child_pose.gif',
+              gifAsset: 'assets/moves/Child.mp4',
             ),
           ],
           2: [
@@ -557,7 +561,7 @@ const _kCategories = [
               description:
                   'Yerinde koş, dizlerini her adımda kalça hizasına kadar kaldır.',
               videoUrl: 'https://youtube.com/watch?v=8opcQdC-V-U',
-              gifAsset: 'assets/moves/high_knees.gif',
+              gifAsset: 'assets/moves/Hknee.mp4',
             ),
             WMove(
               id: 'squat2',
@@ -567,7 +571,7 @@ const _kCategories = [
               description:
                   'Ayaklar omuz genişliğinde çömel. Sırt dik, topuklar yerde.',
               videoUrl: 'https://youtube.com/watch?v=aclHkVaku9U',
-              gifAsset: 'assets/moves/squat.gif',
+              gifAsset: 'assets/moves/Squat.mp4',
             ),
             WMove(
               id: 'yanacma2',
@@ -577,7 +581,7 @@ const _kCategories = [
               description:
                   'Yan yat, üst bacağı düz tutarak yukarı kaldır ve kontrollü indir.',
               videoUrl: 'https://youtube.com/watch?v=OuMNKmUKlZA',
-              gifAsset: 'assets/moves/side_leg_raise.gif',
+              gifAsset: 'assets/moves/Yanbacak.mp4',
             ),
             WMove(
               id: 'yanhamle2',
@@ -587,7 +591,7 @@ const _kCategories = [
               description:
                   'Yana büyük adım at, o taraftaki dizi bükerek çömel.',
               videoUrl: 'https://youtube.com/watch?v=gwWv7aPcD88',
-              gifAsset: 'assets/moves/side_lunge.gif',
+              gifAsset: 'assets/moves/side_lunge.mp4',
             ),
             WMove(
               id: 'kobra2',
@@ -597,7 +601,7 @@ const _kCategories = [
               description:
                   'Yüz üstü yat, elleri göğüs yanına koy ve üst gövdeyi yavaşça kaldır.',
               videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
-              gifAsset: 'assets/moves/cobra_stretch.gif',
+              gifAsset: 'assets/moves/cobraa.mp4',
             ),
             WMove(
               id: 'cocuk2',
@@ -606,7 +610,7 @@ const _kCategories = [
               targetMuscles: 'Sırt, Bel Esnetme',
               description: 'Diz üstü çök, gövdeni öne eğerek elleri uzat.',
               videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
-              gifAsset: 'assets/moves/child_pose.gif',
+              gifAsset: 'assets/moves/Child.mp4',
             ),
           ],
           3: [
@@ -618,7 +622,7 @@ const _kCategories = [
               description:
                   'Yerinde koş, dizlerini her adımda kalça hizasına kadar kaldır.',
               videoUrl: 'https://youtube.com/watch?v=8opcQdC-V-U',
-              gifAsset: 'assets/moves/high_knees.gif',
+              gifAsset: 'assets/moves/Hknee.mp4',
             ),
             WMove(
               id: 'zipsquat3',
@@ -628,7 +632,7 @@ const _kCategories = [
               description:
                   'Normal squat yap, yukarı çıkarken patlayıcı bir sıçrama yap. Yumuşak in.',
               videoUrl: 'https://youtube.com/watch?v=U4s4mEQ5VOU',
-              gifAsset: 'assets/moves/jump_squat.gif',
+              gifAsset: 'assets/moves/jump_squat.mp4',
             ),
             WMove(
               id: 'revlunge3',
@@ -638,7 +642,7 @@ const _kCategories = [
               description:
                   'Arkaya büyük adım at, her iki dizi 90° bükerek çömel, geri gel.',
               videoUrl: 'https://youtube.com/watch?v=xrPteyQLGAo',
-              gifAsset: 'assets/moves/reverse_lunge.gif',
+              gifAsset: 'assets/moves/reverse_lunge.mp4',
             ),
             WMove(
               id: 'yanacma3',
@@ -648,7 +652,7 @@ const _kCategories = [
               description:
                   'Yan yat, üst bacağı düz tutarak yukarı kaldır ve kontrollü indir.',
               videoUrl: 'https://youtube.com/watch?v=OuMNKmUKlZA',
-              gifAsset: 'assets/moves/side_leg_raise.gif',
+              gifAsset: 'assets/moves/Yanbacak.mp4',
             ),
             WMove(
               id: 'squat3',
@@ -657,7 +661,7 @@ const _kCategories = [
               targetMuscles: 'Ön Bacak, Kalça',
               description: 'Ayaklar omuz genişliğinde çömel.',
               videoUrl: 'https://youtube.com/watch?v=aclHkVaku9U',
-              gifAsset: 'assets/moves/squat.gif',
+              gifAsset: 'assets/moves/Squat.mp4',
             ),
             WMove(
               id: 'bacakgerme3',
@@ -667,7 +671,7 @@ const _kCategories = [
               description:
                   'Ayakta veya yerde her bacak kasını ayrı ayrı ger, 20-30 sn tut.',
               videoUrl: 'https://youtube.com/watch?v=Sz8xXe1XFTU',
-              gifAsset: 'assets/moves/leg_stretch.gif',
+              gifAsset: 'assets/moves/leg_st.mp4',
             ),
           ],
           4: [
@@ -679,7 +683,7 @@ const _kCategories = [
               description:
                   'Yerinde koş, dizlerini her adımda kalça hizasına kadar kaldır.',
               videoUrl: 'https://youtube.com/watch?v=8opcQdC-V-U',
-              gifAsset: 'assets/moves/high_knees.gif',
+              gifAsset: 'assets/moves/Hknee.mp4',
             ),
             WMove(
               id: 'zipsquat4',
@@ -689,7 +693,7 @@ const _kCategories = [
               description:
                   'Normal squat yap, yukarı çıkarken patlayıcı bir sıçrama yap. Yumuşak in.',
               videoUrl: 'https://youtube.com/watch?v=U4s4mEQ5VOU',
-              gifAsset: 'assets/moves/jump_squat.gif',
+              gifAsset: 'assets/moves/jump_squat.mp4',
             ),
             WMove(
               id: 'revlunge4',
@@ -699,7 +703,7 @@ const _kCategories = [
               description:
                   'Arkaya büyük adım at, her iki dizi 90° bükerek çömel, geri gel.',
               videoUrl: 'https://youtube.com/watch?v=xrPteyQLGAo',
-              gifAsset: 'assets/moves/reverse_lunge.gif',
+              gifAsset: 'assets/moves/reverse_lunge.mp4',
             ),
             WMove(
               id: 'yanacma4',
@@ -709,7 +713,7 @@ const _kCategories = [
               description:
                   'Yan yat, üst bacağı düz tutarak yukarı kaldır ve kontrollü indir.',
               videoUrl: 'https://youtube.com/watch?v=OuMNKmUKlZA',
-              gifAsset: 'assets/moves/side_leg_raise.gif',
+              gifAsset: 'assets/moves/Yanbacak.mp4',
             ),
             WMove(
               id: 'squat4',
@@ -718,7 +722,7 @@ const _kCategories = [
               targetMuscles: 'Ön Bacak, Kalça',
               description: 'Ayaklar omuz genişliğinde çömel. Kontrollü tempo.',
               videoUrl: 'https://youtube.com/watch?v=aclHkVaku9U',
-              gifAsset: 'assets/moves/squat.gif',
+              gifAsset: 'assets/moves/Squat.mp4',
             ),
             WMove(
               id: 'wallsit4',
@@ -728,7 +732,7 @@ const _kCategories = [
               description:
                   'Sırta duvara dayan, dizler 90° bükülerek sandalyede oturur gibi dur.',
               videoUrl: 'https://youtube.com/watch?v=y-wV4Venusw',
-              gifAsset: 'assets/moves/wall_sit.gif',
+              gifAsset: 'assets/moves/wall_sit.mp4',
             ),
             WMove(
               id: 'bacakgerme4',
@@ -737,7 +741,7 @@ const _kCategories = [
               targetMuscles: 'Bacak Esnetme',
               description: 'Her bacak kasını ayrı ayrı ger, 20-30 sn tut.',
               videoUrl: 'https://youtube.com/watch?v=Sz8xXe1XFTU',
-              gifAsset: 'assets/moves/leg_stretch.gif',
+              gifAsset: 'assets/moves/leg_st.mp4',
             ),
           ],
           5: [
@@ -749,7 +753,7 @@ const _kCategories = [
               description:
                   'Yerinde koş, dizlerini her adımda kalça hizasına kadar kaldır.',
               videoUrl: 'https://youtube.com/watch?v=8opcQdC-V-U',
-              gifAsset: 'assets/moves/high_knees.gif',
+              gifAsset: 'assets/moves/Hknee.mp4',
             ),
             WMove(
               id: 'zipsquat5',
@@ -759,7 +763,7 @@ const _kCategories = [
               description:
                   'Normal squat yap, yukarı çıkarken patlayıcı sıçrama. Yumuşak in.',
               videoUrl: 'https://youtube.com/watch?v=U4s4mEQ5VOU',
-              gifAsset: 'assets/moves/jump_squat.gif',
+              gifAsset: 'assets/moves/jump_squat.mp4',
             ),
             WMove(
               id: 'revlunge5',
@@ -769,7 +773,7 @@ const _kCategories = [
               description:
                   'Arkaya büyük adım at, her iki dizi 90° bükerek çömel.',
               videoUrl: 'https://youtube.com/watch?v=xrPteyQLGAo',
-              gifAsset: 'assets/moves/reverse_lunge.gif',
+              gifAsset: 'assets/moves/reverse_lunge.mp4',
             ),
             WMove(
               id: 'yanacma5',
@@ -779,7 +783,7 @@ const _kCategories = [
               description:
                   'Yan yat, üst bacağı düz tutarak yukarı kaldır ve kontrollü indir.',
               videoUrl: 'https://youtube.com/watch?v=OuMNKmUKlZA',
-              gifAsset: 'assets/moves/side_leg_raise.gif',
+              gifAsset: 'assets/moves/Yanbacak.mp4',
             ),
             WMove(
               id: 'squat5',
@@ -788,7 +792,7 @@ const _kCategories = [
               targetMuscles: 'Ön Bacak, Kalça',
               description: 'Ayaklar omuz genişliğinde çömel. Kontrollü tempo.',
               videoUrl: 'https://youtube.com/watch?v=aclHkVaku9U',
-              gifAsset: 'assets/moves/squat.gif',
+              gifAsset: 'assets/moves/Squat.mp4',
             ),
             WMove(
               id: 'wallsit5',
@@ -798,7 +802,7 @@ const _kCategories = [
               description:
                   'Sırta duvara dayan, dizler 90° sandalyede oturur gibi dur.',
               videoUrl: 'https://youtube.com/watch?v=y-wV4Venusw',
-              gifAsset: 'assets/moves/wall_sit.gif',
+              gifAsset: 'assets/moves/wall_sit.mp4',
             ),
             WMove(
               id: 'bacakgerme5',
@@ -807,7 +811,7 @@ const _kCategories = [
               targetMuscles: 'Bacak Esnetme',
               description: 'Her bacak kasını ayrı ayrı ger, 20-30 sn tut.',
               videoUrl: 'https://youtube.com/watch?v=Sz8xXe1XFTU',
-              gifAsset: 'assets/moves/leg_stretch.gif',
+              gifAsset: 'assets/moves/leg_st.mp4',
             ),
           ],
         },
@@ -827,7 +831,7 @@ const _kCategories = [
               description:
                   'Ayakta dur, aynı anda kolları ve bacakları açıp kapat. Ritimli ve hızlı yap.',
               videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
-              gifAsset: 'assets/moves/jumping_jack.gif',
+              gifAsset: 'assets/moves/Yildiz.mp4',
             ),
             WMove(
               id: 'mekik1',
@@ -837,7 +841,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, dizler kırık. Üst gövdeyi kaldır, beli yerden ayırma.',
               videoUrl: 'https://youtube.com/watch?v=Xyd_fa5zoEU',
-              gifAsset: 'assets/moves/crunch.gif',
+              gifAsset: 'assets/moves/Mekik.mp4',
             ),
             WMove(
               id: 'rusbukum1',
@@ -847,7 +851,7 @@ const _kCategories = [
               description:
                   'Otur, üst gövdeyi hafif geriye eğ, elleri sağa-sola çevir.',
               videoUrl: 'https://youtube.com/watch?v=wkD8rjkodUI',
-              gifAsset: 'assets/moves/russian_twist.gif',
+              gifAsset: 'assets/moves/rus.mp4',
             ),
             WMove(
               id: 'bacak1',
@@ -857,7 +861,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, bacakları düz tutarak 90°\'ye kaldır, kontrollü indir.',
               videoUrl: 'https://youtube.com/watch?v=JB2oyawG9KI',
-              gifAsset: 'assets/moves/leg_raise.gif',
+              gifAsset: 'assets/moves/leg_raise.mp4',
             ),
             WMove(
               id: 'kobra_c1',
@@ -867,7 +871,7 @@ const _kCategories = [
               description:
                   'Yüz üstü yat, ellerini göğsünün hizasında yere koy ve kollarından güç alarak üst gövdeni yukarı kaldır.',
               videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
-              gifAsset: 'assets/moves/cobra_stretch.gif',
+              gifAsset: 'assets/moves/cobraa.mp4',
             ),
             WMove(
               id: 'cocuk_c1',
@@ -877,7 +881,7 @@ const _kCategories = [
               description:
                   'Diz çök, kalçanı topuklarına oturt ve kollarını öne doğru uzatarak gövdeni yere yaklaştır.',
               videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
-              gifAsset: 'assets/moves/child_pose.gif',
+              gifAsset: 'assets/moves/Child.mp4',
             ),
           ],
           2: [
@@ -889,7 +893,7 @@ const _kCategories = [
               description:
                   'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
               videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
-              gifAsset: 'assets/moves/jumping_jack.gif',
+              gifAsset: 'assets/moves/Yildiz.mp4',
             ),
             WMove(
               id: 'mekik2',
@@ -899,7 +903,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, dizler kırık. Üst gövdeyi kaldır, beli yerden ayırma.',
               videoUrl: 'https://youtube.com/watch?v=Xyd_fa5zoEU',
-              gifAsset: 'assets/moves/crunch.gif',
+              gifAsset: 'assets/moves/Mekik.mp4',
             ),
             WMove(
               id: 'dagtir2',
@@ -909,7 +913,7 @@ const _kCategories = [
               description:
                   'Şınav pozisyonunda dizleri sırayla göğse çek. Kalçaları sabit tut.',
               videoUrl: 'https://youtube.com/watch?v=nmwgirgXLYM',
-              gifAsset: 'assets/moves/mountain_climber.gif',
+              gifAsset: 'assets/moves/Climb.mp4',
             ),
             WMove(
               id: 'rusbukum2',
@@ -919,7 +923,7 @@ const _kCategories = [
               description:
                   'Otur, üst gövdeyi hafif geriye eğ, elleri sağa-sola çevir.',
               videoUrl: 'https://youtube.com/watch?v=wkD8rjkodUI',
-              gifAsset: 'assets/moves/russian_twist.gif',
+              gifAsset: 'assets/moves/rus.mp4',
             ),
             WMove(
               id: 'bacak2',
@@ -929,7 +933,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, bacakları düz tutarak 90°\'ye kaldır, kontrollü indir.',
               videoUrl: 'https://youtube.com/watch?v=JB2oyawG9KI',
-              gifAsset: 'assets/moves/leg_raise.gif',
+              gifAsset: 'assets/moves/leg_raise.mp4',
             ),
             WMove(
               id: 'kobra_c2',
@@ -938,7 +942,7 @@ const _kCategories = [
               targetMuscles: 'Karın Esnetme',
               description: 'Yüz üstü yat, üst gövdeni yukarı kaldır.',
               videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
-              gifAsset: 'assets/moves/cobra_stretch.gif',
+              gifAsset: 'assets/moves/cobraa.mp4',
             ),
             WMove(
               id: 'cocuk_c2',
@@ -948,7 +952,7 @@ const _kCategories = [
               description:
                   'Diz çök, kollarını öne doğru uzatarak gövdeni yere yaklaştır.',
               videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
-              gifAsset: 'assets/moves/child_pose.gif',
+              gifAsset: 'assets/moves/Child.mp4',
             ),
           ],
           3: [
@@ -960,7 +964,7 @@ const _kCategories = [
               description:
                   'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
               videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
-              gifAsset: 'assets/moves/jumping_jack.gif',
+              gifAsset: 'assets/moves/Yildiz.mp4',
             ),
             WMove(
               id: 'mekik3',
@@ -970,7 +974,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, dizler kırık. Üst gövdeyi kaldır, beli yerden ayırma.',
               videoUrl: 'https://youtube.com/watch?v=Xyd_fa5zoEU',
-              gifAsset: 'assets/moves/crunch.gif',
+              gifAsset: 'assets/moves/Mekik.mp4',
             ),
             WMove(
               id: 'vup3',
@@ -980,7 +984,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, aynı anda bacak ve üst gövdeyi kaldırarak V şekli oluştur.',
               videoUrl: 'https://youtube.com/watch?v=iP2fjvG0g3w',
-              gifAsset: 'assets/moves/v_up.gif',
+              gifAsset: 'assets/moves/leg_raise2.mp4',
             ),
             WMove(
               id: 'dagtir3',
@@ -989,7 +993,7 @@ const _kCategories = [
               targetMuscles: 'Core, Omuz, Kalça',
               description: 'Şınav pozisyonunda dizleri sırayla göğse çek.',
               videoUrl: 'https://youtube.com/watch?v=nmwgirgXLYM',
-              gifAsset: 'assets/moves/mountain_climber.gif',
+              gifAsset: 'assets/moves/Climb.mp4',
             ),
             WMove(
               id: 'rusbukum3',
@@ -999,7 +1003,7 @@ const _kCategories = [
               description:
                   'Otur, üst gövdeyi hafif geriye eğ, elleri sağa-sola çevir.',
               videoUrl: 'https://youtube.com/watch?v=wkD8rjkodUI',
-              gifAsset: 'assets/moves/russian_twist.gif',
+              gifAsset: 'assets/moves/rus.mp4',
             ),
             WMove(
               id: 'bacak3',
@@ -1009,7 +1013,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, bacakları düz tutarak 90°\'ye kaldır, kontrollü indir.',
               videoUrl: 'https://youtube.com/watch?v=JB2oyawG9KI',
-              gifAsset: 'assets/moves/leg_raise.gif',
+              gifAsset: 'assets/moves/leg_raise.mp4',
             ),
             WMove(
               id: 'plank3',
@@ -1019,7 +1023,7 @@ const _kCategories = [
               description:
                   'Ön kol ve ayak parmakları üzerinde vücudu düz tut. Nefes düzenli.',
               videoUrl: 'https://youtube.com/watch?v=ASdvN_XEl_c',
-              gifAsset: 'assets/moves/plank.gif',
+              gifAsset: 'assets/moves/Plank.mp4',
             ),
             WMove(
               id: 'kobra_c3',
@@ -1028,7 +1032,7 @@ const _kCategories = [
               targetMuscles: 'Karın Esnetme',
               description: 'Yüz üstü yat, üst gövdeni yukarı kaldır.',
               videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
-              gifAsset: 'assets/moves/cobra_stretch.gif',
+              gifAsset: 'assets/moves/cobraa.mp4',
             ),
             WMove(
               id: 'cocuk_c3',
@@ -1038,7 +1042,7 @@ const _kCategories = [
               description:
                   'Diz çök, kollarını öne doğru uzatarak gövdeni yere yaklaştır.',
               videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
-              gifAsset: 'assets/moves/child_pose.gif',
+              gifAsset: 'assets/moves/Child.mp4',
             ),
           ],
           4: [
@@ -1050,7 +1054,7 @@ const _kCategories = [
               description:
                   'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
               videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
-              gifAsset: 'assets/moves/jumping_jack.gif',
+              gifAsset: 'assets/moves/Yildiz.mp4',
             ),
             WMove(
               id: 'mekik4',
@@ -1060,7 +1064,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, dizler kırık. Üst gövdeyi kaldır, beli yerden ayırma.',
               videoUrl: 'https://youtube.com/watch?v=Xyd_fa5zoEU',
-              gifAsset: 'assets/moves/crunch.gif',
+              gifAsset: 'assets/moves/Mekik.mp4',
             ),
             WMove(
               id: 'vup4',
@@ -1070,7 +1074,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, aynı anda bacak ve üst gövdeyi kaldırarak V şekli oluştur.',
               videoUrl: 'https://youtube.com/watch?v=iP2fjvG0g3w',
-              gifAsset: 'assets/moves/v_up.gif',
+              gifAsset: 'assets/moves/leg_raise2.mp4',
             ),
             WMove(
               id: 'dagtir4',
@@ -1079,7 +1083,7 @@ const _kCategories = [
               targetMuscles: 'Core, Omuz, Kalça',
               description: 'Şınav pozisyonunda dizleri sırayla göğse çek.',
               videoUrl: 'https://youtube.com/watch?v=nmwgirgXLYM',
-              gifAsset: 'assets/moves/mountain_climber.gif',
+              gifAsset: 'assets/moves/Climb.mp4',
             ),
             WMove(
               id: 'yanplank4',
@@ -1089,7 +1093,7 @@ const _kCategories = [
               description:
                   'Yan yat, ön kol ve ayak kenarıyla vücudu kaldır. Kalça düşmesin.',
               videoUrl: 'https://youtube.com/watch?v=K2mTTAqfLHc',
-              gifAsset: 'assets/moves/side_plank.gif',
+              gifAsset: 'assets/moves/yan_plank.mp4',
             ),
             WMove(
               id: 'rusbukum4',
@@ -1099,7 +1103,7 @@ const _kCategories = [
               description:
                   'Otur, üst gövdeyi hafif geriye eğ, elleri sağa-sola çevir.',
               videoUrl: 'https://youtube.com/watch?v=wkD8rjkodUI',
-              gifAsset: 'assets/moves/russian_twist.gif',
+              gifAsset: 'assets/moves/rus.mp4',
             ),
             WMove(
               id: 'bacak4',
@@ -1109,7 +1113,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, bacakları düz tutarak 90°\'ye kaldır, kontrollü indir.',
               videoUrl: 'https://youtube.com/watch?v=JB2oyawG9KI',
-              gifAsset: 'assets/moves/leg_raise.gif',
+              gifAsset: 'assets/moves/leg_raise.mp4',
             ),
             WMove(
               id: 'plank4',
@@ -1119,7 +1123,7 @@ const _kCategories = [
               description:
                   'Ön kol ve ayak parmakları üzerinde vücudu düz tut. Nefes düzenli.',
               videoUrl: 'https://youtube.com/watch?v=ASdvN_XEl_c',
-              gifAsset: 'assets/moves/plank.gif',
+              gifAsset: 'assets/moves/Plank.mp4',
             ),
             WMove(
               id: 'kobra_c4',
@@ -1128,7 +1132,7 @@ const _kCategories = [
               targetMuscles: 'Karın Esnetme',
               description: 'Yüz üstü yat, üst gövdeni yukarı kaldır.',
               videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
-              gifAsset: 'assets/moves/cobra_stretch.gif',
+              gifAsset: 'assets/moves/cobraa.mp4',
             ),
             WMove(
               id: 'cocuk_c4',
@@ -1138,7 +1142,7 @@ const _kCategories = [
               description:
                   'Diz çök, kollarını öne doğru uzatarak gövdeni yere yaklaştır.',
               videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
-              gifAsset: 'assets/moves/child_pose.gif',
+              gifAsset: 'assets/moves/Child.mp4',
             ),
           ],
           5: [
@@ -1150,7 +1154,7 @@ const _kCategories = [
               description:
                   'Ayakta dur, aynı anda kolları ve bacakları açıp kapat.',
               videoUrl: 'https://youtube.com/watch?v=iSSAk4XCsRA',
-              gifAsset: 'assets/moves/jumping_jack.gif',
+              gifAsset: 'assets/moves/Yildiz.mp4',
             ),
             WMove(
               id: 'mekik5',
@@ -1160,7 +1164,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, dizler kırık. Üst gövdeyi kaldır, beli yerden ayırma.',
               videoUrl: 'https://youtube.com/watch?v=Xyd_fa5zoEU',
-              gifAsset: 'assets/moves/crunch.gif',
+              gifAsset: 'assets/moves/Mekik.mp4',
             ),
             WMove(
               id: 'vup5',
@@ -1170,7 +1174,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, aynı anda bacak ve üst gövdeyi kaldırarak V şekli oluştur.',
               videoUrl: 'https://youtube.com/watch?v=iP2fjvG0g3w',
-              gifAsset: 'assets/moves/v_up.gif',
+              gifAsset: 'assets/moves/leg_raise2.mp4',
             ),
             WMove(
               id: 'kelebek5',
@@ -1180,7 +1184,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, elleri kalçanın altına al. Bacakları düz tutup sırayla hafifçe yukarı aşağı hareket ettir.',
               videoUrl: '',
-              gifAsset: 'assets/moves/flutter_kicks.gif',
+              gifAsset: 'assets/moves/Kelebek.mp4',
             ),
             WMove(
               id: 'yanplank5',
@@ -1189,7 +1193,7 @@ const _kCategories = [
               targetMuscles: 'Yan Karın, Kalça',
               description: 'Yan yat, ön kol ve ayak kenarıyla vücudu kaldır.',
               videoUrl: 'https://youtube.com/watch?v=K2mTTAqfLHc',
-              gifAsset: 'assets/moves/side_plank.gif',
+              gifAsset: 'assets/moves/yan_plank.mp4',
             ),
             WMove(
               id: 'alkis5',
@@ -1199,7 +1203,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, dizleri kendine çekerken gövdeni kaldırıp dizlerinin arkasında ellerini çırp.',
               videoUrl: '',
-              gifAsset: 'assets/moves/clap_crunch.gif',
+              gifAsset: 'assets/moves/Mekik.mp4',
             ),
             WMove(
               id: 'bacak5',
@@ -1209,7 +1213,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, bacakları düz tutarak 90°\'ye kaldır, kontrollü indir.',
               videoUrl: 'https://youtube.com/watch?v=JB2oyawG9KI',
-              gifAsset: 'assets/moves/leg_raise.gif',
+              gifAsset: 'assets/moves/leg_raise.mp4',
             ),
             WMove(
               id: 'asimi5',
@@ -1219,7 +1223,7 @@ const _kCategories = [
               description:
                   'Sırt üstü yat, bacaklarını hafifçe kaldırıp çapraz şekilde makas yapar gibi üst üste at.',
               videoUrl: '',
-              gifAsset: 'assets/moves/leg_crossover.gif',
+              gifAsset: 'assets/moves/leg_raise2.mp4',
             ),
             WMove(
               id: 'plank5',
@@ -1228,7 +1232,7 @@ const _kCategories = [
               targetMuscles: 'Core, Omuz, Sırt',
               description: 'Ön kol ve ayak parmakları üzerinde vücudu düz tut.',
               videoUrl: 'https://youtube.com/watch?v=ASdvN_XEl_c',
-              gifAsset: 'assets/moves/plank.gif',
+              gifAsset: 'assets/moves/Plank.mp4',
             ),
             WMove(
               id: 'kobra_c5',
@@ -1237,7 +1241,7 @@ const _kCategories = [
               targetMuscles: 'Karın Esnetme',
               description: 'Yüz üstü yat, üst gövdeni yukarı kaldır.',
               videoUrl: 'https://youtube.com/watch?v=JDcdhTuycOI',
-              gifAsset: 'assets/moves/cobra_stretch.gif',
+              gifAsset: 'assets/moves/cobraa.mp4',
             ),
             WMove(
               id: 'cocuk_c5',
@@ -1247,7 +1251,7 @@ const _kCategories = [
               description:
                   'Diz çök, kollarını öne doğru uzatarak gövdeni yere yaklaştır.',
               videoUrl: 'https://youtube.com/watch?v=2MJGg-dUKh0',
-              gifAsset: 'assets/moves/child_pose.gif',
+              gifAsset: 'assets/moves/Child.mp4',
             ),
           ],
         },
@@ -1275,7 +1279,8 @@ const _kCategories = [
               description:
                   'Makine veya dambılla göğüs presi yap. Omuzlar geride, göğsü tam hisset.',
               videoUrl: 'https://youtube.com/watch?v=xUm0BiZCX_I',
-              gifAsset: 'assets/moves/chest_press.gif',
+              gifAsset: 'assets/moves/chest_press.mp4',
+              muscleAsset: 'assets/muscles/chestpres.png',
             ),
             WMove(
               id: 'fly_p1',
@@ -1285,7 +1290,8 @@ const _kCategories = [
               description:
                   'Dambıl veya kablo ile geniş yay çizerek göğsü çalıştır. Dirsekler hafif kırık.',
               videoUrl: 'https://youtube.com/watch?v=eozdVDA78K0',
-              gifAsset: 'assets/moves/chest_fly.gif',
+              gifAsset: 'assets/moves/Fly.mp4',
+              muscleAsset: 'assets/muscles/chestpres.png',
             ),
             WMove(
               id: 'sp_p1',
@@ -1295,7 +1301,8 @@ const _kCategories = [
               description:
                   'Dambıl veya makineyle omuz üstüne bastır. Bel aşırı bükülmesin.',
               videoUrl: 'https://youtube.com/watch?v=qEwKCR5JCog',
-              gifAsset: 'assets/moves/shoulder_press.gif',
+              gifAsset: 'assets/moves/Shoulder.mp4',
+              muscleAsset: 'assets/muscles/shoulder.png',
             ),
             WMove(
               id: 'lr_p1',
@@ -1305,7 +1312,8 @@ const _kCategories = [
               description:
                   'Dambılları yana kaldır, dirsekler hafif kırık. Omuz hizasında dur.',
               videoUrl: 'https://youtube.com/watch?v=3VcKaXpzqRo',
-              gifAsset: 'assets/moves/lateral_raise.gif',
+              gifAsset: 'assets/moves/Lateral.mp4',
+              muscleAsset: 'assets/muscles/shoulder.png',
             ),
             WMove(
               id: 'tpd_p1',
@@ -1315,7 +1323,8 @@ const _kCategories = [
               description:
                   'Kablo makinesiyle dirsekleri sabit tutarak aşağı it. Tam açılım yap.',
               videoUrl: 'https://youtube.com/watch?v=2-LAMcpzODU',
-              gifAsset: 'assets/moves/triceps_pushdown.gif',
+              gifAsset: 'assets/moves/Triceps.mp4',
+              muscleAsset: 'assets/muscles/triceps.png',
             ),
           ],
           2: [
@@ -1326,7 +1335,8 @@ const _kCategories = [
               targetMuscles: 'Orta Göğüs',
               description: 'Makine veya dambılla göğüs presi yap.',
               videoUrl: 'https://youtube.com/watch?v=xUm0BiZCX_I',
-              gifAsset: 'assets/moves/chest_press.gif',
+              gifAsset: 'assets/moves/chest_press.mp4',
+              muscleAsset: 'assets/muscles/chestpres.png',
             ),
             WMove(
               id: 'fly_p2',
@@ -1336,7 +1346,8 @@ const _kCategories = [
               description:
                   'Dambıl veya kablo ile geniş yay çizerek göğsü çalıştır.',
               videoUrl: 'https://youtube.com/watch?v=eozdVDA78K0',
-              gifAsset: 'assets/moves/chest_fly.gif',
+              gifAsset: 'assets/moves/Fly.mp4',
+              muscleAsset: 'assets/muscles/chestpres.png',
             ),
             WMove(
               id: 'sp_p2',
@@ -1345,7 +1356,8 @@ const _kCategories = [
               targetMuscles: 'Ön ve Yan Omuz',
               description: 'Dambıl veya makineyle omuz üstüne bastır.',
               videoUrl: 'https://youtube.com/watch?v=qEwKCR5JCog',
-              gifAsset: 'assets/moves/shoulder_press.gif',
+              gifAsset: 'assets/moves/Shoulder.mp4',
+              muscleAsset: 'assets/muscles/shoulder.png',
             ),
             WMove(
               id: 'lr_p2',
@@ -1354,7 +1366,8 @@ const _kCategories = [
               targetMuscles: 'Yan Omuz',
               description: 'Dambılları yana kaldır, omuz hizasında dur.',
               videoUrl: 'https://youtube.com/watch?v=3VcKaXpzqRo',
-              gifAsset: 'assets/moves/lateral_raise.gif',
+              gifAsset: 'assets/moves/Lateral.mp4',
+              muscleAsset: 'assets/muscles/shoulder.png',
             ),
             WMove(
               id: 'oht_p2',
@@ -1364,7 +1377,8 @@ const _kCategories = [
               description:
                   'Dambıl veya kablo ile başın üstünden dirsek bükerek indir, kaldır.',
               videoUrl: 'https://youtube.com/watch?v=YbX7Wd8jQ-Q',
-              gifAsset: 'assets/moves/overhead_triceps.gif',
+              gifAsset: 'assets/moves/overhead_t.mp4',
+              muscleAsset: 'assets/muscles/triceps.png',
             ),
             WMove(
               id: 'tpd_p2',
@@ -1374,7 +1388,8 @@ const _kCategories = [
               description:
                   'Kablo makinesiyle dirsekleri sabit tutarak aşağı it.',
               videoUrl: 'https://youtube.com/watch?v=2-LAMcpzODU',
-              gifAsset: 'assets/moves/triceps_pushdown.gif',
+              gifAsset: 'assets/moves/Triceps.mp4',
+              muscleAsset: 'assets/muscles/triceps.png',
             ),
           ],
           3: [
@@ -1385,7 +1400,8 @@ const _kCategories = [
               targetMuscles: 'Orta Göğüs',
               description: 'Makine veya dambılla göğüs presi yap.',
               videoUrl: 'https://youtube.com/watch?v=xUm0BiZCX_I',
-              gifAsset: 'assets/moves/chest_press.gif',
+              gifAsset: 'assets/moves/chest_press.mp4',
+              muscleAsset: 'assets/muscles/chestpres.png',
             ),
             WMove(
               id: 'icp_p3',
@@ -1395,7 +1411,8 @@ const _kCategories = [
               description:
                   'Eğimli bankta (30-45°) dambıl veya bar ile press yap.',
               videoUrl: 'https://youtube.com/watch?v=DbFgADa2PL8',
-              gifAsset: 'assets/moves/incline_chest_press.gif',
+              gifAsset: 'assets/moves/incline_chest_press.mp4',
+              muscleAsset: 'assets/muscles/chestpres.png',
             ),
             WMove(
               id: 'fly_p3',
@@ -1405,7 +1422,8 @@ const _kCategories = [
               description:
                   'Dambıl veya kablo ile geniş yay çizerek göğsü çalıştır.',
               videoUrl: 'https://youtube.com/watch?v=eozdVDA78K0',
-              gifAsset: 'assets/moves/chest_fly.gif',
+              gifAsset: 'assets/moves/Fly.mp4',
+              muscleAsset: 'assets/muscles/chestpres.png',
             ),
             WMove(
               id: 'sp_p3',
@@ -1414,7 +1432,8 @@ const _kCategories = [
               targetMuscles: 'Ön ve Yan Omuz',
               description: 'Dambıl veya makineyle omuz üstüne bastır.',
               videoUrl: 'https://youtube.com/watch?v=qEwKCR5JCog',
-              gifAsset: 'assets/moves/shoulder_press.gif',
+              gifAsset: 'assets/moves/Shoulder.mp4',
+              muscleAsset: 'assets/muscles/shoulder.png',
             ),
             WMove(
               id: 'lr_p3',
@@ -1423,7 +1442,8 @@ const _kCategories = [
               targetMuscles: 'Yan Omuz',
               description: 'Dambılları yana kaldır, omuz hizasında dur.',
               videoUrl: 'https://youtube.com/watch?v=3VcKaXpzqRo',
-              gifAsset: 'assets/moves/lateral_raise.gif',
+              gifAsset: 'assets/moves/Lateral.mp4',
+              muscleAsset: 'assets/muscles/shoulder.png',
             ),
             WMove(
               id: 'oht_p3',
@@ -1432,7 +1452,8 @@ const _kCategories = [
               targetMuscles: 'Arka Kol Uzun Baş',
               description: 'Başın üstünden dirsek bükerek indir, kaldır.',
               videoUrl: 'https://youtube.com/watch?v=YbX7Wd8jQ-Q',
-              gifAsset: 'assets/moves/overhead_triceps.gif',
+              gifAsset: 'assets/moves/overhead_t.mp4',
+              muscleAsset: 'assets/muscles/triceps.png',
             ),
             WMove(
               id: 'tpd_p3',
@@ -1442,7 +1463,8 @@ const _kCategories = [
               description:
                   'Kablo makinesiyle dirsekleri sabit tutarak aşağı it.',
               videoUrl: 'https://youtube.com/watch?v=2-LAMcpzODU',
-              gifAsset: 'assets/moves/triceps_pushdown.gif',
+              gifAsset: 'assets/moves/Triceps.mp4',
+              muscleAsset: 'assets/muscles/triceps.png',
             ),
           ],
           4: [
@@ -1454,7 +1476,8 @@ const _kCategories = [
               description:
                   'Hafif ağırlıkla göğsü aktive et. Tam hareket açıklığında yavaş yap.',
               videoUrl: 'https://youtube.com/watch?v=eozdVDA78K0',
-              gifAsset: 'assets/moves/chest_fly.gif',
+              gifAsset: 'assets/moves/Fly.mp4',
+              muscleAsset: 'assets/muscles/chestpres.png',
             ),
             WMove(
               id: 'bp_p4',
@@ -1464,7 +1487,8 @@ const _kCategories = [
               description:
                   'Düz bankta bar ile göğüs presi. Güç odaklı, ağır ağırlık.',
               videoUrl: 'https://youtube.com/watch?v=rT7DgCr-3pg',
-              gifAsset: 'assets/moves/bench_press.gif',
+              gifAsset: 'assets/moves/Bench.mp4',
+              muscleAsset: 'assets/muscles/bench.png',
             ),
             WMove(
               id: 'icp_p4',
@@ -1473,7 +1497,8 @@ const _kCategories = [
               targetMuscles: 'Üst Göğüs',
               description: 'Eğimli bankta press yap. Üst göğsü hedefler.',
               videoUrl: 'https://youtube.com/watch?v=DbFgADa2PL8',
-              gifAsset: 'assets/moves/incline_chest_press.gif',
+              gifAsset: 'assets/moves/incline_chest_press.mp4',
+              muscleAsset: 'assets/muscles/chestpres.png',
             ),
             WMove(
               id: 'fly_p4',
@@ -1483,7 +1508,8 @@ const _kCategories = [
               description:
                   'Dambıl veya kablo ile geniş yay çizerek göğsü çalıştır.',
               videoUrl: 'https://youtube.com/watch?v=eozdVDA78K0',
-              gifAsset: 'assets/moves/chest_fly.gif',
+              gifAsset: 'assets/moves/Fly.mp4',
+              muscleAsset: 'assets/muscles/chestpres.png',
             ),
             WMove(
               id: 'sp_p4',
@@ -1492,7 +1518,8 @@ const _kCategories = [
               targetMuscles: 'Ön ve Yan Omuz',
               description: 'Dambıl veya makineyle omuz üstüne bastır.',
               videoUrl: 'https://youtube.com/watch?v=qEwKCR5JCog',
-              gifAsset: 'assets/moves/shoulder_press.gif',
+              gifAsset: 'assets/moves/Shoulder.mp4',
+              muscleAsset: 'assets/muscles/shoulder.png',
             ),
             WMove(
               id: 'lr_p4',
@@ -1501,7 +1528,8 @@ const _kCategories = [
               targetMuscles: 'Yan Omuz',
               description: 'Dambılları yana kaldır, omuz hizasında dur.',
               videoUrl: 'https://youtube.com/watch?v=3VcKaXpzqRo',
-              gifAsset: 'assets/moves/lateral_raise.gif',
+              gifAsset: 'assets/moves/Lateral.mp4',
+              muscleAsset: 'assets/muscles/shoulder.png',
             ),
             WMove(
               id: 'oht_p4',
@@ -1510,7 +1538,8 @@ const _kCategories = [
               targetMuscles: 'Arka Kol Uzun Baş',
               description: 'Başın üstünden dirsek bükerek indir, kaldır.',
               videoUrl: 'https://youtube.com/watch?v=YbX7Wd8jQ-Q',
-              gifAsset: 'assets/moves/overhead_triceps.gif',
+              gifAsset: 'assets/moves/overhead_t.mp4',
+              muscleAsset: 'assets/muscles/triceps.png',
             ),
             WMove(
               id: 'tpd_p4',
@@ -1520,7 +1549,8 @@ const _kCategories = [
               description:
                   'Kablo makinesiyle dirsekleri sabit tutarak aşağı it.',
               videoUrl: 'https://youtube.com/watch?v=2-LAMcpzODU',
-              gifAsset: 'assets/moves/triceps_pushdown.gif',
+              gifAsset: 'assets/moves/Triceps.mp4',
+              muscleAsset: 'assets/muscles/triceps.png',
             ),
           ],
           5: [
@@ -1531,7 +1561,8 @@ const _kCategories = [
               targetMuscles: 'Göğüs Isınma, Aktivasyon',
               description: 'Hafif ağırlıkla göğsü aktive et.',
               videoUrl: 'https://youtube.com/watch?v=eozdVDA78K0',
-              gifAsset: 'assets/moves/chest_fly.gif',
+              gifAsset: 'assets/moves/Fly.mp4',
+              muscleAsset: 'assets/muscles/chestpres.png',
             ),
             WMove(
               id: 'bp_p5',
@@ -1540,7 +1571,8 @@ const _kCategories = [
               targetMuscles: 'Bileşik Göğüs, Güç',
               description: 'Düz bankta bar ile göğüs presi. Güç odaklı.',
               videoUrl: 'https://youtube.com/watch?v=rT7DgCr-3pg',
-              gifAsset: 'assets/moves/bench_press.gif',
+              gifAsset: 'assets/moves/Bench.mp4',
+              muscleAsset: 'assets/muscles/bench.png',
             ),
             WMove(
               id: 'icp_p5',
@@ -1549,7 +1581,8 @@ const _kCategories = [
               targetMuscles: 'Üst Göğüs',
               description: 'Eğimli bankta press yap.',
               videoUrl: 'https://youtube.com/watch?v=DbFgADa2PL8',
-              gifAsset: 'assets/moves/incline_chest_press.gif',
+              gifAsset: 'assets/moves/incline_chest_press.mp4',
+              muscleAsset: 'assets/muscles/chestpres.png',
             ),
             WMove(
               id: 'cfl_p5',
@@ -1559,7 +1592,8 @@ const _kCategories = [
               description:
                   'Kablo yüksek tutamaktan aşağı doğru yay çiz. Alt göğsü izole eder.',
               videoUrl: 'https://youtube.com/watch?v=Ta2LCT5VFuI',
-              gifAsset: 'assets/moves/cable_fly_lower.gif',
+              gifAsset: 'assets/moves/lower_chest.mp4',
+              muscleAsset: 'assets/muscles/chestpres.png',
             ),
             WMove(
               id: 'fly_p5',
@@ -1569,7 +1603,8 @@ const _kCategories = [
               description:
                   'Dambıl veya kablo ile geniş yay çizerek göğsü çalıştır.',
               videoUrl: 'https://youtube.com/watch?v=eozdVDA78K0',
-              gifAsset: 'assets/moves/chest_fly.gif',
+              gifAsset: 'assets/moves/Fly.mp4',
+              muscleAsset: 'assets/muscles/chestpres.png',
             ),
             WMove(
               id: 'sp_p5',
@@ -1578,7 +1613,8 @@ const _kCategories = [
               targetMuscles: 'Ön ve Yan Omuz',
               description: 'Dambıl veya makineyle omuz üstüne bastır.',
               videoUrl: 'https://youtube.com/watch?v=qEwKCR5JCog',
-              gifAsset: 'assets/moves/shoulder_press.gif',
+              gifAsset: 'assets/moves/Shoulder.mp4',
+              muscleAsset: 'assets/muscles/shoulder.png',
             ),
             WMove(
               id: 'lr_p5',
@@ -1587,7 +1623,8 @@ const _kCategories = [
               targetMuscles: 'Yan Omuz',
               description: 'Dambılları yana kaldır, omuz hizasında dur.',
               videoUrl: 'https://youtube.com/watch?v=3VcKaXpzqRo',
-              gifAsset: 'assets/moves/lateral_raise.gif',
+              gifAsset: 'assets/moves/Lateral.mp4',
+              muscleAsset: 'assets/muscles/shoulder.png',
             ),
             WMove(
               id: 'oht_p5',
@@ -1596,7 +1633,8 @@ const _kCategories = [
               targetMuscles: 'Arka Kol Uzun Baş',
               description: 'Başın üstünden dirsek bükerek indir, kaldır.',
               videoUrl: 'https://youtube.com/watch?v=YbX7Wd8jQ-Q',
-              gifAsset: 'assets/moves/overhead_triceps.gif',
+              gifAsset: 'assets/moves/overhead_t.mp4',
+              muscleAsset: 'assets/muscles/triceps.png',
             ),
             WMove(
               id: 'tpd_p5',
@@ -1606,7 +1644,8 @@ const _kCategories = [
               description:
                   'Kablo makinesiyle dirsekleri sabit tutarak aşağı it.',
               videoUrl: 'https://youtube.com/watch?v=2-LAMcpzODU',
-              gifAsset: 'assets/moves/triceps_pushdown.gif',
+              gifAsset: 'assets/moves/Triceps.mp4',
+              muscleAsset: 'assets/muscles/triceps.png',
             ),
           ],
         },
@@ -1626,7 +1665,8 @@ const _kCategories = [
               description:
                   'Tek elle dambıl tutup karşı eliyle bankı destekle. Dirseği geriye doğru çek.',
               videoUrl: 'https://youtube.com/watch?v=roCP6wCXPqo',
-              gifAsset: 'assets/moves/dumbbell_row.gif',
+              gifAsset: 'assets/moves/dumbbell_row.mp4',
+              muscleAsset: 'assets/muscles/row.png',
             ),
             WMove(
               id: 'lpw_c1',
@@ -1636,7 +1676,8 @@ const _kCategories = [
               description:
                   'Geniş tutuş lat pulldown. Göğüse doğru çek, sırtını hafif geri eğ.',
               videoUrl: 'https://youtube.com/watch?v=CAwf7n6Luuc',
-              gifAsset: 'assets/moves/lat_pulldown.gif',
+              gifAsset: 'assets/moves/Latpull_wide.mp4',
+              muscleAsset: 'assets/muscles/row.png',
             ),
             WMove(
               id: 'lpc_c1',
@@ -1646,7 +1687,8 @@ const _kCategories = [
               description:
                   'Dar veya nötr tutuşla lat pulldown. Sırt iç kısmını çalıştırır.',
               videoUrl: 'https://youtube.com/watch?v=IAe1cHCQQPo',
-              gifAsset: 'assets/moves/lat_pulldown_close.gif',
+              gifAsset: 'assets/moves/latpull_close.mp4',
+              muscleAsset: 'assets/muscles/row.png',
             ),
             WMove(
               id: 'shrug_c1',
@@ -1656,7 +1698,9 @@ const _kCategories = [
               description:
                   'Dambıl veya barla omuzları kulağa doğru kaldır. Boyun geri gitmesin.',
               videoUrl: 'https://youtube.com/watch?v=g6qbq4Lf1FI',
-              gifAsset: 'assets/moves/shrug.gif',
+              gifAsset: 'assets/moves/Shrug.mp4',
+              muscleAsset: 'assets/muscles/shrug.png',
+              
             ),
             WMove(
               id: 'dc_c1',
@@ -1666,7 +1710,7 @@ const _kCategories = [
               description:
                   'Dambıl ile biceps curl. Dirsekler sabit, tam açılım yap.',
               videoUrl: 'https://youtube.com/watch?v=ykJmrZ5v0Oo',
-              gifAsset: 'assets/moves/dumbbell_curl.gif',
+              gifAsset: 'assets/moves/Curl.mp4',
             ),
             WMove(
               id: 'hc_c1',
@@ -1676,7 +1720,7 @@ const _kCategories = [
               description:
                   'Dambılları nötr tutuşla (baş parmak yukarı) kaldır.',
               videoUrl: 'https://youtube.com/watch?v=zC3nLlEvin4',
-              gifAsset: 'assets/moves/hammer_curl.gif',
+              gifAsset: 'assets/moves/Hammer.mp4',
             ),
           ],
           2: [
@@ -1687,7 +1731,7 @@ const _kCategories = [
               targetMuscles: 'Sırt, Latissimus Dorsi',
               description: 'Tek elle dambıl row.',
               videoUrl: 'https://youtube.com/watch?v=roCP6wCXPqo',
-              gifAsset: 'assets/moves/dumbbell_row.gif',
+              gifAsset: 'assets/moves/dumbbell_row.mp4',
             ),
             WMove(
               id: 'lpw_c2',
@@ -1696,7 +1740,7 @@ const _kCategories = [
               targetMuscles: 'Sırt Dış Kısım',
               description: 'Geniş tutuş lat pulldown.',
               videoUrl: 'https://youtube.com/watch?v=CAwf7n6Luuc',
-              gifAsset: 'assets/moves/lat_pulldown.gif',
+              gifAsset: 'assets/moves/Latpull_wide.mp4',
             ),
             WMove(
               id: 'lpc_c2',
@@ -1705,7 +1749,7 @@ const _kCategories = [
               targetMuscles: 'Sırt İç Kısım',
               description: 'Dar veya nötr tutuşla lat pulldown.',
               videoUrl: 'https://youtube.com/watch?v=IAe1cHCQQPo',
-              gifAsset: 'assets/moves/lat_pulldown_close.gif',
+              gifAsset: 'assets/moves/latpull_close.mp4',
             ),
             WMove(
               id: 'shrug_c2',
@@ -1714,7 +1758,7 @@ const _kCategories = [
               targetMuscles: 'Trapez Kasları',
               description: 'Omuzları kulağa doğru kaldır.',
               videoUrl: 'https://youtube.com/watch?v=g6qbq4Lf1FI',
-              gifAsset: 'assets/moves/shrug.gif',
+              gifAsset: 'assets/moves/Shrug.mp4',
             ),
             WMove(
               id: 'dc_c2',
@@ -1723,7 +1767,7 @@ const _kCategories = [
               targetMuscles: 'Ön Kol, Biceps',
               description: 'Dambıl ile biceps curl.',
               videoUrl: 'https://youtube.com/watch?v=ykJmrZ5v0Oo',
-              gifAsset: 'assets/moves/dumbbell_curl.gif',
+              gifAsset: 'assets/moves/Curl.mp4',
             ),
             WMove(
               id: 'hc_c2',
@@ -1732,7 +1776,7 @@ const _kCategories = [
               targetMuscles: 'Ön Kol, Brachialis',
               description: 'Nötr tutuşla dambıl curl.',
               videoUrl: 'https://youtube.com/watch?v=zC3nLlEvin4',
-              gifAsset: 'assets/moves/hammer_curl.gif',
+              gifAsset: 'assets/moves/Hammer.mp4',
             ),
           ],
           3: [
@@ -1743,7 +1787,7 @@ const _kCategories = [
               targetMuscles: 'Sırt, Latissimus Dorsi',
               description: 'Tek elle dambıl row.',
               videoUrl: 'https://youtube.com/watch?v=roCP6wCXPqo',
-              gifAsset: 'assets/moves/dumbbell_row.gif',
+              gifAsset: 'assets/moves/dumbbell_row.mp4',
             ),
             WMove(
               id: 'lpw_c3',
@@ -1752,7 +1796,7 @@ const _kCategories = [
               targetMuscles: 'Sırt Dış Kısım',
               description: 'Geniş tutuş lat pulldown.',
               videoUrl: 'https://youtube.com/watch?v=CAwf7n6Luuc',
-              gifAsset: 'assets/moves/lat_pulldown.gif',
+              gifAsset: 'assets/moves/Latpull_wide.mp4',
             ),
             WMove(
               id: 'lpc_c3',
@@ -1761,7 +1805,7 @@ const _kCategories = [
               targetMuscles: 'Sırt İç Kısım',
               description: 'Dar veya nötr tutuşla lat pulldown.',
               videoUrl: 'https://youtube.com/watch?v=IAe1cHCQQPo',
-              gifAsset: 'assets/moves/lat_pulldown_close.gif',
+              gifAsset: 'assets/moves/latpull_close.mp4',
             ),
             WMove(
               id: 'br_c3',
@@ -1771,7 +1815,7 @@ const _kCategories = [
               description:
                   'Öne eğilerek bar ile göğse doğru çek. Sırt nötr, dizler hafif kırık.',
               videoUrl: 'https://youtube.com/watch?v=G8l_8chR5BE',
-              gifAsset: 'assets/moves/barbell_row.gif',
+              gifAsset: 'assets/moves/barbell_row.mp4',
             ),
             WMove(
               id: 'shrug_c3',
@@ -1780,7 +1824,7 @@ const _kCategories = [
               targetMuscles: 'Trapez Kasları',
               description: 'Omuzları kulağa doğru kaldır.',
               videoUrl: 'https://youtube.com/watch?v=g6qbq4Lf1FI',
-              gifAsset: 'assets/moves/shrug.gif',
+              gifAsset: 'assets/moves/Shrug.mp4',
             ),
             WMove(
               id: 'dc_c3',
@@ -1789,7 +1833,7 @@ const _kCategories = [
               targetMuscles: 'Ön Kol, Biceps',
               description: 'Dambıl ile biceps curl.',
               videoUrl: 'https://youtube.com/watch?v=ykJmrZ5v0Oo',
-              gifAsset: 'assets/moves/dumbbell_curl.gif',
+              gifAsset: 'assets/moves/Curl.mp4',
             ),
             WMove(
               id: 'hc_c3',
@@ -1798,7 +1842,7 @@ const _kCategories = [
               targetMuscles: 'Ön Kol, Brachialis',
               description: 'Nötr tutuşla dambıl curl.',
               videoUrl: 'https://youtube.com/watch?v=zC3nLlEvin4',
-              gifAsset: 'assets/moves/hammer_curl.gif',
+              gifAsset: 'assets/moves/Hammer.mp4',
             ),
           ],
           4: [
@@ -1809,7 +1853,7 @@ const _kCategories = [
               targetMuscles: 'Sırt, Latissimus Dorsi',
               description: 'Tek elle dambıl row.',
               videoUrl: 'https://youtube.com/watch?v=roCP6wCXPqo',
-              gifAsset: 'assets/moves/dumbbell_row.gif',
+              gifAsset: 'assets/moves/dumbbell_row.mp4',
             ),
             WMove(
               id: 'lpw_c4',
@@ -1818,7 +1862,7 @@ const _kCategories = [
               targetMuscles: 'Sırt Dış Kısım',
               description: 'Geniş tutuş lat pulldown.',
               videoUrl: 'https://youtube.com/watch?v=CAwf7n6Luuc',
-              gifAsset: 'assets/moves/lat_pulldown.gif',
+              gifAsset: 'assets/moves/Latpull_wide.mp4',
             ),
             WMove(
               id: 'lpc_c4',
@@ -1827,7 +1871,7 @@ const _kCategories = [
               targetMuscles: 'Sırt İç Kısım',
               description: 'Dar veya nötr tutuşla lat pulldown.',
               videoUrl: 'https://youtube.com/watch?v=IAe1cHCQQPo',
-              gifAsset: 'assets/moves/lat_pulldown_close.gif',
+              gifAsset: 'assets/moves/latpull_close.mp4',
             ),
             WMove(
               id: 'br_c4',
@@ -1836,7 +1880,7 @@ const _kCategories = [
               targetMuscles: 'Genel Sırt Kalınlığı',
               description: 'Öne eğilerek bar ile göğse çek.',
               videoUrl: 'https://youtube.com/watch?v=G8l_8chR5BE',
-              gifAsset: 'assets/moves/barbell_row.gif',
+              gifAsset: 'assets/moves/barbell_row.mp4',
             ),
             WMove(
               id: 'shrug_c4',
@@ -1845,7 +1889,7 @@ const _kCategories = [
               targetMuscles: 'Trapez Kasları',
               description: 'Omuzları kulağa doğru kaldır.',
               videoUrl: 'https://youtube.com/watch?v=g6qbq4Lf1FI',
-              gifAsset: 'assets/moves/shrug.gif',
+              gifAsset: 'assets/moves/Shrug.mp4',
             ),
             WMove(
               id: 'dc_c4',
@@ -1854,7 +1898,7 @@ const _kCategories = [
               targetMuscles: 'Ön Kol, Biceps',
               description: 'Dambıl ile biceps curl.',
               videoUrl: 'https://youtube.com/watch?v=ykJmrZ5v0Oo',
-              gifAsset: 'assets/moves/dumbbell_curl.gif',
+              gifAsset: 'assets/moves/Curl.mp4',
             ),
             WMove(
               id: 'pc_c4',
@@ -1864,7 +1908,7 @@ const _kCategories = [
               description:
                   'Preacher bankında dirsekler destekli biceps curl. Tam izolasyon sağlar.',
               videoUrl: 'https://youtube.com/watch?v=fIWP-FRFNU0',
-              gifAsset: 'assets/moves/preacher_curl.gif',
+              gifAsset: 'assets/moves/Preacher.mp4',
             ),
             WMove(
               id: 'hc_c4',
@@ -1873,7 +1917,7 @@ const _kCategories = [
               targetMuscles: 'Ön Kol, Brachialis',
               description: 'Nötr tutuşla dambıl curl.',
               videoUrl: 'https://youtube.com/watch?v=zC3nLlEvin4',
-              gifAsset: 'assets/moves/hammer_curl.gif',
+              gifAsset: 'assets/moves/Hammer.mp4',
             ),
           ],
           5: [
@@ -1884,7 +1928,7 @@ const _kCategories = [
               targetMuscles: 'Sırt, Latissimus Dorsi',
               description: 'Tek elle dambıl row.',
               videoUrl: 'https://youtube.com/watch?v=roCP6wCXPqo',
-              gifAsset: 'assets/moves/dumbbell_row.gif',
+              gifAsset: 'assets/moves/dumbbell_row.mp4',
             ),
             WMove(
               id: 'dl_c5',
@@ -1894,7 +1938,7 @@ const _kCategories = [
               description:
                   'Barı yerden kaldır, kalça menteşesi hareketi. Sırt nötr, topuklar yerde.',
               videoUrl: 'https://youtube.com/watch?v=op9kVnSso6Q',
-              gifAsset: 'assets/moves/deadlift.gif',
+              gifAsset: 'assets/moves/Deadlift.mp4',
             ),
             WMove(
               id: 'lpw_c5',
@@ -1903,7 +1947,7 @@ const _kCategories = [
               targetMuscles: 'Sırt Dış Kısım',
               description: 'Geniş tutuş lat pulldown.',
               videoUrl: 'https://youtube.com/watch?v=CAwf7n6Luuc',
-              gifAsset: 'assets/moves/lat_pulldown.gif',
+              gifAsset: 'assets/moves/Latpull_wide.mp4',
             ),
             WMove(
               id: 'lpc_c5',
@@ -1912,7 +1956,7 @@ const _kCategories = [
               targetMuscles: 'Sırt İç Kısım',
               description: 'Dar veya nötr tutuşla lat pulldown.',
               videoUrl: 'https://youtube.com/watch?v=IAe1cHCQQPo',
-              gifAsset: 'assets/moves/lat_pulldown_close.gif',
+              gifAsset: 'assets/moves/latpull_close.mp4',
             ),
             WMove(
               id: 'br_c5',
@@ -1921,7 +1965,7 @@ const _kCategories = [
               targetMuscles: 'Genel Sırt Kalınlığı',
               description: 'Öne eğilerek bar ile göğse çek.',
               videoUrl: 'https://youtube.com/watch?v=G8l_8chR5BE',
-              gifAsset: 'assets/moves/barbell_row.gif',
+              gifAsset: 'assets/moves/barbell_row.mp4',
             ),
             WMove(
               id: 'shrug_c5',
@@ -1930,7 +1974,7 @@ const _kCategories = [
               targetMuscles: 'Trapez Kasları',
               description: 'Omuzları kulağa doğru kaldır.',
               videoUrl: 'https://youtube.com/watch?v=g6qbq4Lf1FI',
-              gifAsset: 'assets/moves/shrug.gif',
+              gifAsset: 'assets/moves/Shrug.mp4',
             ),
             WMove(
               id: 'dc_c5',
@@ -1939,7 +1983,7 @@ const _kCategories = [
               targetMuscles: 'Ön Kol, Biceps',
               description: 'Dambıl ile biceps curl.',
               videoUrl: 'https://youtube.com/watch?v=ykJmrZ5v0Oo',
-              gifAsset: 'assets/moves/dumbbell_curl.gif',
+              gifAsset: 'assets/moves/Curl.mp4',
             ),
             WMove(
               id: 'pc_c5',
@@ -1948,7 +1992,7 @@ const _kCategories = [
               targetMuscles: 'Ön Kol, Biceps İzolasyon',
               description: 'Preacher bankında dirsekler destekli biceps curl.',
               videoUrl: 'https://youtube.com/watch?v=fIWP-FRFNU0',
-              gifAsset: 'assets/moves/preacher_curl.gif',
+              gifAsset: 'assets/moves/Preacher.mp4',
             ),
             WMove(
               id: 'hc_c5',
@@ -1957,7 +2001,7 @@ const _kCategories = [
               targetMuscles: 'Ön Kol, Brachialis',
               description: 'Nötr tutuşla dambıl curl.',
               videoUrl: 'https://youtube.com/watch?v=zC3nLlEvin4',
-              gifAsset: 'assets/moves/hammer_curl.gif',
+              gifAsset: 'assets/moves/Hammer.mp4',
             ),
           ],
         },
@@ -1978,7 +2022,7 @@ const _kCategories = [
               description:
                   'Smith makinesi veya serbest bar ile squat. Dizler ayak ucunu geçebilir.',
               videoUrl: 'https://youtube.com/watch?v=aclHkVaku9U',
-              gifAsset: 'assets/moves/squat.gif',
+              gifAsset: 'assets/moves/Squat.mp4',
             ),
             WMove(
               id: 'le_l1',
@@ -1988,7 +2032,7 @@ const _kCategories = [
               description:
                   'Leg extension makinesiyle dizleri düzelterek quadriceps kasını çalıştır.',
               videoUrl: 'https://youtube.com/watch?v=YyvSfVjQeL0',
-              gifAsset: 'assets/moves/leg_extension.gif',
+              gifAsset: 'assets/moves/leg_ex.mp4',
             ),
             WMove(
               id: 'hab_l1',
@@ -1998,7 +2042,7 @@ const _kCategories = [
               description:
                   'Makinede bacakları dışarı doğru it. Kalça dış kaslarını izole eder.',
               videoUrl: 'https://youtube.com/watch?v=YhIhFHAXlMc',
-              gifAsset: 'assets/moves/hip_abduction.gif',
+              gifAsset: 'assets/moves/hip_ab.mp4',
             ),
             WMove(
               id: 'had_l1',
@@ -2008,7 +2052,7 @@ const _kCategories = [
               description:
                   'Makinede bacakları içe doğru sık. İç uyluk kaslarını izole eder.',
               videoUrl: 'https://youtube.com/watch?v=K0KgfAoRBKc',
-              gifAsset: 'assets/moves/hip_adduction.gif',
+              gifAsset: 'assets/moves/hip_add.mp4',
             ),
             WMove(
               id: 'cr_l1',
@@ -2018,7 +2062,7 @@ const _kCategories = [
               description:
                   'Makine veya basamakta ayak parmak ucuna yüksel ve kontrollü in.',
               videoUrl: 'https://youtube.com/watch?v=-M4-G8p1fCI',
-              gifAsset: 'assets/moves/calf_raise.gif',
+              gifAsset: 'assets/moves/Calf.mp4',
             ),
           ],
           2: [
@@ -2029,7 +2073,7 @@ const _kCategories = [
               targetMuscles: 'Tüm Bacak ve Kalça',
               description: 'Smith makinesi veya serbest bar ile squat.',
               videoUrl: 'https://youtube.com/watch?v=aclHkVaku9U',
-              gifAsset: 'assets/moves/squat.gif',
+              gifAsset: 'assets/moves/Squat.mp4',
             ),
             WMove(
               id: 'le_l2',
@@ -2038,7 +2082,7 @@ const _kCategories = [
               targetMuscles: 'Ön Bacak İzolasyon',
               description: 'Leg extension makinesiyle quadriceps.',
               videoUrl: 'https://youtube.com/watch?v=YyvSfVjQeL0',
-              gifAsset: 'assets/moves/leg_extension.gif',
+              gifAsset: 'assets/moves/leg_ex.mp4',
             ),
             WMove(
               id: 'hab_l2',
@@ -2047,7 +2091,7 @@ const _kCategories = [
               targetMuscles: 'Dış Bacak, Kalça',
               description: 'Makinede bacakları dışarı doğru it.',
               videoUrl: 'https://youtube.com/watch?v=YhIhFHAXlMc',
-              gifAsset: 'assets/moves/hip_abduction.gif',
+              gifAsset: 'assets/moves/hip_ab.mp4',
             ),
             WMove(
               id: 'had_l2',
@@ -2056,7 +2100,7 @@ const _kCategories = [
               targetMuscles: 'İç Bacak',
               description: 'Makinede bacakları içe doğru sık.',
               videoUrl: 'https://youtube.com/watch?v=K0KgfAoRBKc',
-              gifAsset: 'assets/moves/hip_adduction.gif',
+              gifAsset: 'assets/moves/hip_add.mp4',
             ),
             WMove(
               id: 'cr_l2',
@@ -2065,7 +2109,7 @@ const _kCategories = [
               targetMuscles: 'Baldır Kasları',
               description: 'Makine veya basamakta ayak parmak ucuna yüksel.',
               videoUrl: 'https://youtube.com/watch?v=-M4-G8p1fCI',
-              gifAsset: 'assets/moves/calf_raise.gif',
+              gifAsset: 'assets/moves/Calf.mp4',
             ),
           ],
           3: [
@@ -2077,7 +2121,7 @@ const _kCategories = [
               description:
                   'Barı omuzda taşıyarak derin squat. Gövde dik, topuklar yerde.',
               videoUrl: 'https://youtube.com/watch?v=ultWZbUMPL8',
-              gifAsset: 'assets/moves/barbell_squat.gif',
+              gifAsset: 'assets/moves/barbell_Squat.mp4',
             ),
             WMove(
               id: 'le_l3',
@@ -2086,7 +2130,7 @@ const _kCategories = [
               targetMuscles: 'Ön Bacak İzolasyon',
               description: 'Leg extension makinesiyle quadriceps.',
               videoUrl: 'https://youtube.com/watch?v=YyvSfVjQeL0',
-              gifAsset: 'assets/moves/leg_extension.gif',
+              gifAsset: 'assets/moves/leg_ex.mp4',
             ),
             WMove(
               id: 'hab_l3',
@@ -2095,7 +2139,7 @@ const _kCategories = [
               targetMuscles: 'Dış Bacak, Kalça',
               description: 'Makinede bacakları dışarı it.',
               videoUrl: 'https://youtube.com/watch?v=YhIhFHAXlMc',
-              gifAsset: 'assets/moves/hip_abduction.gif',
+              gifAsset: 'assets/moves/hip_ab.mp4',
             ),
             WMove(
               id: 'had_l3',
@@ -2104,7 +2148,7 @@ const _kCategories = [
               targetMuscles: 'İç Bacak',
               description: 'Makinede bacakları içe doğru sık.',
               videoUrl: 'https://youtube.com/watch?v=K0KgfAoRBKc',
-              gifAsset: 'assets/moves/hip_adduction.gif',
+              gifAsset: 'assets/moves/hip_add.mp4',
             ),
             WMove(
               id: 'cr_l3',
@@ -2113,7 +2157,7 @@ const _kCategories = [
               targetMuscles: 'Baldır Kasları',
               description: 'Makine veya basamakta ayak parmak ucuna yüksel.',
               videoUrl: 'https://youtube.com/watch?v=-M4-G8p1fCI',
-              gifAsset: 'assets/moves/calf_raise.gif',
+              gifAsset: 'assets/moves/Calf.mp4',
             ),
             WMove(
               id: 'hkr_l3',
@@ -2123,7 +2167,7 @@ const _kCategories = [
               description:
                   'Bardan sarkat, dizleri göğse doğru çek. Sallanmadan kontrollü yap.',
               videoUrl: 'https://youtube.com/watch?v=Pr1ieGZ5atk',
-              gifAsset: 'assets/moves/hanging_knee_raise.gif',
+              gifAsset: 'assets/moves/knee_raise.mp4',
             ),
           ],
           4: [
@@ -2134,7 +2178,7 @@ const _kCategories = [
               targetMuscles: 'Tüm Bacak ve Kalça',
               description: 'Barı omuzda taşıyarak derin squat.',
               videoUrl: 'https://youtube.com/watch?v=ultWZbUMPL8',
-              gifAsset: 'assets/moves/barbell_squat.gif',
+              gifAsset: 'assets/moves/barbell_Squat.mp4',
             ),
             WMove(
               id: 'le_l4',
@@ -2143,7 +2187,7 @@ const _kCategories = [
               targetMuscles: 'Ön Bacak İzolasyon',
               description: 'Leg extension makinesiyle quadriceps.',
               videoUrl: 'https://youtube.com/watch?v=YyvSfVjQeL0',
-              gifAsset: 'assets/moves/leg_extension.gif',
+              gifAsset: 'assets/moves/leg_ex.mp4',
             ),
             WMove(
               id: 'hab_l4',
@@ -2152,7 +2196,7 @@ const _kCategories = [
               targetMuscles: 'Dış Bacak, Kalça',
               description: 'Makinede bacakları dışarı it.',
               videoUrl: 'https://youtube.com/watch?v=YhIhFHAXlMc',
-              gifAsset: 'assets/moves/hip_abduction.gif',
+              gifAsset: 'assets/moves/hip_ab.mp4',
             ),
             WMove(
               id: 'had_l4',
@@ -2161,7 +2205,7 @@ const _kCategories = [
               targetMuscles: 'İç Bacak',
               description: 'Makinede bacakları içe doğru sık.',
               videoUrl: 'https://youtube.com/watch?v=K0KgfAoRBKc',
-              gifAsset: 'assets/moves/hip_adduction.gif',
+              gifAsset: 'assets/moves/hip_add.mp4',
             ),
             WMove(
               id: 'cr_l4',
@@ -2170,7 +2214,7 @@ const _kCategories = [
               targetMuscles: 'Baldır Kasları',
               description: 'Makine veya basamakta ayak parmak ucuna yüksel.',
               videoUrl: 'https://youtube.com/watch?v=-M4-G8p1fCI',
-              gifAsset: 'assets/moves/calf_raise.gif',
+              gifAsset: 'assets/moves/Calf.mp4',
             ),
             WMove(
               id: 'pbs_l4',
@@ -2180,7 +2224,7 @@ const _kCategories = [
               description:
                   'Barbell squat ama dip noktada 2-3 sn bekle. Güç ve kontrol geliştirir.',
               videoUrl: 'https://youtube.com/watch?v=R3MnLMtMQmM',
-              gifAsset: 'assets/moves/pause_squat.gif',
+              gifAsset: 'assets/moves/pause_Squat.mp4',
             ),
           ],
           5: [
@@ -2191,7 +2235,7 @@ const _kCategories = [
               targetMuscles: 'Tüm Bacak ve Kalça',
               description: 'Barı omuzda taşıyarak derin squat.',
               videoUrl: 'https://youtube.com/watch?v=ultWZbUMPL8',
-              gifAsset: 'assets/moves/barbell_squat.gif',
+              gifAsset: 'assets/moves/barbell_Squat.mp4',
             ),
             WMove(
               id: 'le_l5',
@@ -2200,7 +2244,7 @@ const _kCategories = [
               targetMuscles: 'Ön Bacak İzolasyon',
               description: 'Leg extension makinesiyle quadriceps.',
               videoUrl: 'https://youtube.com/watch?v=YyvSfVjQeL0',
-              gifAsset: 'assets/moves/leg_extension.gif',
+              gifAsset: 'assets/moves/leg_ex.mp4',
             ),
             WMove(
               id: 'hab_l5',
@@ -2209,7 +2253,7 @@ const _kCategories = [
               targetMuscles: 'Dış Bacak, Kalça',
               description: 'Makinede bacakları dışarı it.',
               videoUrl: 'https://youtube.com/watch?v=YhIhFHAXlMc',
-              gifAsset: 'assets/moves/hip_abduction.gif',
+              gifAsset: 'assets/moves/hip_ab.mp4',
             ),
             WMove(
               id: 'had_l5',
@@ -2218,7 +2262,7 @@ const _kCategories = [
               targetMuscles: 'İç Bacak',
               description: 'Makinede bacakları içe doğru sık.',
               videoUrl: 'https://youtube.com/watch?v=K0KgfAoRBKc',
-              gifAsset: 'assets/moves/hip_adduction.gif',
+              gifAsset: 'assets/moves/hip_add.mp4',
             ),
             WMove(
               id: 'cr_l5',
@@ -2227,7 +2271,7 @@ const _kCategories = [
               targetMuscles: 'Baldır Kasları',
               description: 'Makine veya basamakta ayak parmak ucuna yüksel.',
               videoUrl: 'https://youtube.com/watch?v=-M4-G8p1fCI',
-              gifAsset: 'assets/moves/calf_raise.gif',
+              gifAsset: 'assets/moves/Calf.mp4',
             ),
             WMove(
               id: 'ss_l5',
@@ -2237,7 +2281,7 @@ const _kCategories = [
               description:
                   'Bir ayak arkada, öndeki bacakla tek taraflı squat yap. Her iki bacak için.',
               videoUrl: 'https://youtube.com/watch?v=2C-uNgKwPLE',
-              gifAsset: 'assets/moves/split_squat.gif',
+              gifAsset: 'assets/moves/split_Squat.mp4',
             ),
             WMove(
               id: 'pbs_l5',
@@ -2247,7 +2291,7 @@ const _kCategories = [
               description:
                   'Dip noktada 2-3 sn bekle. Güç ve kontrol geliştirir.',
               videoUrl: 'https://youtube.com/watch?v=R3MnLMtMQmM',
-              gifAsset: 'assets/moves/pause_squat.gif',
+              gifAsset: 'assets/moves/pause_Squat.mp4',
             ),
           ],
         },
@@ -2272,16 +2316,16 @@ const _kCategories = [
             description:
                 'Ayakta öne eğilerek elleri yere uzat. Dizleri hafif bükülebilir, boyun gevşek.',
             videoUrl: 'https://youtube.com/watch?v=g7Uhp5tpS9o',
-            gifAsset: 'assets/moves/forward_fold.gif',
+            gifAsset: 'assets/moves/Forward.mp4',
           ),
           WMove(
             id: 'lizard',
-            name: 'Lizard Pose',
+            name: 'Happy Baby',
             targetMuscles: 'Kalça, İç Bacak',
             description:
                 'Ön bacak 90°, arka diz yerde. Kalça açıcı derin streç. Her iki taraf için uygula.',
             videoUrl: 'https://youtube.com/watch?v=LFghqpYzAkU',
-            gifAsset: 'assets/moves/lizard_pose.gif',
+            gifAsset: 'assets/moves/Happybaby.mp4',
           ),
           WMove(
             id: 'butterfly',
@@ -2290,7 +2334,7 @@ const _kCategories = [
             description:
                 'Oturarak ayakları birleştir, dizleri yana aç, öne hafifçe eğil.',
             videoUrl: 'https://youtube.com/watch?v=bKuqbrHH-YE',
-            gifAsset: 'assets/moves/butterfly.gif',
+            gifAsset: 'assets/moves/Butterfly.mp4',
           ),
           WMove(
             id: 'pigeon',
@@ -2299,7 +2343,7 @@ const _kCategories = [
             description:
                 'Ön bacak yatay, arka bacak uzanmış. Derin kalça streçi. Nefesle derinleş.',
             videoUrl: 'https://youtube.com/watch?v=4pKly2JojMw',
-            gifAsset: 'assets/moves/pigeon_pose.gif',
+            gifAsset: 'assets/moves/Pigeon.mp4',
           ),
         ],
       ),
@@ -2315,7 +2359,7 @@ const _kCategories = [
             description:
                 'Ön diz 90°, arka ayak 45°, kollar yukarı uzanmış. Kalçalar öne bakar.',
             videoUrl: 'https://youtube.com/watch?v=k-AlD0WLKPE',
-            gifAsset: 'assets/moves/warrior1.gif',
+            gifAsset: 'assets/moves/warrior_one.mp4',
           ),
           WMove(
             id: 'warrior2',
@@ -2324,7 +2368,7 @@ const _kCategories = [
             description:
                 'Ön diz 90°, kollar yana açık, bakış ön ele. Kalçalar yana açık.',
             videoUrl: 'https://youtube.com/watch?v=4Ejz7IgODlU',
-            gifAsset: 'assets/moves/warrior2.gif',
+            gifAsset: 'assets/moves/warrior_two.mp4',
           ),
           WMove(
             id: 'treepose',
@@ -2333,7 +2377,7 @@ const _kCategories = [
             description:
                 'Tek bacak üzerinde denge. Diğer ayak iç uylukta veya baldırda, asla diz üstünde olmaz.',
             videoUrl: 'https://youtube.com/watch?v=wdln9qWYloU',
-            gifAsset: 'assets/moves/tree_pose.gif',
+            gifAsset: 'assets/moves/Tree.mp4',
           ),
           WMove(
             id: 'chairpose',
@@ -2342,7 +2386,7 @@ const _kCategories = [
             description:
                 'Sandalyede otururmuş gibi duruş. Kollar yukarı, omuzlar kulaktan uzak.',
             videoUrl: 'https://youtube.com/watch?v=cFEJe2nqkw0',
-            gifAsset: 'assets/moves/chair_pose.gif',
+            gifAsset: 'assets/moves/Chair.mp4',
           ),
         ],
       ),
@@ -2358,7 +2402,7 @@ const _kCategories = [
             description:
                 'Dizler üst kollarda, ayaklar yerden kaldırılmış denge pozu. Core sıkı tutulmalı.',
             videoUrl: 'https://youtube.com/watch?v=0J2gFlZFg3A',
-            gifAsset: 'assets/moves/crow_pose.gif',
+            gifAsset: 'assets/moves/Crow.mp4',
           ),
           WMove(
             id: 'headstand',
@@ -2367,7 +2411,7 @@ const _kCategories = [
             description:
                 'Baş ve ön kollar üçgen oluşturur, bacaklar kademeli kaldırılır. Duvar destekli başla.',
             videoUrl: 'https://youtube.com/watch?v=Py55y1EjB_I',
-            gifAsset: 'assets/moves/headstand.gif',
+            gifAsset: 'assets/moves/Headstand.mp4',
           ),
           WMove(
             id: 'wheelpose',
@@ -2376,7 +2420,7 @@ const _kCategories = [
             description:
                 'Köprü pozisyonunun tam versiyonu. Eller ve ayaklar yerde, vücut tam ark oluşturur.',
             videoUrl: 'https://youtube.com/watch?v=hFH7EbxMbdc',
-            gifAsset: 'assets/moves/wheel_pose.gif',
+            gifAsset: 'assets/moves/Wheel.mp4',
           ),
           WMove(
             id: 'split',
@@ -2385,7 +2429,7 @@ const _kCategories = [
             description:
                 'Öne eğilerek bir bacağı havaya kaldır. Dengeli ve kontrollü, her iki taraf için.',
             videoUrl: 'https://youtube.com/watch?v=W5gMxWFJ8_E',
-            gifAsset: 'assets/moves/standing_split.gif',
+            gifAsset: 'assets/moves/Standing.mp4',
           ),
         ],
       ),
@@ -3472,8 +3516,7 @@ class _MoveTile extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 60,
-              height: 60,
+              width: 60, height: 60,
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.07),
                 borderRadius: BorderRadius.circular(12),
@@ -3483,25 +3526,21 @@ class _MoveTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(11),
                 child: done
                     ? const Center(
-                        child: Icon(
-                          Icons.check_circle_rounded,
-                          color: _C.willow,
-                          size: 28,
-                        ),
-                      )
-                    : Image.asset(
-                        move.gifAsset,
-                        fit: BoxFit.cover,
-                        width: 60,
-                        height: 60,
-                        errorBuilder: (_, __, ___) => const Center(
-                          child: Icon(
-                            Icons.fitness_center_rounded,
-                            color: _C.muted,
-                            size: 28,
-                          ),
-                        ),
-                      ),
+                        child: Icon(Icons.check_circle_rounded,
+                            color: _C.willow, size: 28))
+                    : move.muscleAsset.isNotEmpty
+                        ? Image.asset(
+                            move.muscleAsset,
+                            fit: BoxFit.contain,
+                            width: 60,
+                            height: 60,
+                            errorBuilder: (_, __, ___) => const Center(
+                              child: Icon(Icons.fitness_center_rounded,
+                                  color: _C.muted, size: 28)),
+                          )
+                        : const Center(
+                            child: Icon(Icons.fitness_center_rounded,
+                                color: _C.muted, size: 28)),
               ),
             ),
             const SizedBox(width: 12),
@@ -3777,44 +3816,19 @@ class _MoveModal extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             Container(
-              width: double.infinity,
-              height: 180,
+              width: double.infinity, height: 180,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
+                color: Colors.black,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: _C.cardBorder),
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(19),
-                child: Image.asset(
-                  move.gifAsset,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.fitness_center_rounded,
-                        size: 48,
-                        color: _C.muted,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Animasyon / GIF buraya',
-                        style: GoogleFonts.dmSans(
-                          fontSize: 11,
-                          color: _C.muted,
-                        ),
-                      ),
-                      Text(
-                        move.gifAsset,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 9,
-                          color: _C.muted.withValues(alpha: 0.60),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                child: move.gifAsset.isNotEmpty
+                    ? _LoopingVideo(assetPath: move.gifAsset)
+                    : const Center(
+                        child: Icon(Icons.fitness_center_rounded,
+                            size: 48, color: _C.muted)),
               ),
             ),
             const SizedBox(height: 18),
@@ -4322,4 +4336,48 @@ class _GlassBtn extends StatelessWidget {
       child: Center(child: child),
     ),
   );
+}
+
+class _LoopingVideo extends StatefulWidget {
+  final String assetPath;
+  const _LoopingVideo({required this.assetPath});
+  @override
+  State<_LoopingVideo> createState() => _LoopingVideoState();
+}
+
+class _LoopingVideoState extends State<_LoopingVideo> {
+  late VideoPlayerController _ctrl;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = VideoPlayerController.asset(widget.assetPath)
+      ..setLooping(true)
+      ..setVolume(0)           // sessiz
+      ..initialize().then((_) {
+        if (mounted) {
+          setState(() => _ready = true);
+          _ctrl.play();
+        }
+      });
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_ready) {
+      return const Center(
+        child: CircularProgressIndicator(color: _C.accent, strokeWidth: 2));
+    }
+    return AspectRatio(
+      aspectRatio: _ctrl.value.aspectRatio,
+      child: VideoPlayer(_ctrl),
+    );
+  }
 }
