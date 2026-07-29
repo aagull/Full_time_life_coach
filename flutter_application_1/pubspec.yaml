@@ -42,6 +42,14 @@ dependencies:
   supabase_flutter: ^2.12.4
   flutter_dotenv: ^5.2.1
   google_sign_in: ^6.2.1
+  image_picker: ^1.1.2
+  speech_to_text: ^7.0.0
+  path_provider: ^2.1.5
+  flutter_local_notifications: ^18.0.1
+  permission_handler: ^11.3.1
+  pedometer: ^4.0.1
+  shared_preferences: ^2.3.2
+  image: ^4.8.0
   
 
 dev_dependencies:
@@ -55,6 +63,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -186,3 +195,9 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/app_icon.png"
+

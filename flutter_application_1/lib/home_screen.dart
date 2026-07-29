@@ -24,33 +24,56 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
+  final GlobalKey<HomeTabState> _homeTabKey = GlobalKey<HomeTabState>();
+  final GlobalKey<RoutineScreenState> _routineKey = GlobalKey<RoutineScreenState>();
 
-  final List<_Tab> _tabs = const [
+  List<_Tab> get _tabs => [
     _Tab(
-      screen: HomeTab(), // ← Artık gerçek home
+      screen: HomeTab(
+        key: _homeTabKey,
+        onNavigateToCalories: () {
+          setState(() {
+            _currentIndex = 3;
+          });
+        },
+        onNavigateToRoutine: () {
+          setState(() {
+            _currentIndex = 2;
+          });
+          _routineKey.currentState?.reloadData();
+        },
+      ),
       icon: Icons.home_outlined,
       activeIcon: Icons.home_rounded,
       label: 'Home',
     ),
-    _Tab(
-      screen: const WorkoutsTab(),
+    const _Tab(
+      screen: WorkoutsTab(),
       icon: Icons.fitness_center_outlined,
       activeIcon: Icons.fitness_center_rounded,
       label: 'Workouts',
     ),
     _Tab(
-      screen: RoutineScreen(),
+      screen: RoutineScreen(
+        key: _routineKey,
+        onNavigateToPlanRoom: () {
+          setState(() {
+            _currentIndex = 0;
+          });
+          _homeTabKey.currentState?.openPlanRoom();
+        },
+      ),
       icon: Icons.calendar_today_outlined,
       activeIcon: Icons.calendar_today_rounded,
       label: 'Routine',
     ),
-    _Tab(
+    const _Tab(
       screen: CaloriesPage(),
       icon: Icons.local_fire_department_outlined,
       activeIcon: Icons.local_fire_department_rounded,
       label: 'Calories',
     ),
-    _Tab(
+    const _Tab(
       screen: ProfileScreen(),
       icon: Icons.person_outline_rounded,
       activeIcon: Icons.person_rounded,

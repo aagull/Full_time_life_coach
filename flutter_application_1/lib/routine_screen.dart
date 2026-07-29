@@ -1,14 +1,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // routine_screen.dart  —  lib/routine_screen.dart
 // ─────────────────────────────────────────────────────────────────────────────
-// KURULUM:
-//   assets/images/profile_bg.png zaten pubspec.yaml'da tanımlıysa
-//   ekstra bir şey yapmana gerek yok.
-// ─────────────────────────────────────────────────────────────────────────────
 
+import 'dart:convert';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // ── Renk paleti (profile_screen ile aynı) ─────────────────────────────────
@@ -23,23 +21,23 @@ class _C {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// MODEL: Günlük rutin verisi
+// MODEL
 // ─────────────────────────────────────────────────────────────────────────────
 enum _DayStatus { done, missed, rest, pending }
 
 class _DayRoutine {
-  final String dayName; // 'Mon', 'Tue' ...
-  final String dayFull; // 'Monday', 'Tuesday' ...
+  final String dayName;
+  final String dayFull;
   final _DayStatus status;
   final bool workoutDone;
   final int meals;
-  final double water; // litre
+  final double water;
   final List<_HourSlot> schedule;
   final List<_Exercise> exercises;
   final List<_Meal> mealList;
   final String notes;
 
-  const _DayRoutine({
+  _DayRoutine({
     required this.dayName,
     required this.dayFull,
     required this.status,
@@ -51,11 +49,28 @@ class _DayRoutine {
     required this.mealList,
     required this.notes,
   });
+
+  _DayRoutine copyWithSlotAdded(_HourSlot newSlot) {
+    final newSchedule = List<_HourSlot>.from(schedule)..add(newSlot);
+    newSchedule.sort((a, b) => a.hour.compareTo(b.hour));
+    return _DayRoutine(
+      dayName: dayName,
+      dayFull: dayFull,
+      status: status,
+      workoutDone: workoutDone,
+      meals: meals,
+      water: water,
+      schedule: newSchedule,
+      exercises: exercises,
+      mealList: mealList,
+      notes: notes,
+    );
+  }
 }
 
 class _HourSlot {
-  final String hour; // '08:00'
-  final String? title; // null → 'Plan yok'
+  final String hour;
+  final String? title;
   final String? subtitle;
   final String? emoji;
   final _SlotType type;
@@ -68,7 +83,7 @@ class _HourSlot {
   });
 }
 
-enum _SlotType { empty, meal, workout }
+enum _SlotType { empty, meal, workout, event }
 
 class _Exercise {
   final String name;
@@ -92,247 +107,56 @@ class _Meal {
   });
 }
 
-// ── Mock veri (API'den gelecek) ───────────────────────────────────────────
-final List<_DayRoutine> _weekData = [
-  _DayRoutine(
-    dayName: 'Pzt',
-    dayFull: 'Pazartesi',
-    status: _DayStatus.done,
-    workoutDone: true,
-    meals: 3,
-    water: 2.4,
-    exercises: const [
-      _Exercise(name: 'Şınav', sets: '3×15', done: true),
-      _Exercise(name: 'Squat', sets: '3×20', done: true),
-      _Exercise(name: 'Plank', sets: '3×60s', done: true),
-    ],
-    mealList: const [
-      _Meal(
-        time: '08:00',
-        name: 'Kahvaltı',
-        desc: 'Yoğurt parfait',
-        emoji: 'assets/icons/ic_meal_breakfast.png',
-        kcal: 320,
-      ),
-      _Meal(
-        time: '12:30',
-        name: 'Öğle',
-        desc: 'Izgara tavuk + salata',
-        emoji: 'assets/icons/ic_meal_protein.png',
-        kcal: 480,
-      ),
-      _Meal(
-        time: '19:00',
-        name: 'Akşam',
-        desc: 'Fırın somon + sebze',
-        emoji: 'assets/icons/ic_meal_protein.png',
-        kcal: 540,
-      ),
-    ],
-    notes: 'Bugün harika bir gündü! Tüm egzersizleri tamamladın. ',
-    schedule: const [
-      _HourSlot(
-        hour: '07:00',
-        title: 'Sabah Egzersizi',
-        subtitle: 'Şınav · Squat · Plank',
-        emoji: 'assets/icons/ic_routine_workout.png',
-        type: _SlotType.workout,
-      ),
-      _HourSlot(
-        hour: '08:00',
-        title: 'Kahvaltı',
-        subtitle: 'Yoğurt parfait — 320 kcal',
-        emoji: 'assets/icons/ic_meal_breakfast.png',
-        type: _SlotType.meal,
-      ),
-      _HourSlot(hour: '09:00'),
-      _HourSlot(hour: '10:00'),
-      _HourSlot(
-        hour: '12:30',
-        title: 'Öğle Yemeği',
-        subtitle: 'Izgara tavuk + salata — 480 kcal',
-        emoji: 'assets/icons/ic_meal_salad.png',
-        type: _SlotType.meal,
-      ),
-      _HourSlot(
-        hour: '17:00',
-        title: 'Yürüyüş',
-        subtitle: '30 dk tempolu yürüyüş',
-        emoji: 'assets/icons/ic_routine_walking.png',
-        type: _SlotType.workout,
-      ),
-      _HourSlot(
-        hour: '19:00',
-        title: 'Akşam Yemeği',
-        subtitle: 'Fırın somon + sebze — 540 kcal',
-        emoji: 'assets/icons/ic_meal_protein.png',
-        type: _SlotType.meal,
-      ),
-      _HourSlot(
-        hour: '22:30',
-        title: 'Uyku',
-        subtitle: 'Hedef: 8 saat',
-        emoji: 'assets/icons/ic_routine_sleep.png',
-        type: _SlotType.workout,
-      ),
-    ],
-  ),
-  _DayRoutine(
-    dayName: 'Sal',
-    dayFull: 'Salı',
-    status: _DayStatus.pending,
-    workoutDone: false,
-    meals: 3,
-    water: 0.0,
-    exercises: const [
-      _Exercise(name: 'Dambıl Rowing', sets: '3×12'),
-      _Exercise(name: 'Lunge', sets: '3×15'),
-      _Exercise(name: 'Burpee', sets: '2×10'),
-    ],
-    mealList: const [
-      _Meal(
-        time: '08:00',
-        name: 'Kahvaltı',
-        desc: 'Yulaf ezmesi + meyve',
-        emoji: 'assets/icons/ic_meal_bowl.png',
-        kcal: 350,
-      ),
-      _Meal(
-        time: '13:00',
-        name: 'Öğle',
-        desc: 'Mercimek çorbası + ekmek',
-        emoji: 'assets/icons/ic_meal_hot.png',
-        kcal: 420,
-      ),
-      _Meal(
-        time: '19:30',
-        name: 'Akşam',
-        desc: 'Tavuk sote + bulgur',
-        emoji: 'assets/icons/ic_meal_protein.png',
-        kcal: 510,
-      ),
-    ],
-    notes: 'Prolife AI planın hazır. Antrenmanını tamamlamayı unutma!',
-    schedule: const [
-      _HourSlot(
-        hour: '07:30',
-        title: 'Sabah Egzersizi',
-        subtitle: 'Dambıl Rowing · Lunge · Burpee',
-        emoji: 'assets/icons/ic_routine_workout.png',
-        type: _SlotType.workout,
-      ),
-      _HourSlot(
-        hour: '08:00',
-        title: 'Kahvaltı',
-        subtitle: 'Yulaf ezmesi — 350 kcal',
-        emoji: 'assets/icons/ic_meal_bowl.png',
-        type: _SlotType.meal,
-      ),
-      _HourSlot(hour: '10:00'),
-      _HourSlot(
-        hour: '13:00',
-        title: 'Öğle Yemeği',
-        subtitle: 'Mercimek çorbası — 420 kcal',
-        emoji: 'assets/icons/ic_meal_hot.png',
-        type: _SlotType.meal,
-      ),
-      _HourSlot(hour: '15:00'),
-      _HourSlot(
-        hour: '19:30',
-        title: 'Akşam Yemeği',
-        subtitle: 'Tavuk sote — 510 kcal',
-        emoji: 'assets/icons/ic_meal_protein.png',
-        type: _SlotType.meal,
-      ),
-      _HourSlot(
-        hour: '22:00',
-        title: 'Uyku',
-        subtitle: 'Hedef: 8 saat',
-        emoji: 'assets/icons/ic_routine_sleep.png',
-        type: _SlotType.workout,
-      ),
-    ],
-  ),
-  _DayRoutine(
-    dayName: 'Çar',
-    dayFull: 'Çarşamba',
-    status: _DayStatus.pending,
-    workoutDone: false,
-    meals: 0,
-    water: 0.0,
-    exercises: const [],
-    mealList: const [],
-    notes: 'Plan henüz oluşturulmadı.',
-    schedule: const [],
-  ),
-  _DayRoutine(
-    dayName: 'Per',
-    dayFull: 'Perşembe',
-    status: _DayStatus.pending,
-    workoutDone: false,
-    meals: 0,
-    water: 0.0,
-    exercises: const [],
-    mealList: const [],
-    notes: 'Plan henüz oluşturulmadı.',
-    schedule: const [],
-  ),
-  _DayRoutine(
-    dayName: 'Cum',
-    dayFull: 'Cuma',
-    status: _DayStatus.pending,
-    workoutDone: false,
-    meals: 0,
-    water: 0.0,
-    exercises: const [],
-    mealList: const [],
-    notes: 'Plan henüz oluşturulmadı.',
-    schedule: const [],
-  ),
-  _DayRoutine(
-    dayName: 'Cmt',
-    dayFull: 'Cumartesi',
-    status: _DayStatus.rest,
-    workoutDone: false,
-    meals: 0,
-    water: 0.0,
-    exercises: const [],
-    mealList: const [],
-    notes: 'Dinlenme günü. Hafif yürüyüş yapılabilir.',
-    schedule: const [],
-  ),
-  _DayRoutine(
-    dayName: 'Paz',
-    dayFull: 'Pazar',
-    status: _DayStatus.rest,
-    workoutDone: false,
-    meals: 0,
-    water: 0.0,
-    exercises: const [],
-    mealList: const [],
-    notes: 'Dinlenme günü. Bir sonraki haftaya hazırlan.',
-    schedule: const [],
-  ),
-];
+// ── Boş haftalık şablon ───────────────────────────────────────────────────
+List<_DayRoutine> _buildEmptyWeek() {
+  final days = [
+    ('Pzt', 'Pazartesi'),
+    ('Sal', 'Salı'),
+    ('Çar', 'Çarşamba'),
+    ('Per', 'Perşembe'),
+    ('Cum', 'Cuma'),
+    ('Cmt', 'Cumartesi'),
+    ('Paz', 'Pazar'),
+  ];
+  return days
+      .map((d) => _DayRoutine(
+            dayName: d.$1,
+            dayFull: d.$2,
+            status: _DayStatus.pending,
+            workoutDone: false,
+            meals: 0,
+            water: 0.0,
+            schedule: [],
+            exercises: [],
+            mealList: [],
+            notes: 'Henüz plan yok. "Güncelle" butonuna bas!',
+          ))
+      .toList();
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ROUTINE SCREEN
 // ─────────────────────────────────────────────────────────────────────────────
 class RoutineScreen extends StatefulWidget {
-  const RoutineScreen({super.key});
+  final VoidCallback? onNavigateToPlanRoom;
+  const RoutineScreen({super.key, this.onNavigateToPlanRoom});
   @override
-  State<RoutineScreen> createState() => _RoutineScreenState();
+  State<RoutineScreen> createState() => RoutineScreenState();
 }
 
-class _RoutineScreenState extends State<RoutineScreen>
-    with TickerProviderStateMixin {
-  int _selectedDay = 0; // seçili gün index
-  int _detailTab = 0; // 0: Exercises, 1: Meals, 2: Notes
+class RoutineScreenState extends State<RoutineScreen>
+    with SingleTickerProviderStateMixin {
+  List<_DayRoutine> _currentWeekData = _buildEmptyWeek();
+  bool _isLoading = false;
+  bool _isListening = false;
+  int _selectedDay = 0;
+  int _detailTab = 0;
   late AnimationController _fadeCtrl;
   late Animation<double> _fadeAnim;
   late PageController _detailPageCtrl;
   final ScrollController _scrollCtrl = ScrollController();
   final GlobalKey _detailKey = GlobalKey();
+  final stt.SpeechToText _speech = stt.SpeechToText();
 
   @override
   void initState() {
@@ -343,6 +167,13 @@ class _RoutineScreenState extends State<RoutineScreen>
     )..forward();
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);
     _detailPageCtrl = PageController();
+
+    // Bugün seçili gelsin
+    final todayIndex = DateTime.now().weekday - 1; // Mon=0
+    _selectedDay = todayIndex.clamp(0, 6);
+
+    // Kaydedilmiş planı yükle
+    _loadSavedPlan();
   }
 
   @override
@@ -353,7 +184,182 @@ class _RoutineScreenState extends State<RoutineScreen>
     super.dispose();
   }
 
-  _DayRoutine get _day => _weekData[_selectedDay];
+  _DayRoutine get _day => _currentWeekData[_selectedDay];
+
+  // ─── Supabase'den kayıtlı planı yükle ───────────────────────────────────
+  Future<void> _loadSavedPlan() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+
+    final now = DateTime.now();
+    final dayOfWeek = now.weekday; // Mon=1
+    final weekStart = now.subtract(Duration(days: dayOfWeek - 1));
+    final weekStartStr = weekStart.toIso8601String().split('T')[0];
+
+    try {
+      final res = await Supabase.instance.client
+          .from('routine_plans')
+          .select('plan_json')
+          .eq('user_id', user.id)
+          .eq('week_start', weekStartStr)
+          .maybeSingle();
+
+      if (res != null && res['plan_json'] != null) {
+        final planJson = res['plan_json'];
+        final parsed = _parseWeekPlan(planJson is String ? jsonDecode(planJson) : planJson);
+        if (mounted && parsed.isNotEmpty) {
+          setState(() => _currentWeekData = parsed);
+        }
+      }
+
+      // Gerçek öğün ve su verilerini çek (haftalık tablo için)
+      await _overlayRealWeekData();
+    } catch (e) {
+      debugPrint('Plan yükleme hatası: $e');
+    }
+  }
+
+  // ─── Gerçek haftalık verilerle (su, öğün) tabloyu güncelle ──────────────
+  Future<void> _overlayRealWeekData() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+
+    final now = DateTime.now();
+    final weekStart = now.subtract(Duration(days: now.weekday - 1));
+    final weekStartStr = weekStart.toIso8601String().split('T')[0];
+
+    try {
+      final mealsRes = await Supabase.instance.client
+          .from('meals')
+          .select('date, meal_name, meal_type, total_calories, created_at')
+          .eq('user_id', user.id)
+          .gte('date', weekStartStr);
+
+      final waterRes = await Supabase.instance.client
+          .from('water_tracking')
+          .select('date, water_ml')
+          .eq('user_id', user.id)
+          .gte('date', weekStartStr);
+
+      final newWeekData = List<_DayRoutine>.from(_currentWeekData);
+
+      for (int i = 0; i < 7; i++) {
+        final dayDate = weekStart.add(Duration(days: i));
+        final dayStr = dayDate.toIso8601String().split('T')[0];
+
+        final dayMeals = (mealsRes as List)
+            .where((m) => m['date'] == dayStr)
+            .toList();
+        final dayWater = (waterRes as List)
+            .where((w) => w['date'] == dayStr)
+            .toList();
+
+        double waterLiters = 0;
+        if (dayWater.isNotEmpty) {
+          waterLiters = (dayWater.first['water_ml'] as int) / 1000.0;
+        }
+
+        // Gerçek öğün listesi oluştur
+        final realMeals = dayMeals.map((m) {
+          final mealTypeMap = {
+            'breakfast': ('Kahvaltı', 'assets/icons/ic_meal_breakfast.png'),
+            'lunch': ('Öğle', 'assets/icons/ic_meal_protein.png'),
+            'dinner': ('Akşam', 'assets/icons/ic_meal_protein.png'),
+            'snack': ('Ara Öğün', 'assets/icons/ic_meal_bowl.png'),
+          };
+          final typeInfo = mealTypeMap[m['meal_type']] ??
+              ('Öğün', 'assets/icons/ic_meal_breakfast.png');
+          final time = m['created_at'] != null
+              ? (m['created_at'] as String).substring(11, 16)
+              : '00:00';
+          return _Meal(
+            time: time,
+            name: typeInfo.$1,
+            desc: m['meal_name'] ?? '',
+            emoji: typeInfo.$2,
+            kcal: (m['total_calories'] as num?)?.toInt() ?? 0,
+          );
+        }).toList();
+
+        // Statüyü güncelle
+        _DayStatus newStatus;
+        final isPast = dayDate.isBefore(DateTime(now.year, now.month, now.day));
+        final isToday = dayStr == now.toIso8601String().split('T')[0];
+        if (isPast || isToday) {
+          newStatus = dayMeals.isNotEmpty || waterLiters > 0
+              ? _DayStatus.done
+              : _DayStatus.pending;
+        } else {
+          newStatus = newWeekData[i].status == _DayStatus.rest
+              ? _DayStatus.rest
+              : _DayStatus.pending;
+        }
+
+        newWeekData[i] = _DayRoutine(
+          dayName: newWeekData[i].dayName,
+          dayFull: newWeekData[i].dayFull,
+          status: newStatus,
+          workoutDone: newWeekData[i].workoutDone,
+          meals: realMeals.isNotEmpty ? realMeals.length : newWeekData[i].meals,
+          water: waterLiters > 0 ? waterLiters : newWeekData[i].water,
+          schedule: newWeekData[i].schedule,
+          exercises: newWeekData[i].exercises,
+          mealList: realMeals.isNotEmpty ? realMeals : newWeekData[i].mealList,
+          notes: newWeekData[i].notes,
+        );
+      }
+
+      if (mounted) setState(() => _currentWeekData = newWeekData);
+    } catch (e) {
+      debugPrint('Gerçek veri yükleme hatası: $e');
+    }
+  }
+
+  // ─── JSON parse ──────────────────────────────────────────────────────────
+  List<_DayRoutine> _parseWeekPlan(List<dynamic> parsedList) {
+    return parsedList.map((dayMap) {
+      return _DayRoutine(
+        dayName: dayMap['dayName'] ?? '',
+        dayFull: dayMap['dayFull'] ?? '',
+        status: dayMap['status'] == 'rest'
+            ? _DayStatus.rest
+            : dayMap['status'] == 'done'
+                ? _DayStatus.done
+                : _DayStatus.pending,
+        workoutDone: dayMap['workoutDone'] == true,
+        meals: dayMap['meals'] ?? 0,
+        water: (dayMap['water'] ?? 0).toDouble(),
+        exercises: (dayMap['exercises'] as List<dynamic>? ?? []).map((e) =>
+            _Exercise(
+              name: e['name'] ?? '',
+              sets: e['sets'] ?? '',
+              done: e['done'] == true,
+            )).toList(),
+        mealList: (dayMap['mealList'] as List<dynamic>? ?? []).map((m) =>
+            _Meal(
+              time: m['time'] ?? '',
+              name: m['name'] ?? '',
+              desc: m['desc'] ?? '',
+              emoji: m['emoji'] ?? 'assets/icons/ic_meal_breakfast.png',
+              kcal: m['kcal'] ?? 0,
+            )).toList(),
+        notes: dayMap['notes'] ?? '',
+        schedule: (dayMap['schedule'] as List<dynamic>? ?? []).map((s) {
+          _SlotType t = _SlotType.empty;
+          if (s['type'] == 'workout') t = _SlotType.workout;
+          if (s['type'] == 'meal') t = _SlotType.meal;
+          if (s['type'] == 'event') t = _SlotType.event;
+          return _HourSlot(
+            hour: s['hour'] ?? '',
+            title: s['title'],
+            subtitle: s['subtitle'],
+            emoji: s['emoji'],
+            type: t,
+          );
+        }).toList(),
+      );
+    }).toList();
+  }
 
   void _selectDay(int i) {
     setState(() {
@@ -361,7 +367,6 @@ class _RoutineScreenState extends State<RoutineScreen>
       _detailTab = 0;
       _detailPageCtrl.jumpToPage(0);
     });
-    // Detay bölümüne otomatik kaydır
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = _detailKey.currentContext;
       if (ctx != null) {
@@ -382,15 +387,12 @@ class _RoutineScreenState extends State<RoutineScreen>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // ── 1. Arka plan
           Image.asset(
             'assets/images/routine_bg.png',
             fit: BoxFit.cover,
             alignment: Alignment.topCenter,
           ),
-          // ── 2. Karartma
           Container(color: Colors.black.withValues(alpha: 0.42)),
-          // ── 3. İçerik
           SafeArea(
             child: FadeTransition(
               opacity: _fadeAnim,
@@ -398,12 +400,14 @@ class _RoutineScreenState extends State<RoutineScreen>
                 controller: _scrollCtrl,
                 physics: const BouncingScrollPhysics(),
                 slivers: [
-                  SliverToBoxAdapter(child: _buildHeader()),
-                  SliverToBoxAdapter(child: const SizedBox(height: 16)),
+                  SliverToBoxAdapter(child: _buildMainTitle()),
+                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
                   SliverToBoxAdapter(child: _buildWeeklyTable()),
-                  SliverToBoxAdapter(child: const SizedBox(height: 16)),
+                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                  SliverToBoxAdapter(child: _buildAiHeader()),
+                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
                   SliverToBoxAdapter(child: _buildScheduleCard()),
-                  SliverToBoxAdapter(child: const SizedBox(height: 16)),
+                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
                   SliverToBoxAdapter(child: _buildDetailsSection()),
                   const SliverToBoxAdapter(child: SizedBox(height: 80)),
                 ],
@@ -416,9 +420,9 @@ class _RoutineScreenState extends State<RoutineScreen>
   }
 
   // ─────────────────────────────────────────────
-  // HEADER
+  // ANA BAŞLIK
   // ─────────────────────────────────────────────
-  Widget _buildHeader() {
+  Widget _buildMainTitle() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
       child: Column(
@@ -434,81 +438,127 @@ class _RoutineScreenState extends State<RoutineScreen>
           ),
           const SizedBox(height: 4),
           Text(
-            'Günlük ilerleni takip et',
+            'AI destekli haftalık planın',
             style: GoogleFonts.nunito(fontSize: 13, color: _C.muted),
           ),
-          const SizedBox(height: 14),
-          // Vita AI banner with Test Button
-          _FrostCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
+        ],
+      ),
+    );
+  }
+
+  // ─────────────────────────────────────────────
+  // AI HAFTALIK PLAN KARTI
+  // ─────────────────────────────────────────────
+  Widget _buildAiHeader() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: _FrostCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(colors: [_C.accent, _C.accent2]),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      '✦',
-                      style: TextStyle(fontSize: 16, color: Colors.white),
+                // Satır 1: İkon + Başlık
+                Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(colors: [_C.accent, _C.accent2]),
+                      ),
+                      child: const Center(
+                        child: Text('\u2726', style: TextStyle(fontSize: 16, color: Colors.white)),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'ProLife AI Haftalık Planın',
+                            style: GoogleFonts.nunito(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: _C.textLight,
+                            ),
+                          ),
+                          Text(
+                            _isListening ? '🎤 Dinleniyor...' : 'Hedeflerine göre kişisel',
+                            style: GoogleFonts.nunito(
+                              fontSize: 11,
+                              color: _isListening ? _C.accent : _C.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Prolife AI Haftalık Planın',
-                        style: GoogleFonts.nunito(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: _C.textLight,
+                const SizedBox(height: 10),
+                // Satır 2: Butonlar
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    // Mikrofon
+                    GestureDetector(
+                      onTap: _voiceAddEvent,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: 34,
+                        height: 34,
+                        margin: const EdgeInsets.only(right: 8),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _isListening ? _C.accent2.withValues(alpha: 0.25) : Colors.white.withValues(alpha: 0.10),
+                          border: Border.all(color: _isListening ? _C.accent2 : Colors.white.withValues(alpha: 0.25)),
+                        ),
+                        child: Icon(
+                          _isListening ? Icons.mic : Icons.mic_none_rounded,
+                          size: 16,
+                          color: _isListening ? _C.accent2 : _C.muted,
                         ),
                       ),
-                      Text(
-                        'Hedeflerine göre kişiselleştirildi',
-                        style: GoogleFonts.nunito(
-                          fontSize: 11,
-                          color: _C.muted,
+                    ),
+                    // Plan Oluştur
+                    GestureDetector(
+                      onTap: () {
+                        if (widget.onNavigateToPlanRoom != null) {
+                          widget.onNavigateToPlanRoom!();
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [_C.accent.withValues(alpha: 0.25), _C.accent2.withValues(alpha: 0.20)],
+                          ),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: _C.accent.withValues(alpha: 0.50)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.auto_awesome_rounded, size: 13, color: _C.accent),
+                            const SizedBox(width: 5),
+                            Text(
+                              'Plan Oluştur',
+                              style: GoogleFonts.nunito(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: _C.accent,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                GestureDetector(
-                  onTap: generateWeeklyRoutine,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
                     ),
-                    decoration: BoxDecoration(
-                      color: _C.willow.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: _C.willow.withValues(alpha: 0.40),
-                      ),
-                    ),
-                    child: Text(
-                      'Test Çalıştır',
-                      style: GoogleFonts.nunito(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: _C.willow,
-                      ),
-                    ),
-                  ),
+                  ],
                 ),
               ],
             ),
           ),
-        ],
-      ),
     );
   }
 
@@ -522,75 +572,95 @@ class _RoutineScreenState extends State<RoutineScreen>
         padding: EdgeInsets.zero,
         child: Column(
           children: [
-            // Tablo başlıkları
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
               child: Row(
                 children: [
-                  SizedBox(
-                    width: 48,
+                  Expanded(
                     child: Text(
-                      'Haftalık\nÖzet',
+                      'Haftalık Özet',
                       style: GoogleFonts.nunito(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: _C.muted,
-                        height: 1.3,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: _C.textLight,
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: Text(
-                      'Durum',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.nunito(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: _C.muted,
+                  // Özeti Güncelle Butonu
+                  GestureDetector(
+                    onTap: _isLoading ? null : () async {
+                      setState(() => _isLoading = true);
+                      await _overlayRealWeekData();
+                      setState(() => _isLoading = false);
+                      _showToast('✓ Haftalık özet güncellendi');
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
                       ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      'Antrenman',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.nunito(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: _C.muted,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      'Öğünler',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.nunito(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: _C.muted,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      'Su',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.nunito(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: _C.muted,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _isLoading
+                              ? const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                              : const Icon(Icons.refresh_rounded, size: 14, color: Colors.white),
+                          const SizedBox(width: 4),
+                          Text('Güncelle', style: GoogleFonts.nunito(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w700)),
+                        ],
                       ),
                     ),
                   ),
                 ],
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 48,
+                  ),
+                  Expanded(
+                    child: Text('Durum',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.nunito(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: _C.muted)),
+                  ),
+                  Expanded(
+                    child: Text('Antrenman',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.nunito(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: _C.muted)),
+                  ),
+                  Expanded(
+                    child: Text('Öğünler',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.nunito(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: _C.muted)),
+                  ),
+                  Expanded(
+                    child: Text('Su',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.nunito(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: _C.muted)),
+                  ),
+                ],
+              ),
+            ),
             Divider(height: 1, color: Colors.white.withValues(alpha: 0.12)),
-
-            // Tablo satırları
-            ...List.generate(_weekData.length, (i) {
-              final d = _weekData[i];
+            ...List.generate(_currentWeekData.length, (i) {
+              final d = _currentWeekData[i];
               final isSelected = _selectedDay == i;
               return _TableRow(
                 day: d,
@@ -605,16 +675,28 @@ class _RoutineScreenState extends State<RoutineScreen>
   }
 
   // ─────────────────────────────────────────────
-  // GÜNLÜK SAAT DETAYI
+  // GÜNLÜK PROGRAM — 00:00 - 23:00 tam liste
   // ─────────────────────────────────────────────
   Widget _buildScheduleCard() {
+    // Saatlik slotları event varsa doldur, yoksa empty bırak
+    final Map<String, _HourSlot> slotMap = {};
+    for (final slot in _day.schedule) {
+      // Saat anahtarını HH:MM şeklinde normalize et
+      final key = slot.hour.length >= 5 ? slot.hour.substring(0, 5) : slot.hour;
+      slotMap[key] = slot;
+    }
+
+    final List<_HourSlot> fullDaySlots = List.generate(24, (h) {
+      final hourStr = '${h.toString().padLeft(2, '0')}:00';
+      return slotMap[hourStr] ?? _HourSlot(hour: hourStr);
+    });
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: _FrostCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Başlık
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -630,21 +712,17 @@ class _RoutineScreenState extends State<RoutineScreen>
                       ),
                     ),
                     Text(
-                      'Saatlik plan',
+                      '00:00 – 23:00',
                       style: GoogleFonts.nunito(fontSize: 11, color: _C.muted),
                     ),
                   ],
                 ),
-                // Vita etiketi
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [_C.accent, _C.accent2],
-                    ),
+                        colors: [_C.accent, _C.accent2]),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -658,63 +736,42 @@ class _RoutineScreenState extends State<RoutineScreen>
                 ),
               ],
             ),
-
             const SizedBox(height: 14),
             Divider(height: 1, color: Colors.white.withValues(alpha: 0.12)),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
 
-            // Rest günü mesajı
             if (_day.status == _DayStatus.rest)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 20),
                 child: Center(
                   child: Column(
                     children: [
-                      Image.asset(
-                        'assets/icons/ic_routine_rest.png',
-                        width: 44,
-                        height: 44,
-                      ),
+                      Image.asset('assets/icons/ic_routine_rest.png',
+                          width: 44, height: 44),
                       const SizedBox(height: 10),
-                      Text(
-                        'Dinlenme Günü',
-                        style: GoogleFonts.nunito(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: _C.textLight,
-                        ),
-                      ),
+                      Text('Dinlenme Günü',
+                          style: GoogleFonts.nunito(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: _C.textLight)),
                       const SizedBox(height: 4),
-                      Text(
-                        _day.notes,
-                        style: GoogleFonts.nunito(
-                          fontSize: 12,
-                          color: _C.muted,
-                          textStyle: const TextStyle(height: 1.5),
-                        ),
-                      ),
+                      Text(_day.notes,
+                          style: GoogleFonts.nunito(
+                              fontSize: 12, color: _C.muted)),
                     ],
                   ),
                 ),
               )
             else
-              // Saat satırları
-              ...(_day.schedule.isEmpty
-                  ? [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 20),
-                        child: Center(
-                          child: Text(
-                            'Henüz plan yok',
-                            style: GoogleFonts.nunito(
-                              fontSize: 13,
-                              color: _C.muted,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ]
-                  : _day.schedule.map((slot) => _HourRow(slot: slot)).toList()),
+              // Saatlik kaydırılabilir liste
+              SizedBox(
+                height: 360,
+                child: ListView.builder(
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: fullDaySlots.length,
+                  itemBuilder: (_, idx) => _HourRow(slot: fullDaySlots[idx]),
+                ),
+              ),
           ],
         ),
       ),
@@ -722,7 +779,7 @@ class _RoutineScreenState extends State<RoutineScreen>
   }
 
   // ─────────────────────────────────────────────
-  // DETAY BÖLÜMÜ (kaydırmalı sekmeler)
+  // DETAY SEKMELERİ
   // ─────────────────────────────────────────────
   Widget _buildDetailsSection() {
     return Padding(
@@ -732,7 +789,6 @@ class _RoutineScreenState extends State<RoutineScreen>
         padding: EdgeInsets.zero,
         child: Column(
           children: [
-            // Başlık + sekme butonları
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
               child: Column(
@@ -747,39 +803,36 @@ class _RoutineScreenState extends State<RoutineScreen>
                     ),
                   ),
                   const SizedBox(height: 12),
-                  // Tab butonları
-                  Row(
-                    children: [
-                      _TabBtn(
-                        label: 'Egzersizler',
-                        index: 0,
-                        current: _detailTab,
-                        onTap: _switchTab,
-                      ),
-                      const SizedBox(width: 8),
-                      _TabBtn(
-                        label: 'Öğünler',
-                        index: 1,
-                        current: _detailTab,
-                        onTap: _switchTab,
-                      ),
-                      const SizedBox(width: 8),
-                      _TabBtn(
-                        label: 'Notlar',
-                        index: 2,
-                        current: _detailTab,
-                        onTap: _switchTab,
-                      ),
-                    ],
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    child: Row(
+                      children: [
+                        _TabBtn(
+                            label: 'Egzersiz',
+                            index: 0,
+                            current: _detailTab,
+                            onTap: _switchTab),
+                        const SizedBox(width: 8),
+                        _TabBtn(
+                            label: 'Öğün',
+                            index: 1,
+                            current: _detailTab,
+                            onTap: _switchTab),
+                        const SizedBox(width: 8),
+                        _TabBtn(
+                            label: 'Kritik',
+                            index: 2,
+                            current: _detailTab,
+                            onTap: _switchTab),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-
             const SizedBox(height: 12),
             Divider(height: 1, color: Colors.white.withValues(alpha: 0.12)),
-
-            // PageView (kaydırarak geçiş)
             SizedBox(
               height: 260,
               child: PageView(
@@ -807,29 +860,304 @@ class _RoutineScreenState extends State<RoutineScreen>
     );
   }
 
+  // ─── Custom toast / popup ─────────────────────────────────────────────────
+  void _showToast(String message) {
+    final overlay = Overlay.of(context);
+    late OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (_) => Positioned(
+        bottom: 32,
+        left: 24,
+        right: 24,
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1E1A10).withValues(alpha: 0.92),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: _C.accent.withValues(alpha: 0.45), width: 1.2),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.45),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
+                ),
+                BoxShadow(
+                  color: _C.accent.withValues(alpha: 0.15),
+                  blurRadius: 24,
+                  spreadRadius: -4,
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.check_circle_outline_rounded, color: _C.accent, size: 18),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    message,
+                    style: GoogleFonts.nunito(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: _C.textLight,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    overlay.insert(entry);
+    Future.delayed(const Duration(milliseconds: 2500), entry.remove);
+  }
+
   // ─────────────────────────────────────────────────────────────────────────
-  // Supabase AI - Haftalık Rutin Üretme Fonksiyonu
+  // PLAN — AI Haftalık Plan Üret
   // ─────────────────────────────────────────────────────────────────────────
   Future<void> generateWeeklyRoutine() async {
+    setState(() => _isLoading = true);
     try {
-      print("🧠 ProLife AI çalışıyor, veriler analiz ediliyor...");
-
-      // Supabase Edge Function'a istek atıyoruz
       final response = await Supabase.instance.client.functions.invoke(
         'weekly-routine-generator',
-        body: {'targetWeek': 'bu_hafta'}, // İsteğe bağlı parametre gönderebiliriz
+        body: {'targetWeek': 'bu_hafta'},
       );
 
-      // Başarılı olursa Gemini'nin hazırladığı planı konsola yazdırıyoruz
-      print("✅ AI Yanıtı Başarıyla Alındı!");
-      print("--------------------------------------------------");
-      print(response.data['plan']);
-      print("--------------------------------------------------");
+      final responseData = response.data['plan'];
+      String cleanJson = responseData.toString().trim();
 
+      final RegExp jsonRegex = RegExp(r'\[.*\]', dotAll: true);
+      final match = jsonRegex.firstMatch(cleanJson);
+      if (match != null) {
+        cleanJson = match.group(0)!;
+      } else {
+        throw FormatException('JSON dizisi bulunamadı: $cleanJson');
+      }
+
+      final List<dynamic> parsedList = jsonDecode(cleanJson);
+      final List<_DayRoutine> aiPlan = _parseWeekPlan(parsedList);
+
+      if (aiPlan.isNotEmpty && mounted) {
+        // Sadece schedule/exercises/notes güncellenir — performance verileri korunur
+        final List<_DayRoutine> newWeekData = List.from(_currentWeekData);
+        for (int i = 0; i < newWeekData.length && i < aiPlan.length; i++) {
+          newWeekData[i] = _DayRoutine(
+            dayName: newWeekData[i].dayName,
+            dayFull: newWeekData[i].dayFull,
+            status: newWeekData[i].status,         // gerçek veri korunuyor
+            workoutDone: newWeekData[i].workoutDone, // gerçek veri korunuyor
+            meals: newWeekData[i].meals,             // gerçek veri korunuyor
+            water: newWeekData[i].water,             // gerçek veri korunuyor
+            mealList: newWeekData[i].mealList,       // gerçek veri korunuyor
+            schedule: aiPlan[i].schedule,            // AI planından geliyor
+            exercises: aiPlan[i].exercises,          // AI planından geliyor
+            notes: aiPlan[i].notes,                  // AI planından geliyor
+          );
+        }
+        setState(() => _currentWeekData = newWeekData);
+        _showToast('✦ Haftalık programın hazırlandı!');
+      }
     } on FunctionException catch (e) {
-      print("❌ Supabase Fonksiyon Hatası: $e");
+      debugPrint('Supabase Fonksiyon Hatası: $e');
+      if (mounted) _showToast('Hata: ${e.details}');
     } catch (e) {
-      print("❌ Beklenmeyen Hata: $e");
+      debugPrint('Beklenmeyen Hata: $e');
+      if (mounted) _showToast('Bağlantı hatası, tekrar dene');
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  // Dışarıdan veriyi yenilemek için
+  Future<void> reloadData() async {
+    setState(() => _isLoading = true);
+    await _loadSavedPlan();
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // SESLİ EVENT EKLE
+  // ─────────────────────────────────────────────────────────────────────────
+  Future<void> _voiceAddEvent() async {
+    final available = await _speech.initialize(
+      onStatus: (status) {
+        if (status == 'done' || status == 'notListening') {
+          if (mounted) setState(() => _isListening = false);
+        }
+      },
+      onError: (error) {
+        if (mounted) setState(() => _isListening = false);
+      },
+    );
+
+    if (!available) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Mikrofon kullanılamıyor')),
+        );
+      }
+      return;
+    }
+
+    setState(() => _isListening = true);
+
+    _speech.listen(
+      onResult: (result) async {
+        if (result.finalResult) {
+          setState(() => _isListening = false);
+          final voiceText = result.recognizedWords;
+          if (voiceText.isEmpty) return;
+          await _processVoiceCommand(voiceText);
+        }
+      },
+      // Sistem varsayılan dilini kullan, locale zorlama
+      listenFor: const Duration(seconds: 15),
+      pauseFor: const Duration(seconds: 3),
+    );
+  }
+
+  Future<void> _processVoiceCommand(String voiceText) async {
+    try {
+      // Mini yükleme göster
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('"$voiceText" işleniyor...'),
+            duration: const Duration(seconds: 2),
+            backgroundColor: const Color(0xFF2A2018),
+            behavior: SnackBarBehavior.floating,
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+        );
+      }
+
+      final response = await Supabase.instance.client.functions.invoke(
+        'routine-voice-event',
+        body: {'voiceText': voiceText},
+      );
+
+      final data = response.data;
+      if (data == null || data['error'] != null) {
+        throw Exception(data?['error'] ?? 'AI anlamadı');
+      }
+
+      final dayShort = data['day'] as String?;
+      final hour = data['hour'] as String?;
+      final title = data['title'] as String?;
+      final subtitle = data['subtitle'] as String?;
+
+      if (dayShort == null || hour == null || title == null) {
+        throw Exception('Gün veya saat anlaşılamadı');
+      }
+
+      // Onay diyaloğu göster
+      if (!mounted) return;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF1E1710),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Text('Event Ekle',
+              style: GoogleFonts.nunito(
+                  fontWeight: FontWeight.w800, color: _C.textLight)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Şunu ekleyeyim mi?',
+                  style: GoogleFonts.nunito(color: _C.muted, fontSize: 13)),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: _C.accent.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: _C.accent.withValues(alpha: 0.30)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('📅 $dayShort · $hour',
+                        style: GoogleFonts.nunito(
+                            color: _C.accent,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text(title,
+                        style: GoogleFonts.nunito(
+                            color: _C.textLight,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800)),
+                    if (subtitle != null)
+                      Text(subtitle,
+                          style: GoogleFonts.nunito(
+                              color: _C.muted, fontSize: 12)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text('İptal',
+                  style: GoogleFonts.nunito(color: _C.muted)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text('Ekle',
+                  style: GoogleFonts.nunito(
+                      color: _C.accent, fontWeight: FontWeight.w800)),
+            ),
+          ],
+        ),
+      );
+
+      if (confirmed != true) return;
+
+      // Hangi gün index?
+      final dayNames = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+      final dayIndex = dayNames.indexOf(dayShort);
+      if (dayIndex < 0) throw Exception('Gün tanınamadı: $dayShort');
+
+      final newSlot = _HourSlot(
+        hour: hour,
+        title: title,
+        subtitle: subtitle,
+        type: _SlotType.event,
+      );
+
+      setState(() {
+        _currentWeekData[dayIndex] =
+            _currentWeekData[dayIndex].copyWithSlotAdded(newSlot);
+        _selectedDay = dayIndex;
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '✅ "$title" $dayShort $hour\'e eklendi!',
+              style: GoogleFonts.nunito(fontWeight: FontWeight.w700),
+            ),
+            backgroundColor: const Color(0xFF2A2018),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14)),
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('Ses komutu hatası: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Anlaşılamadı, tekrar dene: $e')),
+        );
+      }
     }
   }
 }
@@ -867,35 +1195,26 @@ class _TableRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Gün adı
             SizedBox(
               width: 48,
               child: Text(
                 day.dayName,
                 style: GoogleFonts.nunito(
                   fontSize: 13,
-                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                  fontWeight:
+                      isSelected ? FontWeight.w800 : FontWeight.w600,
                   color: isSelected ? _C.accent : _C.textLight,
                 ),
               ),
             ),
-
-            // Status
             Expanded(
-              child: Center(child: _StatusIcon(status: day.status)),
-            ),
-
-            // Workout
+                child: Center(child: _StatusIcon(status: day.status))),
             Expanded(
               child: Center(
                 child: day.status == _DayStatus.rest
-                    ? Text(
-                        '—',
+                    ? Text('—',
                         style: GoogleFonts.nunito(
-                          fontSize: 12,
-                          color: _C.muted,
-                        ),
-                      )
+                            fontSize: 12, color: _C.muted))
                     : Icon(
                         day.workoutDone
                             ? Icons.check_rounded
@@ -905,48 +1224,34 @@ class _TableRow extends StatelessWidget {
                       ),
               ),
             ),
-
-            // Meals
             Expanded(
               child: Center(
                 child: day.meals > 0
                     ? Text(
                         '${day.meals}',
                         style: GoogleFonts.nunito(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: _C.textLight,
-                        ),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: _C.textLight),
                       )
-                    : Text(
-                        '—',
+                    : Text('—',
                         style: GoogleFonts.nunito(
-                          fontSize: 12,
-                          color: _C.muted,
-                        ),
-                      ),
+                            fontSize: 12, color: _C.muted)),
               ),
             ),
-
-            // Water
             Expanded(
               child: Center(
                 child: day.water > 0
                     ? Text(
                         '${day.water.toStringAsFixed(1)}L',
                         style: GoogleFonts.nunito(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF56BFDF),
-                        ),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF56BFDF)),
                       )
-                    : Text(
-                        '—',
+                    : Text('—',
                         style: GoogleFonts.nunito(
-                          fontSize: 12,
-                          color: _C.muted,
-                        ),
-                      ),
+                            fontSize: 12, color: _C.muted)),
               ),
             ),
           ],
@@ -986,7 +1291,8 @@ class _StatusIcon extends StatelessWidget {
             color: _C.accent2.withValues(alpha: 0.15),
             border: Border.all(color: _C.accent2, width: 1.5),
           ),
-          child: const Icon(Icons.close_rounded, size: 14, color: _C.accent2),
+          child:
+              const Icon(Icons.close_rounded, size: 14, color: _C.accent2),
         );
       case _DayStatus.rest:
         return Container(
@@ -999,10 +1305,7 @@ class _StatusIcon extends StatelessWidget {
           child: Text(
             'Dinlenme',
             style: GoogleFonts.nunito(
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
-              color: _C.muted,
-            ),
+                fontSize: 9, fontWeight: FontWeight.w700, color: _C.muted),
           ),
         );
       case _DayStatus.pending:
@@ -1013,18 +1316,17 @@ class _StatusIcon extends StatelessWidget {
             shape: BoxShape.circle,
             color: _C.accent.withValues(alpha: 0.15),
             border: Border.all(
-              color: _C.accent.withValues(alpha: 0.50),
-              width: 1.5,
-            ),
+                color: _C.accent.withValues(alpha: 0.50), width: 1.5),
           ),
-          child: const Icon(Icons.schedule_rounded, size: 13, color: _C.accent),
+          child: const Icon(Icons.schedule_rounded,
+              size: 13, color: _C.accent),
         );
     }
   }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// SAAT SATIRI
+// SAAT SATIRI — event varsa kart, yoksa sadece saat + ince çizgi
 // ─────────────────────────────────────────────────────────────────────────────
 class _HourRow extends StatelessWidget {
   final _HourSlot slot;
@@ -1034,93 +1336,96 @@ class _HourRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final isEmpty = slot.type == _SlotType.empty;
     final isMeal = slot.type == _SlotType.meal;
+    final isEvent = slot.type == _SlotType.event;
+
+    Color accentColor = isMeal
+        ? _C.accent
+        : isEvent
+            ? _C.accent2
+            : _C.willow;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: EdgeInsets.symmetric(vertical: isEmpty ? 2 : 5),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Saat
           SizedBox(
             width: 44,
             child: Text(
               slot.hour,
               style: GoogleFonts.nunito(
-                fontSize: 12,
+                fontSize: isEmpty ? 11 : 12,
                 fontWeight: FontWeight.w600,
-                color: isEmpty ? _C.muted : _C.textLight,
+                color: isEmpty
+                    ? _C.muted.withValues(alpha: 0.45)
+                    : _C.textLight,
               ),
             ),
           ),
-          const SizedBox(width: 10),
-
-          // İçerik
-          Expanded(
-            child: isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Text(
-                      'Plan yok',
-                      style: GoogleFonts.nunito(
-                        fontSize: 11,
-                        color: _C.muted.withValues(alpha: 0.50),
+          if (isEmpty) ...[
+            Expanded(
+              child: Container(
+                height: 1,
+                color: Colors.white.withValues(alpha: 0.06),
+              ),
+            ),
+          ] else ...[
+            const SizedBox(width: 10),
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: accentColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                      color: accentColor.withValues(alpha: 0.30)),
+                ),
+                child: Row(
+                  children: [
+                    if (slot.emoji != null && slot.emoji!.isNotEmpty) ...[
+                      slot.emoji!.startsWith('assets/')
+                          ? Image.asset(slot.emoji!,
+                              width: 32, height: 32)
+                          : Text(slot.emoji!,
+                              style: const TextStyle(fontSize: 18)),
+                      const SizedBox(width: 10),
+                    ] else ...[
+                      Icon(
+                        isEvent
+                            ? Icons.event_rounded
+                            : Icons.fitness_center_rounded,
+                        size: 20,
+                        color: accentColor,
                       ),
-                    ),
-                  )
-                : Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isMeal
-                          ? _C.accent.withValues(alpha: 0.12)
-                          : _C.willow.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isMeal
-                            ? _C.accent.withValues(alpha: 0.30)
-                            : _C.willow.withValues(alpha: 0.25),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        if (slot.emoji != null) ...[
-                          slot.emoji!.startsWith('assets/')
-                              ? Image.asset(slot.emoji!, width: 36, height: 36)
-                              : Text(
-                                  slot.emoji!,
-                                  style: const TextStyle(fontSize: 18),
-                                ),
-                          const SizedBox(width: 10),
-                        ],
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                slot.title ?? '',
-                                style: GoogleFonts.nunito(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: isMeal ? _C.accent : _C.willow,
-                                ),
-                              ),
-                              if (slot.subtitle != null)
-                                Text(
-                                  slot.subtitle!,
-                                  style: GoogleFonts.nunito(
-                                    fontSize: 11,
-                                    color: _C.muted,
-                                  ),
-                                ),
-                            ],
+                      const SizedBox(width: 10),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            slot.title ?? '',
+                            style: GoogleFonts.nunito(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: accentColor,
+                            ),
                           ),
-                        ),
-                      ],
+                          if (slot.subtitle != null)
+                            Text(
+                              slot.subtitle!,
+                              style: GoogleFonts.nunito(
+                                  fontSize: 11, color: _C.muted),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-          ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -1135,12 +1440,11 @@ class _TabBtn extends StatelessWidget {
   final int index;
   final int current;
   final ValueChanged<int> onTap;
-  const _TabBtn({
-    required this.label,
-    required this.index,
-    required this.current,
-    required this.onTap,
-  });
+  const _TabBtn(
+      {required this.label,
+      required this.index,
+      required this.current,
+      required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -1149,14 +1453,17 @@ class _TabBtn extends StatelessWidget {
       onTap: () => onTap(index),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: isActive
               ? _C.accent.withValues(alpha: 0.18)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isActive ? _C.accent : Colors.white.withValues(alpha: 0.20),
+            color: isActive
+                ? _C.accent
+                : Colors.white.withValues(alpha: 0.20),
             width: 1.5,
           ),
         ),
@@ -1187,16 +1494,12 @@ class _ExercisesTab extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(
-              'assets/icons/ic_routine_rest.png',
-              width: 40,
-              height: 40,
-            ),
+            Image.asset('assets/icons/ic_routine_rest.png',
+                width: 40, height: 40),
             const SizedBox(height: 10),
-            Text(
-              'Bugün için egzersiz yok',
-              style: GoogleFonts.nunito(fontSize: 13, color: _C.muted),
-            ),
+            Text('Bugün için egzersiz yok',
+                style:
+                    GoogleFonts.nunito(fontSize: 13, color: _C.muted)),
           ],
         ),
       );
@@ -1227,7 +1530,9 @@ class _ExercisesTab extends StatelessWidget {
                   ),
                 ),
                 child: Icon(
-                  ex.done ? Icons.check_rounded : Icons.circle_outlined,
+                  ex.done
+                      ? Icons.check_rounded
+                      : Icons.circle_outlined,
                   size: 14,
                   color: ex.done ? _C.willow : _C.muted,
                 ),
@@ -1242,16 +1547,15 @@ class _ExercisesTab extends StatelessWidget {
                     color: ex.done
                         ? _C.textLight
                         : _C.textLight.withValues(alpha: 0.75),
-                    decoration: ex.done ? TextDecoration.lineThrough : null,
+                    decoration:
+                        ex.done ? TextDecoration.lineThrough : null,
                     decorationColor: _C.muted,
                   ),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
+                    horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
@@ -1274,7 +1578,7 @@ class _ExercisesTab extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// MEALS SEKMESİ
+// ÖĞÜNLER SEKMESİ
 // ─────────────────────────────────────────────────────────────────────────────
 class _MealsTab extends StatelessWidget {
   final List<_Meal> meals;
@@ -1287,16 +1591,12 @@ class _MealsTab extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(
-              'assets/icons/ic_routine_no_meal.png',
-              width: 60,
-              height: 60,
-            ),
+            Image.asset('assets/icons/ic_routine_no_meal.png',
+                width: 60, height: 60),
             const SizedBox(height: 10),
-            Text(
-              'Bugün için öğün yok',
-              style: GoogleFonts.nunito(fontSize: 13, color: _C.muted),
-            ),
+            Text('Bugün için öğün yok',
+                style:
+                    GoogleFonts.nunito(fontSize: 13, color: _C.muted)),
           ],
         ),
       );
@@ -1317,7 +1617,8 @@ class _MealsTab extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   color: _C.accent.withValues(alpha: 0.12),
-                  border: Border.all(color: _C.accent.withValues(alpha: 0.25)),
+                  border: Border.all(
+                      color: _C.accent.withValues(alpha: 0.25)),
                 ),
                 child: Center(
                   child: Image.asset(m.emoji, width: 38, height: 38),
@@ -1339,19 +1640,14 @@ class _MealsTab extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          m.time,
-                          style: GoogleFonts.nunito(
-                            fontSize: 10,
-                            color: _C.muted,
-                          ),
-                        ),
+                        Text(m.time,
+                            style: GoogleFonts.nunito(
+                                fontSize: 10, color: _C.muted)),
                       ],
                     ),
-                    Text(
-                      m.desc,
-                      style: GoogleFonts.nunito(fontSize: 11, color: _C.muted),
-                    ),
+                    Text(m.desc,
+                        style: GoogleFonts.nunito(
+                            fontSize: 11, color: _C.muted)),
                   ],
                 ),
               ),
@@ -1372,7 +1668,7 @@ class _MealsTab extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// NOTES SEKMESİ
+// AI KRİTİK SEKMESİ
 // ─────────────────────────────────────────────────────────────────────────────
 class _NotesTab extends StatelessWidget {
   final String notes;
@@ -1393,18 +1689,17 @@ class _NotesTab extends StatelessWidget {
                 height: 32,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(colors: [_C.accent, _C.accent2]),
+                  gradient: LinearGradient(
+                      colors: [_C.accent, _C.accent2]),
                 ),
                 child: const Center(
-                  child: Text(
-                    '✦',
-                    style: TextStyle(fontSize: 14, color: Colors.white),
-                  ),
+                  child: Text('✦',
+                      style: TextStyle(fontSize: 14, color: Colors.white)),
                 ),
               ),
               const SizedBox(width: 10),
               Text(
-                'Prolife AI Notu',
+                'Prolife AI Kritiği',
                 style: GoogleFonts.nunito(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
@@ -1420,10 +1715,13 @@ class _NotesTab extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.07),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+              border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.15)),
             ),
             child: Text(
-              notes,
+              notes.isEmpty
+                  ? 'Bu gün için henüz AI notu yok. Planı güncelle!'
+                  : notes,
               style: GoogleFonts.nunito(
                 fontSize: 13,
                 color: _C.textLight.withValues(alpha: 0.85),
@@ -1431,7 +1729,7 @@ class _NotesTab extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           Text(
             '${dayFull.toUpperCase()} ÖZET',
             style: GoogleFonts.nunito(

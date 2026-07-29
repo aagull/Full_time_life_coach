@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'home_screen.dart';
+import 'services/auth_service.dart';
 
 // ─── RENK PALETİ ─────────────────────────────────────────────
 class AppColors {
@@ -307,18 +308,46 @@ class _RegistrationStepsScreenState extends State<RegistrationStepsScreen>
     }
   }
 
-  void _onFinish() {
-    Navigator.of(context).pushAndRemoveUntil(
-      PageRouteBuilder(
-        pageBuilder: (_, anim, _) => const HomeScreen(),
-        transitionsBuilder: (_, anim, _, child) => FadeTransition(
-          opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
-          child: child,
+  Future<void> _onFinish() async {
+    // 1. Verileri topla ve kaydet
+    try {
+      final selectedGoalLabels = _selectedGoals.map((i) => goals[i]['label']!).toList();
+      final extraGoals = _extraCtrl.text.trim();
+      final allergenList = RS.allergens(widget.lang);
+      final selectedAllergenLabels = _selectedAllergens.map((i) => allergenList[i]['label']!).toList();
+
+      await AuthService().updateProfileDetails(
+        goals: selectedGoalLabels,
+        extraGoals: extraGoals,
+        workDays: _workDays.toList(),
+        workHoursIndex: _workHoursIndex,
+        freeHoursIndex: _freeHoursIndex,
+        allergens: selectedAllergenLabels,
+        customAllergens: _customAllergens,
+        gender: _gender,
+        height: double.tryParse(_heightCtrl.text),
+        weight: double.tryParse(_weightCtrl.text),
+        birthYear: int.tryParse(_birthCtrl.text),
+      );
+    } catch (e) {
+      debugPrint('Profil güncellenirken hata: $e');
+      // İsteğe bağlı: Hata mesajı gösterilebilir, ancak şimdilik devam edelim.
+    }
+
+    // 2. Ana Ekrana Yönlendir
+    if (mounted) {
+      Navigator.of(context).pushAndRemoveUntil(
+        PageRouteBuilder(
+          pageBuilder: (_, anim, _) => const HomeScreen(),
+          transitionsBuilder: (_, anim, _, child) => FadeTransition(
+            opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
+            child: child,
+          ),
+          transitionDuration: const Duration(milliseconds: 500),
         ),
-        transitionDuration: const Duration(milliseconds: 500),
-      ),
-      (route) => false,
-    );
+        (route) => false,
+      );
+    }
   }
 
   // ─── ADIM 3: ALERJILER ───────────────────────────────────

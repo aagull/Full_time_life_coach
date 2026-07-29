@@ -11,6 +11,14 @@ import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_application_1/services/chat_service.dart';
+import 'package:flutter_application_1/services/water_service.dart';
+import 'package:flutter_application_1/services/notification_service.dart';
+import 'package:flutter_application_1/services/step_service.dart';
+import 'package:flutter_application_1/services/meal_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 class TC {
   static const accent = Color(0xFFF9D892);
@@ -26,38 +34,53 @@ class TC {
 //  HOME TAB
 // ─────────────────────────────────────────────────────────────────────────────
 class HomeTab extends StatefulWidget {
-  const HomeTab({super.key});
+  final VoidCallback? onNavigateToCalories;
+  final VoidCallback? onNavigateToRoutine;
+  const HomeTab({super.key, this.onNavigateToCalories, this.onNavigateToRoutine});
   @override
-  State<HomeTab> createState() => _HomeTabState();
+  State<HomeTab> createState() => HomeTabState();
 }
 
-class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
+class HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
   final _pageCtrl = PageController();
   int _page = 0;
 
   // Su
+  final _waterService = WaterService();
   int _waterMl = 0;
-  String _waterDate = '';
-  static const _waterGoal = 4000;
+  int _waterGoal = 4000;
 
   // Adım
-  static const _steps = 4280;
-  static const _stepGoal = 10000;
+  final _stepService = StepService();
+  int _steps = 0;
+  int _stepGoal = 10000;
 
   // Kalori
-  static const _kcalIn = 1240;
-  static const _kcalGoal = 2100;
+  final _mealService = MealService();
+  int _kcalIn = 0;
+  int _kcalGoal = 2000;
 
   // Streak
-  static const _streakCount = 12;
-  final Set<int> _doneDays = {0, 1, 2, 3};
+  int _streakCount = 0;
+  Set<int> _doneDays = {};
 
   // Chat
-  final _msgs = <Map<String, dynamic>>[
-    {'text': 'Merhaba! Sana nasıl yardımcı olabilirim? 😊', 'ai': true},
-  ];
+  var _msgs = <Map<String, dynamic>>[];
   final _chatCtrl = TextEditingController();
   final _chatScroll = ScrollController();
+
+  final _chatService = ChatService();
+  String? _activeConversationId;
+  String? _planRoomId; // Eklenen değişken
+  bool _isChatLoading = false;
+  List<Map<String, dynamic>> _conversations = [];
+
+  // Bildirim Ayarları
+  bool _notifSleep = true;
+  bool _notifWater = true;
+  bool _notifMove = true;
+  bool _notifMeal = true;
+  bool _notifRoutine = true;
 
   // Animasyonlar
   late AnimationController _waveCtrl; // su dalgası
@@ -67,7 +90,11 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _checkWaterReset();
+    _initWater();
+    _initChat();
+    _initStepsAndCalories();
+    _initNotifications();
+    _initStreakAndDays();
 
     _waveCtrl = AnimationController(
       vsync: this,
@@ -85,18 +112,111 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
     );
   }
 
-  void _checkWaterReset() {
-    final today = _todayStr();
-    if (_waterDate != today) {
-      _waterMl = 0;
-      _waterDate = today;
+  Future<void> _initNotifications() async {
+    final ns = NotificationService();
+    await ns.init();
+    await ns.requestPermissions();
+  }
+
+  Future<void> _initStepsAndCalories() async {
+    // Adım sayar
+    await _stepService.init();
+    _stepService.onStepCountChanged = (steps) {
+      if (mounted) setState(() => _steps = steps);
+    };
+    if (mounted) setState(() => _steps = _stepService.todaySteps);
+
+    // Kalori hesaplama
+    try {
+      final meals = await _mealService.fetchTodayMeals();
+      double totalKcal = 0;
+      for (var m in meals) {
+        totalKcal += (m['total_calories'] as num?)?.toDouble() ?? 0;
+      }
+
+      // Çok basit varsayılan kalori hedefi
+      final waterGoal = await _waterService.calculateWaterGoal();
+      // Su hedefini kullanarak basit bir orantı ile kalori hedefini alabiliriz veya profil'den çekilebilir
+      // Şimdilik ortalama 2200 kabul edelim
+      if (mounted) {
+        setState(() {
+          _kcalIn = totalKcal.round();
+          _kcalGoal = 2200; // İstenirse physical_info'dan alınabilir
+        });
+        setState(() {}); // Kalori güncellendi
+      }
+    } catch (e) {
+      debugPrint('HomeTab kalori verisi ekilemedi: $e');
     }
   }
 
-  String _todayStr() {
-    final n = DateTime.now();
-    return '${n.year}-${n.month.toString().padLeft(2, '0')}'
-        '-${n.day.toString().padLeft(2, '0')}';
+  Future<void> _initStreakAndDays() async {
+    final prefs = await SharedPreferences.getInstance();
+    
+    int streak = prefs.getInt('streak_count') ?? 0;
+    String? lastActiveStr = prefs.getString('last_active_date');
+    List<String> activeDates = prefs.getStringList('weekly_active_dates') ?? [];
+    String? weekStartStr = prefs.getString('current_week_start');
+
+    DateTime now = DateTime.now();
+    DateTime today = DateTime(now.year, now.month, now.day);
+    
+    if (lastActiveStr != null) {
+      DateTime lastActive = DateTime.parse(lastActiveStr);
+      final difference = today.difference(lastActive).inDays;
+      
+      if (difference == 1) {
+        streak++;
+      } else if (difference > 1) {
+        streak = 1;
+      }
+    } else {
+      streak = 1;
+    }
+    
+    int daysToSubtract = today.weekday - 1;
+    DateTime currentWeekStart = today.subtract(Duration(days: daysToSubtract));
+    String currentWeekStartStr = currentWeekStart.toIso8601String();
+
+    if (weekStartStr != currentWeekStartStr) {
+      activeDates.clear();
+      weekStartStr = currentWeekStartStr;
+    }
+
+    String todayStr = today.toIso8601String();
+    if (!activeDates.contains(todayStr)) {
+      activeDates.add(todayStr);
+    }
+
+    Set<int> doneDays = {};
+    for (String dateStr in activeDates) {
+      DateTime d = DateTime.parse(dateStr);
+      doneDays.add(d.weekday - 1);
+    }
+
+    await prefs.setInt('streak_count', streak);
+    await prefs.setString('last_active_date', todayStr);
+    await prefs.setStringList('weekly_active_dates', activeDates);
+    await prefs.setString('current_week_start', weekStartStr ?? '');
+
+    if (mounted) {
+      setState(() {
+        _streakCount = streak;
+        _doneDays = doneDays;
+      });
+    }
+  }
+
+  Future<void> _initWater() async {
+    final goal = await _waterService.calculateWaterGoal();
+    final todayData = await _waterService.fetchTodayWater();
+
+    if (mounted) {
+      setState(() {
+        _waterGoal = goal;
+        _waterMl = todayData != null ? (todayData['water_ml'] as int) : 0;
+      });
+    }
   }
 
   @override
@@ -119,16 +239,73 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
     }
   }
 
-  void _addWater() {
-    _checkWaterReset();
-    setState(() => _waterMl = math.min(_waterMl + 200, _waterGoal));
+  void _addWater() async {
+    if (_waterMl >= _waterGoal) return;
+    final newWater = math.min(_waterMl + 200, _waterGoal);
+    setState(() => _waterMl = newWater);
+    await _waterService.updateWater(newWater, _waterGoal);
+
+    // Su eklendiğinde bildirimi güncelle
+    NotificationService().scheduleWaterReminder(
+      newWater,
+      _waterGoal,
+      _notifWater,
+    );
   }
 
-  void _sendMsg(String t) {
-    if (t.trim().isEmpty) return;
-    setState(() => _msgs.add({'text': t.trim(), 'ai': false}));
-    _chatCtrl.clear();
-    Future.delayed(const Duration(milliseconds: 60), () {
+  Future<void> _initChat() async {
+    final convs = await _chatService.fetchConversations();
+    if (mounted) {
+      setState(() {
+        _conversations = convs;
+      });
+      if (convs.isNotEmpty) {
+        if (_activeConversationId == null) {
+          _loadConversation(convs.first['id']);
+        }
+      } else {
+        setState(() {
+          _msgs = [
+            {'text': 'Merhaba! Sana nasıl yardımcı olabilirim? 😊', 'ai': true},
+          ];
+        });
+      }
+    }
+  }
+
+  Future<void> _loadConversation(String id) async {
+    setState(() {
+      _activeConversationId = id;
+      _isChatLoading = true;
+    });
+    try {
+      final messages = await _chatService.fetchMessages(id);
+      if (mounted) {
+        setState(() {
+          _msgs = messages
+              .map((m) => {'text': m['content'], 'ai': m['role'] != 'user'})
+              .toList();
+        });
+        _scrollToBottom();
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isChatLoading = false);
+      }
+    }
+  }
+
+  void _startNewChat() {
+    setState(() {
+      _activeConversationId = null;
+      _msgs = [
+        {'text': 'Yeni bir konudan bahsedelim! 😊', 'ai': true},
+      ];
+    });
+  }
+
+  void _scrollToBottom() {
+    Future.delayed(const Duration(milliseconds: 100), () {
       if (_chatScroll.hasClients) {
         _chatScroll.animateTo(
           _chatScroll.position.maxScrollExtent,
@@ -137,6 +314,188 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
         );
       }
     });
+  }
+
+  Future<void> openPlanRoom() async {
+    try {
+      // Sohbet sayfasına geç
+      _pageCtrl.animateToPage(1, duration: const Duration(milliseconds: 400), curve: Curves.easeInOut);
+      setState(() => _page = 1);
+      
+      // Plan Odası ID'sini al veya oluştur
+      final planRoomId = await _chatService.ensurePlanRoom();
+      setState(() => _planRoomId = planRoomId);
+      
+      // Listeyi yenile
+      final convs = await _chatService.fetchConversations();
+      setState(() => _conversations = convs);
+      
+      // Yükle
+      await _loadConversation(planRoomId);
+      
+      // Eğer ilk kez açılıyorsa (mesaj yoksa) AI hoş geldin mesajı göster
+      if (_msgs.isEmpty) {
+        final welcomeText = 'Merhaba! ☆ Ben senin kişisel plan asistanınım. Haftalık programını mümkün olduğunca kişisel ve gerçekçi yapabilmem için sana birkaç soru sormam gerekiyor.\n\nHaydi başlayalım: Öğrenci misin, çalışıyor musun, yoksa ikisi de mi? 📚';
+        setState(() {
+          _msgs = [{'text': welcomeText, 'ai': true}];
+        });
+        // İlk mesajı veritabanına da kaydet ki geçmişten geldiğinde görebilsin
+        try {
+          await Supabase.instance.client.from('ai_messages').insert({
+            'conversation_id': planRoomId,
+            'user_id': Supabase.instance.client.auth.currentUser!.id,
+            'role': 'assistant',
+            'content': welcomeText,
+            'date': DateTime.now().toIso8601String().split('T')[0]
+          });
+        } catch (e) {
+          debugPrint('İlk mesaj DB ye yazılamadı: $e');
+        }
+      }
+    } catch (e) {
+      debugPrint('Plan Odası açılırken hata oluştu: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Plan Odası açılamadı: $e')));
+      }
+    }
+  }
+
+  void _showChatHistoryDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          return AlertDialog(
+            backgroundColor: const Color(0xFF1A1A2E),
+            title: Text(
+              'Sohbet Geçmişi',
+              style: GoogleFonts.nunito(color: Colors.white),
+            ),
+            content: SizedBox(
+              width: double.maxFinite,
+              height: 300,
+              child: _conversations.isEmpty
+                  ? Center(
+                      child: Text(
+                        'Geçmiş bulunamadı',
+                        style: TextStyle(color: TC.muted),
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: _conversations.where((c) => c['context_type'] != 'plan').length,
+                      itemBuilder: (context, i) {
+                        final filtered = _conversations.where((c) => c['context_type'] != 'plan').toList();
+                        final c = filtered[i];
+                        final isPlanRoom = false;
+                        
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          decoration: isPlanRoom ? BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [TC.accent.withValues(alpha: 0.2), TC.accent2.withValues(alpha: 0.1)],
+                            ),
+                            border: Border.all(color: TC.accent.withValues(alpha: 0.5)),
+                            borderRadius: BorderRadius.circular(12),
+                          ) : null,
+                          child: ListTile(
+                            leading: isPlanRoom ? const Icon(Icons.star_rounded, color: TC.accent) : null,
+                            title: Text(
+                              c['title'] ?? 'Sohbet',
+                              style: TextStyle(
+                                color: isPlanRoom ? TC.accent : TC.textLight,
+                                fontWeight: isPlanRoom ? FontWeight.w800 : FontWeight.normal,
+                              ),
+                            ),
+                            subtitle: Text(
+                              c['created_at'].toString().split('T')[0],
+                              style: TextStyle(color: TC.muted, fontSize: 10),
+                            ),
+                            trailing: isPlanRoom ? null : IconButton(
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: Colors.redAccent,
+                                size: 20,
+                              ),
+                              onPressed: () async {
+                                await _chatService.deleteConversation(c['id']);
+                                setDialogState(() {
+                                  _conversations.removeAt(i);
+                                });
+                                setState(() {});
+                              },
+                            ),
+                            onTap: () {
+                              Navigator.pop(ctx);
+                              _loadConversation(c['id']);
+                            },
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _sendMsg(String t) async {
+    if (t.trim().isEmpty) return;
+    setState(() {
+      _msgs.add({'text': t.trim(), 'ai': false});
+      _isChatLoading = true;
+    });
+    _chatCtrl.clear();
+    _scrollToBottom();
+
+    try {
+      final response = await _chatService.sendMessage(
+        t.trim(),
+        _activeConversationId,
+      );
+      if (mounted) {
+        setState(() {
+          _msgs.add({'text': response['reply'], 'ai': true});
+          _activeConversationId = response['conversationId'];
+        });
+        _scrollToBottom();
+
+        // Plan oluşturuldu action'ı: Rutin sayfasına yönlendir
+        if (response['action'] == 'navigate_to_routine') {
+          await Future.delayed(const Duration(milliseconds: 1200));
+          if (mounted && widget.onNavigateToRoutine != null) {
+            widget.onNavigateToRoutine!();
+          }
+        }
+
+        // Sohbet listesini yenile
+        if (_conversations.isEmpty ||
+            _conversations.first['id'] != _activeConversationId) {
+          _chatService.fetchConversations().then((convs) {
+            if (mounted) {
+              setState(() {
+                _conversations = convs;
+              });
+            }
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint("Sohbet Hatası: $e");
+      if (mounted) {
+        setState(() {
+          _msgs.add({
+            'text': 'Bağlantı hatası oluştu, lütfen tekrar dene.',
+            'ai': true,
+          });
+        });
+        _scrollToBottom();
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isChatLoading = false);
+      }
+    }
   }
 
   // ─── Küre boyut / şekil hesabı ─────────────────────────────────────────
@@ -188,19 +547,14 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
           ),
         ),
         const Spacer(),
-        _GlassBtn(
-          child: const Icon(
-            Icons.notifications_outlined,
-            color: TC.textLight,
-            size: 19,
-          ),
-        ),
-        const SizedBox(width: 8),
-        _GlassBtn(
-          child: const Icon(
-            Icons.person_outline_rounded,
-            color: TC.textLight,
-            size: 19,
+        GestureDetector(
+          onTap: () => _showNotificationSettings(context),
+          child: const _GlassBtn(
+            child: Icon(
+              Icons.notifications_outlined,
+              color: TC.textLight,
+              size: 19,
+            ),
           ),
         ),
       ],
@@ -308,8 +662,17 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
                                   ctrl: _chatCtrl,
                                   scroll: _chatScroll,
                                   onSend: _sendMsg,
+                                  isLoading: _isChatLoading,
+                                  onNewChat: _startNewChat,
+                                  onShowHistory: _showChatHistoryDialog,
+                                  onOpenPlanRoom: openPlanRoom,
+                                  isPlanRoom: _activeConversationId != null && _activeConversationId == _planRoomId,
                                 ),
-                                _CaloriePage(eaten: _kcalIn, goal: _kcalGoal),
+                                _CaloriePage(
+                                  eaten: _kcalIn,
+                                  goal: _kcalGoal,
+                                  onAdd: widget.onNavigateToCalories,
+                                ),
                               ],
                             ),
                           ),
@@ -345,11 +708,7 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
 
               const SizedBox(height: 16),
 
-              // Workout butonu
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: _WorkoutButton(onTap: () {}),
-              ),
+              const SizedBox(height: 10),
             ],
           ),
         );
@@ -433,19 +792,127 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
       ),
     );
   }
+
+  void _showNotificationSettings(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setModalState) {
+            Widget buildSwitch(
+              String title,
+              bool value,
+              ValueChanged<bool> onChanged,
+            ) {
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: TC.cardBg,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: TC.cardBorder),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      title,
+                      style: GoogleFonts.nunito(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: TC.textLight,
+                      ),
+                    ),
+                    Switch(
+                      value: value,
+                      onChanged: onChanged,
+                      activeColor: TC.accent,
+                      activeTrackColor: TC.accent.withOpacity(0.5),
+                      inactiveThumbColor: TC.muted,
+                      inactiveTrackColor: Colors.black.withOpacity(0.3),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            return Container(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
+              decoration: const BoxDecoration(
+                color: Color(0xFF141414), // Koyu arka plan
+                borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 24),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    'Bildirim Ayarları',
+                    style: GoogleFonts.nunito(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: TC.textLight,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  buildSwitch('Uyku Hatırlatıcı', _notifSleep, (v) {
+                    setModalState(() => _notifSleep = v);
+                    setState(() => _notifSleep = v);
+                  }),
+                  buildSwitch('Su Hatırlatıcı', _notifWater, (v) {
+                    setModalState(() => _notifWater = v);
+                    setState(() => _notifWater = v);
+                    if (v) {
+                      NotificationService().scheduleWaterReminder(
+                        _waterMl,
+                        _waterGoal,
+                        true,
+                      );
+                    } else {
+                      NotificationService()
+                          .cancelAll(); // veya su spesifik id'yi iptal et
+                    }
+                  }),
+                  buildSwitch('Hareket Hatırlatıcı', _notifMove, (v) {
+                    setModalState(() => _notifMove = v);
+                    setState(() => _notifMove = v);
+                  }),
+                  buildSwitch('Öğün Takibi Bildirimleri', _notifMeal, (v) {
+                    setModalState(() => _notifMeal = v);
+                    setState(() => _notifMeal = v);
+                  }),
+                  buildSwitch('Rutin Bildirimleri', _notifRoutine, (v) {
+                    setModalState(() => _notifRoutine = v);
+                    setState(() => _notifRoutine = v);
+                  }),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  ECG BORDER PAINTER  v2
-//  Kürenin SINIRI kendisi kalp ritmi animasyonuyla titreşir.
-//  5 noktada, farklı zamanlarda kısa QRS spike'ları çıkar.
-//  Spike'lar kürenin dışına doğru uzanır, bitişte normale döner.
-// ─────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────────
-//  YENİ ECG BORDER PAINTER
-// ─────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────────
-//  YENİ ECG BORDER PAINTER (Görünüp Kaybolan Sakin Ritimler)
 // ─────────────────────────────────────────────────────────────────────────────
 class _EcgBorderPainter extends CustomPainter {
   final double sw, sh, phase;
@@ -509,7 +976,6 @@ class _EcgBorderPainter extends CustomPainter {
           final localX = dist;
 
           // YENİ EFEKT: Ritimlerin yanıp sönmesini (kaybolmasını) sağlayan matematik
-          // Sinüs dalgası sayesinde ritimler belirli aralıklarla 0'a (düz çizgi) düşer
           final double fade = math.sin(phase * math.pi * 4 + p * 2.0);
           final double visibility = math.max(0.0, fade * 1.2 - 0.2);
 
@@ -585,9 +1051,6 @@ class _EcgBorderPainter extends CustomPainter {
 // ─────────────────────────────────────────────────────────────────────────────
 //  SAYFA 1 — ÇAPRAZ BÖLÜNMÜŞ: SU (sol) + ADIM (sağ)
 // ─────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────────
-//  SAYFA 1 — ÇAPRAZ BÖLÜNMÜŞ: SU (sol) + ADIM (sağ)
-// ─────────────────────────────────────────────────────────────────────────────
 class _SplitPage extends StatelessWidget {
   final int waterMl, goalMl, steps, stepGoal;
   final VoidCallback onAdd;
@@ -610,13 +1073,10 @@ class _SplitPage extends StatelessWidget {
 
         return ClipRect(
           child: BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: 18.0,
-              sigmaY: 18.0,
-            ), // 18.0 Buzlu cam efekti
+            filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0),
             child: Stack(
               children: [
-                // ── Sol yarım: Su (açık mavi tonu)
+                // ── Sol yarım: Su
                 Positioned(
                   left: 0,
                   top: 0,
@@ -624,7 +1084,7 @@ class _SplitPage extends StatelessWidget {
                   height: h,
                   child: CustomPaint(painter: _LeftBgPainter()),
                 ),
-                // ── Sağ yarım: Adım (koyu ton)
+                // ── Sağ yarım: Adım
                 Positioned(
                   left: 0,
                   top: 0,
@@ -672,7 +1132,6 @@ class _SplitPage extends StatelessWidget {
   }
 }
 
-// Sol arka plan (mavi tonlu - ŞEFFAFLAŞTIRILDI)
 class _LeftBgPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
@@ -689,9 +1148,7 @@ class _LeftBgPainter extends CustomPainter {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            const Color(
-              0xFF1F92C0,
-            ).withValues(alpha: 0.15), // Kalın renk inceltildi
+            const Color(0xFF1F92C0).withValues(alpha: 0.15),
             const Color(0xFF1A3A5C).withValues(alpha: 0.10),
           ],
         ).createShader(Rect.fromLTWH(0, 0, s.width, s.height)),
@@ -702,7 +1159,6 @@ class _LeftBgPainter extends CustomPainter {
   bool shouldRepaint(_) => false;
 }
 
-// Sağ arka plan (yeşil tonlu - ŞEFFAFLAŞTIRILDI)
 class _RightBgPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
@@ -719,7 +1175,7 @@ class _RightBgPainter extends CustomPainter {
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
           colors: [
-            TC.willow.withValues(alpha: 0.15), // Kalın renk inceltildi
+            TC.willow.withValues(alpha: 0.15),
             const Color(0xFF1B2810).withValues(alpha: 0.10),
           ],
         ).createShader(Rect.fromLTWH(0, 0, s.width, s.height)),
@@ -730,7 +1186,6 @@ class _RightBgPainter extends CustomPainter {
   bool shouldRepaint(_) => false;
 }
 
-// Çapraz ayırıcı çizgi
 class _DiagonalDividerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
@@ -742,7 +1197,6 @@ class _DiagonalDividerPainter extends CustomPainter {
         ..strokeWidth = 1.5
         ..style = PaintingStyle.stroke,
     );
-    // Glow
     canvas.drawLine(
       Offset(s.width * 0.72, 0),
       Offset(s.width * 0.38, s.height),
@@ -783,7 +1237,6 @@ class _RightClipper extends CustomClipper<Path> {
   bool shouldReclip(_) => false;
 }
 
-// ─── Sol yarım: SU ───────────────────────────────────────────────────────────
 class _WaterHalf extends StatelessWidget {
   final int waterMl, goalMl;
   final VoidCallback onAdd;
@@ -799,9 +1252,8 @@ class _WaterHalf extends StatelessWidget {
   Widget build(BuildContext context) {
     final pct = (waterMl / goalMl).clamp(0.0, 1.0);
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center, // her şeyi ortaya topla
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // Başlık
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -817,10 +1269,7 @@ class _WaterHalf extends StatelessWidget {
             ),
           ],
         ),
-
         const SizedBox(height: 8),
-
-        // Bidon — sabit boyut, ortada
         AnimatedBuilder(
           animation: waveCtrl,
           builder: (_, _) => CustomPaint(
@@ -831,10 +1280,7 @@ class _WaterHalf extends StatelessWidget {
             ),
           ),
         ),
-
         const SizedBox(height: 8),
-
-        // ml metni
         Text(
           '$waterMl / $goalMl ml',
           textAlign: TextAlign.center,
@@ -844,10 +1290,7 @@ class _WaterHalf extends StatelessWidget {
             color: TC.accent,
           ),
         ),
-
         const SizedBox(height: 10),
-
-        // +200 ml butonu
         GestureDetector(
           onTap: onAdd,
           child: Container(
@@ -875,9 +1318,7 @@ class _WaterHalf extends StatelessWidget {
             ),
           ),
         ),
-
         const SizedBox(height: 5),
-
         Text(
           '1 bardak = 200 ml',
           style: GoogleFonts.nunito(
@@ -890,7 +1331,6 @@ class _WaterHalf extends StatelessWidget {
   }
 }
 
-// ─── Sağ yarım: ADIM ─────────────────────────────────────────────────────────
 class _StepsHalf extends StatelessWidget {
   final int steps, stepGoal;
   const _StepsHalf({required this.steps, required this.stepGoal});
@@ -928,8 +1368,6 @@ class _StepsHalf extends StatelessWidget {
             style: GoogleFonts.nunito(fontSize: 9.5, color: TC.muted),
           ),
           const SizedBox(height: 12),
-
-          // Dairesel ilerleme
           SizedBox(
             width: 72,
             height: 72,
@@ -951,7 +1389,6 @@ class _StepsHalf extends StatelessWidget {
               ],
             ),
           ),
-
           const SizedBox(height: 10),
           Text(
             'Google Fit\nbağlanacak',
@@ -1002,9 +1439,6 @@ class _StepArcPainter extends CustomPainter {
   bool shouldRepaint(covariant _StepArcPainter o) => o.progress != progress;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  DALGA ANİMASYONLU BİDON
-// ─────────────────────────────────────────────────────────────────────────────
 class _JugPainter extends CustomPainter {
   final double level, wavePhase;
   const _JugPainter({required this.level, required this.wavePhase});
@@ -1040,14 +1474,11 @@ class _JugPainter extends CustomPainter {
       for (int i = 0; i <= 80; i++) {
         final xr = i / 80;
         final x = w * .09 + w * .82 * xr;
-
-        // YENİ: Kusursuz sonsuz döngü (Seamless Loop) için tam sayı çarpanlar kullanıldı.
         final y =
             topY +
             4.2 * math.sin(wavePhase + xr * 2 * math.pi) +
             2.0 * math.sin(wavePhase * 2 + xr * 4 * math.pi) +
             1.0 * math.sin(wavePhase * 3 + xr * 6 * math.pi);
-
         water.lineTo(x, y);
       }
       water
@@ -1110,8 +1541,6 @@ class _JugPainter extends CustomPainter {
         ..close(),
       Paint()..color = Colors.white.withValues(alpha: 0.25),
     );
-
-    // Dambıl
     _dumbbell(canvas, Offset(w * .50, h * .055), w * .38);
   }
 
@@ -1156,18 +1585,32 @@ class _ChatPage extends StatelessWidget {
   final TextEditingController ctrl;
   final ScrollController scroll;
   final Function(String) onSend;
+  final bool isLoading;
+  final VoidCallback onNewChat;
+  final VoidCallback onShowHistory;
+  final VoidCallback onOpenPlanRoom;
+  final bool isPlanRoom;
+
   const _ChatPage({
     required this.msgs,
     required this.ctrl,
     required this.scroll,
     required this.onSend,
+    required this.isLoading,
+    required this.onNewChat,
+    required this.onShowHistory,
+    required this.onOpenPlanRoom,
+    required this.isPlanRoom,
   });
 
   @override
   Widget build(BuildContext context) {
     // YENİ: Sayfanın şeffaf görünmemesi için koyu arka plan eklendi
+    // Plan odasındaysa çok şeffaf bir turuncu filtre eklendi
     return Container(
-      color: const Color(0xFF111424).withValues(alpha: 0.85),
+      color: isPlanRoom 
+          ? TC.accent.withValues(alpha: 0.12)
+          : const Color(0xFF111424).withValues(alpha: 0.85),
       child: Column(
         children: [
           // Başlık
@@ -1202,41 +1645,91 @@ class _ChatPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Vita AI',
+                        isPlanRoom ? 'Plan Odası ✦' : 'ProLife Asistan',
                         style: GoogleFonts.nunito(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
-                          color: TC.textLight,
+                          color: isPlanRoom ? TC.accent : TC.textLight,
                         ),
                       ),
-                      Text(
-                        'Kişisel sağlık asistanın',
-                        style: GoogleFonts.nunito(
-                          fontSize: 9.5,
-                          color: TC.muted,
-                        ),
-                      ),
+                      isLoading
+                          ? Text(
+                              'Yazıyor...',
+                              style: GoogleFonts.nunito(
+                                fontSize: 9.5,
+                                color: TC.willow,
+                              ),
+                            )
+                          : Text(
+                              'Kişisel asistanın',
+                              style: GoogleFonts.nunito(
+                                fontSize: 9.5,
+                                color: TC.muted,
+                              ),
+                            ),
                     ],
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: TC.willow.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: TC.willow.withValues(alpha: 0.40),
+                GestureDetector(
+                  onTap: onShowHistory,
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    margin: const EdgeInsets.only(right: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.history,
+                      color: TC.textLight,
+                      size: 14,
                     ),
                   ),
-                  child: Text(
-                    'Çevrimiçi',
-                    style: GoogleFonts.nunito(
-                      fontSize: 9,
-                      color: TC.willow,
-                      fontWeight: FontWeight.w700,
+                ),
+                // Plan butonu
+                GestureDetector(
+                  onTap: onOpenPlanRoom,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    margin: const EdgeInsets.only(right: 6),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [TC.accent.withValues(alpha: 0.22), TC.accent2.withValues(alpha: 0.18)],
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: TC.accent.withValues(alpha: 0.45)),
+                    ),
+                    child: Text(
+                      '✦ Plan',
+                      style: GoogleFonts.nunito(
+                        fontSize: 9,
+                        color: TC.accent,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: onNewChat,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: TC.willow.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: TC.willow.withValues(alpha: 0.40),
+                      ),
+                    ),
+                    child: Text(
+                      '+ Yeni',
+                      style: GoogleFonts.nunito(
+                        fontSize: 9,
+                        color: TC.willow,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -1354,9 +1847,9 @@ class _ChatPage extends StatelessWidget {
                   child: Container(
                     width: 38,
                     height: 38,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: LinearGradient(colors: [TC.accent, TC.accent2]),
+                      gradient: LinearGradient(colors: isPlanRoom ? [TC.accent, TC.accent2] : [TC.accent, TC.accent2]),
                     ),
                     child: const Icon(
                       Icons.send_rounded,
@@ -1381,8 +1874,11 @@ class _ChatPage extends StatelessWidget {
 //  SAYFA 3 — KALORİ
 // ─────────────────────────────────────────────────────────────────────────────
 class _CaloriePage extends StatelessWidget {
-  final int eaten, goal;
-  const _CaloriePage({required this.eaten, required this.goal});
+  final int eaten;
+  final int goal;
+  final VoidCallback? onAdd;
+
+  const _CaloriePage({required this.eaten, required this.goal, this.onAdd});
 
   @override
   Widget build(BuildContext context) {
@@ -1477,7 +1973,7 @@ class _CaloriePage extends StatelessWidget {
                 ),
               ),
               GestureDetector(
-                onTap: () {},
+                onTap: onAdd,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 22,
@@ -1775,4 +2271,3 @@ class _GlassBtn extends StatelessWidget {
     child: Center(child: child),
   );
 }
-

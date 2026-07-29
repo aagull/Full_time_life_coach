@@ -7,8 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'registration_steps.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../services/auth_service.dart';
-
-
+import 'home_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,13 +17,12 @@ Future<void> main() async {
   final supabaseAnonKey = dotenv.env['SUPABASE_ANON_KEY'] ?? '';
 
   if (supabaseUrl.isEmpty || supabaseAnonKey.isEmpty) {
-    throw Exception('SUPABASE_URL veya SUPABASE_ANON_KEY .env dosyasında bulunamadı.');
+    throw Exception(
+      'SUPABASE_URL veya SUPABASE_ANON_KEY .env dosyasında bulunamadı.',
+    );
   }
 
-  await Supabase.initialize(
-    url: supabaseUrl,
-    anonKey: supabaseAnonKey,
-  );
+  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -35,8 +33,6 @@ Future<void> main() async {
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(const ProlifeApp());
 }
-
-
 
 // ─────────────────────────────────────────────
 // THEME COLORS
@@ -152,7 +148,9 @@ class ProlifeApp extends StatelessWidget {
         colorScheme: const ColorScheme.dark(primary: AppColors.accent),
         textTheme: GoogleFonts.nunitoTextTheme(ThemeData.dark().textTheme),
       ),
-      home: const OnboardingScreen(),
+      home: Supabase.instance.client.auth.currentSession != null
+          ? const HomeScreen()
+          : const OnboardingScreen(),
     );
   }
 }
@@ -237,9 +235,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.65),
-      builder: (_) =>
-          _AuthSheet(lang: _lang, isLogin: true, onRegisterSuccess: _goToSteps),
+      builder: (_) => _AuthSheet(
+        initialLang: _lang,
+        isLogin: true,
+        onRegisterSuccess: _goToSteps,
+        onLoginSuccess: _goToHome,
+      ),
     );
   }
 
@@ -248,35 +249,36 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.65),
       builder: (_) => _AuthSheet(
-        lang: _lang,
+        initialLang: _lang,
         isLogin: false,
         onRegisterSuccess: _goToSteps,
+        onLoginSuccess: _goToHome,
       ),
     );
   }
 
-  void _goToSteps(String firstName) {
-    Navigator.of(context).pop();
-    Navigator.of(context).push(
+  void _goToSteps(String name) {
+    Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        pageBuilder: (_, anim, _) =>
-            RegistrationStepsScreen(lang: _lang, firstName: firstName),
-        transitionsBuilder: (_, anim, _, child) => FadeTransition(
-          opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
-          child: SlideTransition(
-            position:
-                Tween<Offset>(
-                  begin: const Offset(0.04, 0),
-                  end: Offset.zero,
-                ).animate(
-                  CurvedAnimation(parent: anim, curve: Curves.easeOutCubic),
-                ),
-            child: child,
-          ),
-        ),
-        transitionDuration: const Duration(milliseconds: 450),
+        transitionDuration: const Duration(milliseconds: 600),
+        pageBuilder: (_, __, ___) =>
+            RegistrationStepsScreen(lang: _lang, firstName: name),
+        transitionsBuilder: (_, anim, __, child) {
+          return FadeTransition(opacity: anim, child: child);
+        },
+      ),
+    );
+  }
+
+  void _goToHome() {
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 600),
+        pageBuilder: (_, __, ___) => const HomeScreen(),
+        transitionsBuilder: (_, anim, __, child) {
+          return FadeTransition(opacity: anim, child: child);
+        },
       ),
     );
   }
@@ -296,24 +298,28 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             SafeArea(
               child: FadeTransition(
                 opacity: _fadeAnim,
-                child: Column(
-                  children: [
-                    _buildHeader(),
-                    Expanded(child: _buildHero()),
-                    _buildBottomButtons(),
-                  ],
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: IntrinsicHeight(
+                          child: Column(
+                            children: [
+                              _buildHeader(),
+                              Expanded(child: _buildHero()),
+                              _buildBottomButtons(),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
-
-            // ── Language menu overlay ──
-            if (_langMenuOpen)
-              Positioned.fill(
-                child: GestureDetector(
-                  onTap: () => setState(() => _langMenuOpen = false),
-                  child: Container(color: Colors.transparent),
-                ),
-              ),
           ],
         ),
       ),
@@ -395,23 +401,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               color: AppColors.accent,
               letterSpacing: 0.5,
             ),
-          ),
-
-          // Language switcher
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              _LangButton(
-                lang: _lang,
-                onTap: () => setState(() => _langMenuOpen = !_langMenuOpen),
-              ),
-              if (_langMenuOpen)
-                Positioned(
-                  top: 36,
-                  right: 0,
-                  child: _LangDropdown(currentLang: _lang, onSelect: _setLang),
-                ),
-            ],
           ),
         ],
       ),
@@ -1065,13 +1054,15 @@ class _OutlineButtonState extends State<_OutlineButton> {
 // AUTH BOTTOM SHEET  (Login + Register)
 // ─────────────────────────────────────────────
 class _AuthSheet extends StatefulWidget {
-  final String lang;
+  final String initialLang;
   final bool isLogin;
-  final void Function(String firstName) onRegisterSuccess;
+  final Function(String firstName) onRegisterSuccess;
+  final VoidCallback onLoginSuccess;
   const _AuthSheet({
-    required this.lang,
+    required this.initialLang,
     required this.isLogin,
     required this.onRegisterSuccess,
+    required this.onLoginSuccess,
   });
 
   @override
@@ -1089,11 +1080,13 @@ class _AuthSheetState extends State<_AuthSheet> {
 
   String t(String key) => AppStrings.get(_lang, key);
 
+  String? _errorMessage;
+
   @override
   void initState() {
     super.initState();
     _isLogin = widget.isLogin;
-    _lang = widget.lang;
+    _lang = widget.initialLang;
   }
 
   final AuthService _authService = AuthService();
@@ -1150,7 +1143,39 @@ class _AuthSheetState extends State<_AuthSheet> {
                 _isLogin ? t('login_sub') : t('reg_sub'),
                 style: GoogleFonts.nunito(fontSize: 13, color: AppColors.muted),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 8),
+
+              if (_errorMessage != null)
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.redAccent.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: Colors.redAccent.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        color: Colors.redAccent,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _errorMessage!,
+                          style: GoogleFonts.nunito(
+                            color: Colors.redAccent,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
 
               // Name field (register only)
               if (!_isLogin) ...[
@@ -1243,14 +1268,6 @@ class _AuthSheetState extends State<_AuthSheet> {
                       onTap: _handleGoogleSignIn,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _SocialButton(
-                      label: t('apple'),
-                      svgAsset: 'assets/icons/ic_apple.svg',
-                      onTap: () {},
-                    ),
-                  ),
                 ],
               ),
 
@@ -1296,35 +1313,29 @@ class _AuthSheetState extends State<_AuthSheet> {
     final name = _nameCtrl.text.trim();
 
     if (email.isEmpty || pass.isEmpty || (!_isLogin && name.isEmpty)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _lang == 'tr'
-                ? 'Lütfen tüm alanları doldurun.'
-                : 'Please fill in all fields.',
-            style: GoogleFonts.nunito(color: AppColors.bg),
-          ),
-          backgroundColor: AppColors.accent,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );
+      setState(() {
+        _errorMessage = _lang == 'tr'
+            ? 'Lütfen tüm alanları doldurun.'
+            : 'Please fill in all fields.';
+      });
       return;
     }
+
+    setState(() {
+      _errorMessage = null;
+    });
 
     try {
       if (_isLogin) {
         await _authService.signInWithEmail(email: email, password: pass);
-        final firstName = _authService.currentUser?.userMetadata?['given_name'] ??
-            email.split('@').first;
         Navigator.pop(context);
-        widget.onRegisterSuccess(firstName);
+        widget.onLoginSuccess();
       } else {
         final nameParts = name.split(' ');
         final firstName = nameParts.first;
-        final lastName = nameParts.length > 1 ? nameParts.sublist(1).join(' ') : '';
+        final lastName = nameParts.length > 1
+            ? nameParts.sublist(1).join(' ')
+            : '';
 
         await _authService.signUpWithEmail(
           email: email,
@@ -1337,46 +1348,64 @@ class _AuthSheetState extends State<_AuthSheet> {
         widget.onRegisterSuccess(firstName);
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _lang == 'tr'
-                ? 'Giriş sırasında bir hata oluştu: $e'
-                : 'Authentication error: $e',
-            style: GoogleFonts.nunito(color: AppColors.bg),
-          ),
-          backgroundColor: AppColors.accent,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );
+      setState(() {
+        String errString = e.toString().toLowerCase();
+        String msg = '';
+
+        if (errString.contains('password should be at least 6 characters') ||
+            errString.contains('weak_password')) {
+          msg = _lang == 'tr'
+              ? 'Şifreniz güvenli değil. Lütfen en az 6 karakterli bir şifre belirleyin.'
+              : 'Password is too short. Please use at least 6 characters.';
+        } else if (errString.contains('invalid format') ||
+            errString.contains('invalid email') ||
+            errString.contains('unable to validate email')) {
+          msg = _lang == 'tr'
+              ? 'E-posta biçimi uygun değil. Lütfen geçerli bir e-posta girin.'
+              : 'Invalid email format. Please enter a valid email.';
+        } else if (errString.contains('invalid login credentials')) {
+          msg = _lang == 'tr'
+              ? 'Girdiğiniz e-posta veya şifre yanlış.'
+              : 'Invalid email or password.';
+        } else if (errString.contains('already registered') ||
+            errString.contains('already in use')) {
+          msg = _lang == 'tr'
+              ? 'Bu e-posta adresi ile zaten bir hesap oluşturulmuş.'
+              : 'An account already exists with this email.';
+        } else {
+          final errText = e
+              .toString()
+              .replaceAll('Exception: ', '')
+              .replaceAll('AuthApiException(message: ', '')
+              .split(',')
+              .first
+              .replaceAll(')', '');
+          msg = _lang == 'tr'
+              ? 'İşlem başarısız: $errText'
+              : 'Operation failed: $errText';
+        }
+
+        _errorMessage = msg;
+      });
     }
   }
 
   Future<void> _handleGoogleSignIn() async {
     try {
       await _authService.signInWithGoogle();
-      final firstName = _authService.currentUser?.userMetadata?['given_name'] ?? '';
+
+      // Google ile girişte kayıtlı mı diye anlamanın yolları vardır.
+      // Eğer yeni kayıt ise onRegisterSuccess, değilse onLoginSuccess olmalı ama
+      // _authService'deki existingProfile kontrolü bunu arka planda ayarlıyor.
+      // Basitçe giriş başarılı varsayalım:
       Navigator.pop(context);
-      widget.onRegisterSuccess(firstName);
+      widget.onLoginSuccess();
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _lang == 'tr'
-                ? 'Google ile giriş yapılamadı: $e'
-                : 'Google sign-in failed: $e',
-            style: GoogleFonts.nunito(color: AppColors.bg),
-          ),
-          backgroundColor: AppColors.accent,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );
+      setState(() {
+        _errorMessage = _lang == 'tr'
+            ? 'Google ile giriş yapılamadı: ${e.toString().replaceAll('Exception: ', '')}'
+            : 'Google sign-in failed: ${e.toString().replaceAll('Exception: ', '')}';
+      });
     }
   }
 }
@@ -1509,4 +1538,3 @@ class _SocialButton extends StatelessWidget {
     );
   }
 }
-
