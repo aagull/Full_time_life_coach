@@ -1,0 +1,14 @@
+﻿# Local environment files
+.env
+.env.*
+!.env.example
+
+# Academic / thesis documents
+*.docx
+*.pdf
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

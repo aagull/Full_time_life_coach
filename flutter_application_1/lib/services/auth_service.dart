@@ -1,6 +1,7 @@
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class AuthService {
   final SupabaseClient _supabase = Supabase.instance.client;
@@ -8,8 +9,10 @@ class AuthService {
   // Google ile giriş
   Future<void> signInWithGoogle() async {
     try {
-      const webClientId =
-          '841312158603-inqmhuhn1v4m2c2t6aidt26d4n410crk.apps.googleusercontent.com';
+      final webClientId = dotenv.env['GOOGLE_WEB_CLIENT_ID'] ?? '';
+      if (webClientId.isEmpty) {
+        throw Exception('GOOGLE_WEB_CLIENT_ID .env dosyasında bulunamadı');
+      }
 
       final GoogleSignIn googleSignIn = GoogleSignIn(
         serverClientId: webClientId,
